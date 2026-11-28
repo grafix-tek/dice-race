@@ -5,17 +5,24 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#17191e">
 <title>Dice Race</title>
-<link rel="stylesheet" href="style.css?v=1.1.0">
-<script defer src="rounds.js?v=1.1.0"></script>
-<script defer src="storage.js?v=1.1.0"></script>
-<script defer src="game.js?v=1.1.0"></script>
+<link rel="stylesheet" href="style.css?v=1.1.1">
+<script defer src="rounds.js?v=1.1.1"></script>
+<script defer src="storage.js?v=1.1.1"></script>
+<script defer src="game.js?v=1.1.1"></script>
 </head>
 <body>
 <main id="app">
   <header><button id="menu" aria-label="Game menu">☰ Menu</button><strong>DICE RACE</strong><button id="full">⛶ Full screen</button></header>
   <section id="home" class="page">
-    <div class="hero" id="logo"></div><h1>Dice Race</h1><p>10 dice. 31 rounds.</p>
-    <button class="primary" id="new">New Game</button><button id="continue" hidden>Continue Game</button><small>Digital scorecard · v1.1.0</small>
+    <div class="home-actions">
+      <div class="hero" id="logo"></div><h1>Dice Race</h1><p>10 dice. 31 rounds.</p>
+      <button class="primary" id="new">New Game</button><button id="continue" hidden>Continue Game</button><small>Digital scorecard · v1.1.1</small>
+    </div>
+    <div class="home-share">
+      <p>Scan to join Dice Race</p>
+      <div class="home-qr"><img src="share-qr.png" alt="QR code for https://dicerace.grafixtek.com/"></div>
+      <p class="share-url">dicerace.grafixtek.com</p>
+    </div>
   </section>
   <section id="game" class="page" hidden>
     <h1 id="round" aria-live="polite"></h1><div id="dice" class="dice-area"></div>

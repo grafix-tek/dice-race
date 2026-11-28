@@ -17,3 +17,32 @@ button.swatch:focus-visible{outline:3px solid #a7e9bd;outline-offset:1px}button.
 .remember-setting small{margin-top:3px}
 @media(orientation:landscape){.color-layout{grid-template-columns:repeat(2,minmax(0,1fr))}.preview-panel{grid-column:1/-1}.color-preview{width:min(100%,280px)}button.swatch{aspect-ratio:auto;min-height:44px}.palette{grid-template-columns:repeat(6,minmax(0,1fr))}}
 @media(max-width:350px) and (orientation:portrait){.palette{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+/* Home QR is always visible, independently of saved game progress. */
+#home{display:flex;justify-content:center;gap:clamp(8px,2vmin,20px);overflow:auto;padding:2px}
+.home-actions{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(5px,1.4vmin,12px);width:min(100%,420px);flex:none;min-width:0}
+#home .hero{width:min(30vw,14dvh,138px);flex:none}
+#home h1{font-size:clamp(24px,6vmin,48px)}
+.home-share{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;width:min(100%,420px);flex:0 1 285px;min-height:0;min-width:0}
+.home-share p{font-size:clamp(12px,2.6vmin,16px);flex:none}
+.home-qr{display:flex;align-items:center;justify-content:center;flex:1;min-height:0;width:100%}
+.home-qr img{display:block;height:100%;width:auto;max-width:100%;max-height:260px;aspect-ratio:1;object-fit:contain;image-rendering:pixelated;background:#fff}
+@media(orientation:landscape){
+  #home{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr);align-items:center;align-content:stretch;justify-items:center;gap:clamp(12px,4vw,50px)}
+  #home .hero{width:min(15vw,20dvh,138px);grid-row:auto}
+  #home small{grid-column:auto}
+  .home-share{height:100%;max-height:360px;align-self:center}
+}
+@media(orientation:landscape) and (max-height:380px){
+  .home-actions{gap:4px}
+  #home .hero{width:min(13vw,15dvh,100px)}
+  #home h1{font-size:clamp(20px,5.8vh,30px)}
+  .home-actions>p{font-size:13px}
+  .home-actions>small{font-size:10px}
+  #home button{padding:6px 10px}
+}
+@media(orientation:portrait) and (max-height:520px){
+  .home-actions{gap:4px}
+  #home .hero{width:min(22vw,10dvh,100px)}
+  #home button{padding:6px 10px}
+}
