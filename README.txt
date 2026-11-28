@@ -1,4 +1,11 @@
-Dice Race 1.0.1 — standalone scorecard
-Upload index.html, style.css, rounds.js, storage.js, game.js and share-qr.png to the main branch root. Keep the existing CNAME and README.md in GitHub. No database or build step. Browser localStorage key dice-race:v1 stores JSON progress; menu can remove it. Fullscreen and wake lock depend on browser support. Print scorecard is available in the menu. No external libraries.
+DICE RACE v1.1.0 — standalone digital scorecard
 
-Version 1.0.1: Share Dice Race in the Game Menu displays a static, self-hosted QR code for https://dicerace.grafixtek.com/. No external QR service or additional persistent game data.
+DEPLOYMENT
+Upload all seven files in this package to the root of the main branch of grafix-tek/dice-race. Replace the existing files of the same names. Keep GitHub's CNAME and README.md unchanged. No build, external library, account or database is required.
+
+WHAT'S NEW
+- Game Menu > Dice Colors: choose a primary and secondary color from 12 named swatches. The other selected color is disabled; the preview updates immediately. Blue and gold are defaults. Restore Default Colors affects only colors. Paper scorecards retain white and gray for printing.
+- Storage adapter uses one permanent localStorage key: dice-race. JSON contains schemaVersion, round, started, remember, primaryColor and secondaryColor. The stored schema version is independent of the site version.
+- On startup, a valid dice-race:v1 entry is migrated to dice-race, with progress preserved and default colors added. The new value is read back and verified before removing legacy keys. If a valid permanent entry already exists, it takes priority. Delete All Stored Data clears dice-race and all dice-race: prefixed legacy entries, leaving unrelated browser data alone. The app does not create a new entry until the player acts again.
+- Remember Progress is enabled by default. Turning it off clears saved round progress (not the live round) but retains the preference and colors, so it stays off across reloads. Delete All Stored Data removes all these settings and restores defaults.
+- Existing features: 31 rounds, Next/Back, continue/reset, full screen, screen wake lock, portrait/landscape layouts, print, QR sharing, finish screen. Browser support for full screen and wake lock varies; no real-device testing is claimed.
