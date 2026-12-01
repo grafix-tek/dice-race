@@ -3,7 +3,7 @@ const $=id=>document.getElementById(id), S=window.DiceStorage, rounds=window.Dic
 const dots=[[],[[50,50]],[[23,23],[77,77]],[[23,23],[50,50],[77,77]],[[23,23],[77,23],[23,77],[77,77]],[[23,23],[77,23],[50,50],[23,77],[77,77]],[[23,23],[77,23],[23,50],[77,50],[23,77],[77,77]]];
 let state=S.defaults(), page='home', menuReturn='home', wake=null, queue=Promise.resolve(), clearing=false;
 function face(n,color){return `<rect x="1" y="1" width="98" height="98" rx="12" fill="${color}" stroke="#777" stroke-width="1"/>`+dots[n].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="8" fill="#111"/>`).join('');}
-function drawing(values,primary=state.primaryColor,secondary=state.secondaryColor){const rows=Math.ceil(values.length/5);return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 ${108*rows}" role="img" aria-label="${values.join(', ')}">${values.map((n,i)=>`<g transform="translate(${i%5*108+4} ${Math.floor(i/5)*108+4})">${face(n,n===values[0]?primary:secondary)}</g>`).join('')}</svg>`;}
+function drawing(values,primary=state.primaryColor,secondary=state.secondaryColor,round=state.round){const rows=Math.ceil(values.length/5);return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 ${108*rows}" role="img" aria-label="${values.join(', ')}">${values.map((n,i)=>`<g transform="translate(${i%5*108+4} ${Math.floor(i/5)*108+4})">${face(n,round<=6||n%2===0?primary:secondary)}</g>`).join('')}</svg>`;}
 function notice(message){$('notice').textContent=message;}
 function persist(){if(clearing)return queue;const snapshot={...state};queue=queue.then(async()=>{const ok=await S.save(snapshot);if(!ok)notice('Browser storage unavailable or cleanup incomplete. Your changes may not be saved.');});return queue;}
 function buildPalette(id,which){
@@ -18,7 +18,7 @@ function renderColors(){
   for(const [id,which,other] of [['primaryPalette','primaryColor','secondaryColor'],['secondaryPalette','secondaryColor','primaryColor']]){
     for(const button of $(id).children){const chosen=button.dataset.color===state[which],blocked=button.dataset.color===state[other];button.disabled=blocked;button.setAttribute('aria-pressed',String(chosen));button.querySelector('.swatch-mark').textContent=chosen?'✓':blocked?'×':'';}
   }
-  $('colorPreview').innerHTML=drawing([6,6,6,5,5]);
+  $('colorPreview').innerHTML=drawing([6,6,6,5,5],state.primaryColor,state.secondaryColor,7);
 }
 function renderDice(){
   $('logo').innerHTML=[5,6].map((n,i)=>`<svg viewBox="0 0 100 100" aria-hidden="true">${face(n,i?state.secondaryColor:state.primaryColor)}</svg>`).join('');
@@ -61,5 +61,5 @@ document.addEventListener('fullscreenchange',fullLabel);
 $('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();else throw Error();}catch{notice('Full screen is not supported by this browser. You can still play normally.');}fullLabel();};
 buildPalette('primaryPalette','primaryColor');buildPalette('secondaryPalette','secondaryColor');
 // Paper remains neutral and ink-friendly regardless of the player's display colors.
-$('paper').innerHTML=rounds.map((r,i)=>`<div class="paper-round">Round ${i+1} ${drawing(r,'#ffffff','#aaaaaa')}</div>`).join('');
+$('paper').innerHTML=rounds.map((r,i)=>`<div class="paper-round">Round ${i+1} ${drawing(r,'#ffffff','#aaaaaa',i+1)}</div>`).join('');
 (async()=>{const saved=await S.load();if(saved)state=saved;if(S.warning)notice(S.warning);render();})();
