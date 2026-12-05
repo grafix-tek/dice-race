@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#17191e">
+<title>Dice Race</title>
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/images/favicon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../assets/images/apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Dice Race">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="stylesheet" href="css/style.css?v=2.0.0-pre1">
+<script defer src="js/rounds.js?v=2.0.0-pre1"></script>
+<script defer src="js/storage.js?v=2.0.0-pre1"></script>
+<script defer src="js/game.js?v=2.0.0-pre1"></script>
+</head>
+<body>
+<main id="app">
+  <header><button id="menu" aria-label="Game menu">☰ Menu</button><strong>DICE RACE</strong><button id="full">⛶ Full screen</button></header>
+  <section id="home" class="page">
+    <div class="home-actions">
+      <div class="hero" id="logo"></div><h1>Dice Race</h1><p>10 dice. 31 rounds.</p>
+      <button class="primary" id="new">New Game</button><button id="continue" hidden>Continue Game</button><small>Digital scorecard · v2.0.0-pre1</small>
+    </div>
+    <div class="home-share">
+      <p>Scan to open Dice Race</p>
+      <div class="home-qr"><img src="assets/share-qr.png" alt="QR code for https://dicerace.grafixtek.com/"></div>
+      <p class="share-url">dicerace.grafixtek.com</p>
+    </div>
+  </section>
+  <section id="game" class="page" hidden>
+    <h1 id="round" aria-live="polite"></h1><div id="dice" class="dice-area"></div>
+    <div id="complete" hidden><h2>Game complete!</h2><p>31 of 31 rounds completed.</p></div>
+    <nav><button id="back">‹ Back</button><button id="next" class="primary">Next ›</button></nav>
+  </section>
+  <section id="settings" class="page" hidden>
+    <h1>Game Menu</h1>
+    <div class="settings-grid">
+      <button id="resume">Resume Game</button><button id="homeBtn">Home</button>
+      <button id="reset">Reset Game <small>Return to round 1</small></button>
+      <button id="colors">Dice Colors <small>Choose two different colors</small></button>
+      <label class="setting remember-setting"><input type="checkbox" id="remember"><span>Remember progress <small>Colors remain saved even when off</small></span></label>
+      <button id="delete" class="danger">Delete All Stored Data <small>Remove progress and color preferences</small></button>
+      <button id="share">Share Dice Race <small>Show QR code</small></button><button id="print">Print Scorecard</button>
+    </div>
+  </section>
+  <section id="colorPage" class="page" hidden>
+    <h1>Dice Colors</h1>
+    <div class="color-layout">
+      <div class="palette-panel"><h2 id="primaryTitle">Primary color</h2><div id="primaryPalette" class="palette" role="group" aria-labelledby="primaryTitle"></div></div>
+      <div class="palette-panel"><h2 id="secondaryTitle">Secondary color</h2><div id="secondaryPalette" class="palette" role="group" aria-labelledby="secondaryTitle"></div></div>
+      <div class="preview-panel"><p>Live preview</p><div id="colorPreview" class="color-preview"></div></div>
+    </div>
+    <p class="color-hint">Choose two different colors. Changes are saved automatically.</p>
+    <nav class="color-actions"><button id="defaultColors">Restore Default Colors</button><button id="colorBack" class="primary">Done ✓</button></nav>
+  </section>
+  <section id="sharePage" class="page" hidden><h1>Share Dice Race</h1><p>Scan to visit the Dice Race website. To join a specific multiplayer game, use that game's invitation QR or enter its six-digit number.</p><div class="qr-area"><img src="assets/share-qr.png" alt="QR code for https://dicerace.grafixtek.com/"></div><p class="share-url">dicerace.grafixtek.com</p><button id="shareBack">‹ Back to Game Menu</button></section>
+  <footer id="notice" role="status"></footer>
+</main>
+<div id="paper"></div>
+</body>
+</html>

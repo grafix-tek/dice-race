@@ -3,56 +3,196 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#17191e">
+<meta name="theme-color" content="#101827">
+<meta name="description" content="Dice Race multiplayer game. Create a game or join friends for 31 rounds of dice.">
 <title>Dice Race</title>
-<link rel="stylesheet" href="style.css?v=1.1.1">
-<script defer src="rounds.js?v=1.1.1"></script>
-<script defer src="storage.js?v=1.1.1"></script>
-<script defer src="game.js?v=1.1.2"></script>
+<link rel="icon" type="image/png" sizes="32x32" href="assets/images/favicon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/images/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Dice Race">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="stylesheet" href="css/app.css?v=2.0.0-pre1">
+<script defer src="js/storage.js?v=2.0.0-pre1"></script>
+<script defer src="js/api.js?v=2.0.0-pre1"></script>
+<script defer src="js/multiplayer.js?v=2.0.0-pre1"></script>
+<script defer src="js/app.js?v=2.0.0-pre1"></script>
 </head>
 <body>
-<main id="app">
-  <header><button id="menu" aria-label="Game menu">☰ Menu</button><strong>DICE RACE</strong><button id="full">⛶ Full screen</button></header>
-  <section id="home" class="page">
+<header class="topbar">
+  <button class="icon-button" id="menuButton" type="button" aria-label="Open menu" aria-expanded="false">☰</button>
+  <a class="brand-mini" href="./" aria-label="Dice Race home"><img src="assets/images/dice-race-logo.webp" alt=""><span>DICE RACE</span></a>
+  <div class="topbar-actions">
+    <button id="leaveGameButton" class="button button-small button-danger" type="button" hidden>Leave Game</button>
+    <button class="icon-button" id="fullscreenButton" type="button" aria-label="Enter full screen">⛶</button>
+  </div>
+</header>
+
+<main id="app" aria-live="off">
+  <section id="homeScreen" class="screen home-screen">
+    <img class="hero-logo" src="assets/images/dice-race-logo.webp" alt="Dice Race">
+    <p class="eyebrow">MULTIPLAYER DICE GAME</p>
+    <h1>Race through 31 rounds.</h1>
+    <p class="intro">Create a game and invite your friends, or join a game already in progress.</p>
     <div class="home-actions">
-      <div class="hero" id="logo"></div><h1>Dice Race</h1><p>10 dice. 31 rounds.</p>
-      <button class="primary" id="new">New Game</button><button id="continue" hidden>Continue Game</button><small>Digital scorecard · v1.1.2</small>
+      <button id="createGameButton" class="button button-primary button-large" type="button">Create Game</button>
+      <button id="joinGameButton" class="button button-secondary button-large" type="button">Join Game</button>
     </div>
-    <div class="home-share">
-      <p>Scan to join Dice Race</p>
-      <div class="home-qr"><img src="share-qr.png" alt="QR code for https://dicerace.grafixtek.com/"></div>
-      <p class="share-url">dicerace.grafixtek.com</p>
-    </div>
+    <p class="home-note">2–20 players · Each player uses their own device</p>
+    <small class="home-note">v2.0.0-pre1</small>
   </section>
-  <section id="game" class="page" hidden>
-    <h1 id="round" aria-live="polite"></h1><div id="dice" class="dice-area"></div>
-    <div id="complete" hidden><h2>Game complete!</h2><p>31 of 31 rounds completed.</p></div>
-    <nav><button id="back">‹ Back</button><button id="next" class="primary">Next ›</button></nav>
-  </section>
-  <section id="settings" class="page" hidden>
-    <h1>Game Menu</h1>
-    <div class="settings-grid">
-      <button id="resume">Resume Game</button><button id="homeBtn">Home</button>
-      <button id="reset">Reset Game <small>Return to round 1</small></button>
-      <button id="colors">Dice Colors <small>Choose two different colors</small></button>
-      <label class="setting remember-setting"><input type="checkbox" id="remember"><span>Remember progress <small>Colors remain saved even when off</small></span></label>
-      <button id="delete" class="danger">Delete All Stored Data <small>Remove progress and color preferences</small></button>
-      <button id="share">Share Dice Race <small>Show QR code</small></button><button id="print">Print Scorecard</button>
+
+  <section id="createScreen" class="screen narrow-screen" hidden>
+    <button class="back-link" data-go-home type="button">‹ Back</button>
+    <div class="panel">
+      <p class="eyebrow">NEW MULTIPLAYER GAME</p>
+      <h1>Create a game</h1>
+      <p class="muted">Enter the name other players will see.</p>
+      <form id="createForm" class="form-stack">
+        <label for="createName">Your first name</label>
+        <input id="createName" name="playerName" type="text" maxlength="20" autocomplete="given-name" required placeholder="Enter your name">
+        <button class="button button-primary button-large" type="submit">Create Game</button>
+      </form>
     </div>
   </section>
-  <section id="colorPage" class="page" hidden>
-    <h1>Dice Colors</h1>
-    <div class="color-layout">
-      <div class="palette-panel"><h2 id="primaryTitle">Primary color</h2><div id="primaryPalette" class="palette" role="group" aria-labelledby="primaryTitle"></div></div>
-      <div class="palette-panel"><h2 id="secondaryTitle">Secondary color</h2><div id="secondaryPalette" class="palette" role="group" aria-labelledby="secondaryTitle"></div></div>
-      <div class="preview-panel"><p>Live preview</p><div id="colorPreview" class="color-preview"></div></div>
+
+  <section id="joinScreen" class="screen narrow-screen" hidden>
+    <button class="back-link" data-go-home type="button">‹ Back</button>
+    <div class="panel">
+      <p class="eyebrow">JOIN MULTIPLAYER GAME</p>
+      <h1>Join a game</h1>
+      <p class="muted">Scan the invitation QR with your phone camera, open a shared game link, or enter the six-digit session number.</p>
+      <form id="joinForm" class="form-stack">
+        <label for="joinName">Your first name</label>
+        <input id="joinName" name="playerName" type="text" maxlength="20" autocomplete="given-name" required placeholder="Enter your name">
+        <label for="sessionCode">Six-digit game number</label>
+        <input id="sessionCode" name="sessionId" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="off" required placeholder="000000">
+        <button class="button button-primary button-large" type="submit">Join Game</button>
+      </form>
     </div>
-    <p class="color-hint">Choose two different colors. Changes are saved automatically.</p>
-    <nav class="color-actions"><button id="defaultColors">Restore Default Colors</button><button id="colorBack" class="primary">Done ✓</button></nav>
   </section>
-  <section id="sharePage" class="page" hidden><h1>Share Dice Race</h1><p>Scan with your phone camera to open the game.</p><div class="qr-area"><img src="share-qr.png" alt="QR code for https://dicerace.grafixtek.com/"></div><p class="share-url">dicerace.grafixtek.com</p><button id="shareBack">‹ Back to Game Menu</button></section>
-  <footer id="notice" role="status"></footer>
+
+  <section id="lobbyScreen" class="screen game-screen" hidden>
+    <div class="screen-heading">
+      <div><p class="eyebrow">GAME LOBBY</p><h1>Waiting for players</h1></div>
+      <span class="count-pill" id="lobbyCount">1 / 20 players</span>
+    </div>
+    <div class="session-share panel">
+      <div class="session-code-block">
+        <span class="muted">GAME NUMBER</span>
+        <strong id="lobbySessionId">000000</strong>
+        <button id="copyCodeButton" class="button button-small button-secondary" type="button">Copy number</button>
+      </div>
+      <div class="qr-block">
+        <img id="inviteQr" alt="QR code invitation to join this Dice Race game">
+        <span class="muted">Scan to join</span>
+      </div>
+      <div class="invite-link-row">
+        <input id="inviteLink" type="text" readonly aria-label="Game invitation link">
+        <button id="copyLinkButton" class="button button-small button-secondary" type="button">Copy link</button>
+      </div>
+    </div>
+    <div class="panel roster-panel">
+      <div class="section-title"><h2>Players</h2><span class="muted" id="lobbyHint">At least 2 players to start</span></div>
+      <ul id="lobbyRoster" class="player-list"></ul>
+    </div>
+    <div class="action-row">
+      <button id="startGameButton" class="button button-primary button-large" type="button" disabled>Start Game</button>
+      <button id="destroyGameButton" class="button button-danger" type="button" hidden>Destroy Game</button>
+    </div>
+  </section>
+
+  <section id="countdownScreen" class="screen centered-screen" hidden>
+    <p class="eyebrow">GET READY</p>
+    <h1>Game starts in</h1>
+    <div id="countdownValue" class="countdown-number">3</div>
+    <p class="muted">Round 1 is coming up.</p>
+    <div class="panel countdown-roster-panel">
+      <h2>Players</h2>
+      <ul id="countdownRoster" class="player-list"></ul>
+    </div>
+  </section>
+
+  <section id="playingScreen" class="screen game-screen" hidden>
+    <div class="screen-heading">
+      <div><p class="eyebrow">DICE RACE</p><h1 id="roundHeading">Round 1 / 31</h1></div>
+      <span class="count-pill" id="playingCount">2 players</span>
+    </div>
+    <div class="game-status panel">
+      <div><strong id="myPlayerName">Player</strong><span class="muted" id="myRoundStatus">Your round</span></div>
+      <div class="progress-track"><span id="roundProgress"></span></div>
+      <div class="muted" id="doneSummary">0 of 2 players done</div>
+    </div>
+    <div id="diceBoard" class="dice-board" aria-label="Your dice for this round"></div>
+    <div id="otherPlayersStatus" class="other-player-status" aria-label="Other player progress"></div>
+    <div class="action-row">
+      <button id="doneButton" class="button button-primary button-large" type="button">Done</button>
+    </div>
+    <p class="game-footnote">The game advances when all but one active player have marked Done.</p>
+  </section>
+
+  <section id="resultsScreen" class="screen game-screen" hidden>
+    <div class="screen-heading">
+      <div><p class="eyebrow">ROUND RESULTS</p><h1 id="resultsHeading">Round complete</h1></div>
+      <span class="count-pill" id="readyCount">0 / 2 ready</span>
+    </div>
+    <div class="panel results-panel">
+      <h2 id="myOutcomeHeading">You advanced!</h2>
+      <p id="myOutcomeText" class="muted"></p>
+      <ul id="resultsRoster" class="player-list"></ul>
+    </div>
+    <div class="action-row">
+      <button id="readyButton" class="button button-primary button-large" type="button">Ready for Next Round</button>
+    </div>
+    <p class="game-footnote">The next round begins when every active player is ready.</p>
+  </section>
+
+  <section id="finishedScreen" class="screen centered-screen finished-screen" hidden>
+    <p class="eyebrow" id="finishedEyebrow">GAME COMPLETE</p>
+    <h1 id="finishedHeading">We have a winner!</h1>
+    <div class="winner-mark">🏆</div>
+    <h2 id="winnerName">Winner</h2>
+    <p id="winnerDetail" class="muted"></p>
+    <div id="historyStatus" class="history-status"></div>
+    <div id="replayChoices" class="replay-choices">
+      <p>Would you like to play another game with the players who choose to continue?</p>
+      <button id="playAgainButton" class="button button-primary button-large" type="button">Play Again</button>
+      <button id="leaveAfterGameButton" class="button button-secondary button-large" type="button">Leave Game</button>
+      <p id="replayStatus" class="muted"></p>
+    </div>
+    <div id="incompleteActions" hidden>
+      <p>This game ended early because only one player remained.</p>
+      <button id="acknowledgeIncompleteButton" class="button button-primary button-large" type="button">Return to Menu</button>
+    </div>
+  </section>
+
+  <section id="transferScreen" class="screen centered-screen" hidden>
+    <p class="eyebrow">PLAY AGAIN</p>
+    <h1 id="transferHeading">Connecting the next game…</h1>
+    <div class="spinner" aria-hidden="true"></div>
+    <p id="transferMessage" class="muted">Your place is being carried into the new session. Keep this page open.</p>
+  </section>
+
+  <section id="endedScreen" class="screen centered-screen" hidden>
+    <p class="eyebrow">SESSION ENDED</p>
+    <h1 id="endedHeading">This game is no longer available.</h1>
+    <p id="endedMessage" class="muted">You can create a new game or join another one.</p>
+    <button id="endedHomeButton" class="button button-primary button-large" type="button">Back to Dice Race</button>
+  </section>
 </main>
-<div id="paper"></div>
+
+<div id="menuBackdrop" class="menu-backdrop" hidden></div>
+<aside id="appMenu" class="app-menu" aria-label="Dice Race menu" aria-hidden="true" inert>
+  <div class="menu-header"><strong>GAME MENU</strong><button id="closeMenuButton" class="icon-button" type="button" aria-label="Close menu">×</button></div>
+  <button id="menuReturnButton" class="menu-item" type="button">Return to Game</button>
+  <a class="menu-item" href="standalone/index.html">Play Standalone Game</a>
+  <button id="menuHomeButton" class="menu-item" type="button">Main Menu</button>
+  <button id="menuDestroyButton" class="menu-item menu-danger" type="button" hidden>Destroy Game</button>
+  <div class="menu-divider"></div>
+  <p class="menu-note">Standalone play is available here without requiring a multiplayer connection.</p>
+</aside>
+
+<footer id="appNotice" class="app-notice" role="status" aria-live="polite"></footer>
 </body>
 </html>

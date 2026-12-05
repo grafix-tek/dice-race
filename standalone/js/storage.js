@@ -13,8 +13,8 @@ window.DiceStorage = (() => {
   const validColors = new Set(palette.map(([,color]) => color));
   function defaults(){return {schemaVersion,round:1,started:false,remember:true,primaryColor:defaultPrimary,secondaryColor:defaultSecondary};}
   function normalize(value){
-    const d=defaults();
-    if(!value || typeof value!=='object' || Array.isArray(value)) return d;
+    if(!value || typeof value!=='object' || Array.isArray(value)) return defaults();
+    const d={...defaults(),...value,schemaVersion};
     d.remember=value.remember!==false;
     if(d.remember && Number.isInteger(value.round) && value.round>=1 && value.round<=32){
       d.round=value.round; d.started=value.started===true;
@@ -32,7 +32,19 @@ window.DiceStorage = (() => {
   function appKeys(){return Array.from({length:localStorage.length},(_,i)=>localStorage.key(i)).filter(k=>k===key||(k&&k.startsWith(key+':')));}
   function removeLegacy(){for(const k of appKeys())if(k!==key){localStorage.removeItem(k);if(localStorage.getItem(k)!==null)throw Error('Legacy removal failed');}}
   function writeVerified(value){
-    const raw=JSON.stringify(normalize(value));
+    const currentRaw=localStorage.getItem(key);
+    const current=decode(currentRaw);
+    if(currentRaw!==null && !current)throw Error('Unknown saved Dice Race schema.');
+    // Preserve multiplayer credentials and pending replay information while the
+    // standalone scorecard updates only its own progress and color preferences.
+    const raw=JSON.stringify(normalize({
+      ...current,
+      ...value,
+      // The standalone scorecard never writes managed fields from its in-memory
+      // snapshot. Preserve the latest shared values in case another tab changed them.
+      managed:current?.managed??null,
+      pendingReplay:current?.pendingReplay??null
+    }));
     localStorage.setItem(key,raw);
     return localStorage.getItem(key)===raw;
   }
@@ -64,6 +76,25 @@ window.DiceStorage = (() => {
       }catch{warning='Browser storage unavailable. Progress may not be saved.';return null;}
     },
     async save(state){try{if(!writeVerified(state))return false;removeLegacy();return true;}catch{return false;}},
-    async clear(){try{for(const k of appKeys())localStorage.removeItem(k);return appKeys().length===0;}catch{return false;}}
+    async clear(){
+      // Delete All Stored Data is local-first. Try to leave an active managed game,
+      // but never make standalone play or local cleanup depend on the API being online.
+      try{
+        const saved=decode(localStorage.getItem(key));
+        const managed=saved&&saved.managed;
+        if(managed&&/^\\d{6}$/.test(String(managed.sessionId||''))&&/^[a-f0-9]{64}$/i.test(String(managed.playerToken||''))){
+          const controller=new AbortController();
+          const timer=setTimeout(()=>controller.abort(),1500);
+          try{
+            await fetch('https://dice-race-api.grafixtek001.workers.dev/api/sessions/'+managed.sessionId+'/leave',{
+              method:'POST',
+              headers:{'Content-Type':'application/json','Authorization':'Bearer '+managed.playerToken},
+              body:'{}',cache:'no-store',keepalive:true,signal:controller.signal
+            });
+          }catch{}finally{clearTimeout(timer);}
+        }
+      }catch{}
+      try{for(const k of appKeys())localStorage.removeItem(k);return appKeys().length===0;}catch{return false;}
+    }
   };
 })();

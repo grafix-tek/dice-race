@@ -1,2 +1,480 @@
-# dice-race
-Dice Race multiplayer digital scorecard
+# Dice Race
+
+Dice Race is a static, browser-based dice game with two separate play modes:
+
+1. **Multiplayer** is the primary experience and opens at the site root.
+2. **Standalone Game** is the original digital scorecard, preserved at `standalone/` and reached from the hamburger menu.
+
+The frontend is plain HTML, CSS and JavaScript. It has no build step, package manager, framework, or application server. GitHub Pages serves the files. Multiplayer game state is owned by the Cloudflare Worker and Durable Objects.
+
+**Frontend package (both play modes and asset cache versions):** 2.0.0-pre1  
+**Backend integration target:** `dice-race-api` 2.0.0-pre3  
+**Production site:** https://dicerace.grafixtek.com/  
+**Backend API:** https://dice-race-api.grafixtek001.workers.dev
+
+This is a pre-release frontend package. The source has been checked for JavaScript syntax and its UI/API flows are documented below, but it must still be deployed and exercised in real browsers and on independent devices before being treated as production-accepted.
+
+---
+
+## 1. Repository layout
+
+```text
+dice-race/
+│
+├── index.html
+├── CNAME
+├── README.md
+│
+├── css/
+│   └── app.css
+│
+├── js/
+│   ├── app.js
+│   ├── api.js
+│   ├── multiplayer.js
+│   └── storage.js
+│
+├── assets/
+│   └── images/
+│       ├── dice-race-logo.webp
+│       ├── favicon-32.png
+│       ├── apple-touch-icon.png
+│       ├── icon-192.png
+│       ├── icon-512.png
+│       └── icon-maskable-512.png
+├── manifest.webmanifest
+│
+└── standalone/
+    ├── index.html
+    ├── css/
+    │   └── style.css
+    ├── js/
+    │   ├── game.js
+    │   ├── rounds.js
+    │   └── storage.js
+    └── assets/
+        └── share-qr.png
+```
+
+### File responsibilities
+
+| File | Responsibility |
+|---|---|
+| `index.html` | Multiplayer application shell and screens |
+| `css/app.css` | Responsive multiplayer styling |
+| `js/app.js` | Screen rendering, forms, menu, confirmations and browser interactions |
+| `js/api.js` | HTTP client for the Cloudflare Worker API |
+| `js/multiplayer.js` | Session credentials, snapshots, actions, polling, reconnect and replay transfer recovery |
+| `js/storage.js` | Shared local browser storage and legacy migration |
+| `assets/images/dice-race-logo.webp` | Optimized 640 px logo used in the multiplayer interface |
+| `assets/images/favicon-32.png` | Browser tab/bookmark icon |
+| `assets/images/apple-touch-icon.png` | iOS home-screen icon |
+| `assets/images/icon-192.png`, `icon-512.png` | Android/Chrome install icons |
+| `assets/images/icon-maskable-512.png` | Android adaptive/maskable install icon |
+| `manifest.webmanifest` | Web app identity, launch behavior, and install icons |
+| `standalone/index.html` | Original standalone scorecard page |
+| `standalone/css/style.css` | Standalone scorecard styling |
+| `standalone/js/game.js` | Standalone gameplay and interface behavior |
+| `standalone/js/rounds.js` | Original 31-round definitions |
+| `standalone/js/storage.js` | Standalone progress and color persistence, with shared-key safeguards |
+| `standalone/assets/share-qr.png` | Generic website QR code used by the standalone scorecard |
+| `CNAME` | GitHub Pages custom domain |
+
+Do not add `node_modules`, a Node/package-manager manifest (`package.json`), a build system, test harnesses, Wrangler configuration, Cloudflare credentials, or local-development scaffolding to this frontend repository. The static `manifest.webmanifest` is required for browser installation icons and is not a package-manager manifest.
+
+The backend has its own repository and deployment. Do not copy backend source files into this frontend repository.
+
+---
+
+## 2. Product and navigation rules
+
+### Primary landing screen
+
+The site root is the multiplayer landing page. Its prominent actions are:
+
+- **Create Game**
+- **Join Game**
+
+Do not put Standalone Game on the landing screen as a competing primary action.
+
+### Standalone access
+
+The hamburger menu contains **Play Standalone Game**. This opens `standalone/index.html`.
+
+The standalone scorecard remains a separate application and does not require Cloudflare, an active multiplayer session, or an internet connection after the files have loaded. Keep it available as a fallback and preserve its independent gameplay.
+
+### Multiplayer invitation
+
+A session invitation contains only the public six-digit session ID:
+
+```text
+https://dicerace.grafixtek.com/?session=123456
+```
+
+A player can join by:
+
+- Opening a session-specific QR code with the phone's camera.
+- Opening a shared session URL.
+- Entering the six-digit session ID manually.
+
+The generic standalone QR image is not a multiplayer invitation. A multiplayer QR is generated for the current session only. It contains no player token.
+
+The current implementation requests a QR image from `api.qrserver.com`. The encoded value is only the public join URL/session ID. If that service is unavailable, the six-digit number and copyable invitation URL remain available.
+
+---
+
+## 3. Multiplayer rules and authoritative state
+
+The frontend is a client. The backend is authoritative.
+
+- One game is one temporary GameSession Durable Object.
+- A game supports 2–20 active players.
+- Each player uses their own device and private player token.
+- The backend controls phases, countdowns, cycles, round values, Done/Ready state, winner selection, departure handling, replay and history archival.
+- The browser must not independently decide that a round advanced or that a player won.
+- Do not add WebSockets unless the backend architecture is deliberately changed and approved. The initial integration uses HTTP polling.
+
+### Session phases
+
+The frontend recognizes these backend phases:
+
+| Phase | Frontend behavior |
+|---|---|
+| `lobby` | Show invitation, roster, creator Start, player removal and creator Destroy |
+| `countdown` | Show countdown using `countdownEndsAt` supplied by the backend |
+| `playing` | Show the current player's round/dice and Done action |
+| `results` | Show advanced/repeat outcomes and Ready action |
+| `finished` | Show normal or incomplete winner and replay/acknowledgement choices |
+| `transfer_pending` | Show the Play Again connection screen while the replacement session activates |
+
+The backend snapshot includes each active player's `currentRound`, `diceValues`, `done`, `ready`, `outcome`, and `replayChoice`.
+
+### Done and Ready
+
+Done and Ready requests must use the `gameId` and `cycle` from the snapshot visible at the moment the player presses the button.
+
+Do not replace those captured values with a later snapshot while a request is in flight. The backend rejects stale game/cycle actions.
+
+A round resolves when at least all but one active player have marked Done. Players who marked Done advance; a player who did not mark Done repeats their current round. Players then Ready up. The next synchronized countdown begins when every remaining active player is ready.
+
+On round 31, the first eligible Done action declares the winner immediately. The game is locked and archived.
+
+### Leave and removal
+
+- Every active player has a visible **Leave Game** action.
+- A creator can remove another active player.
+- A creator cannot remove themselves; they use Leave Game.
+- If the creator leaves, the backend transfers creator status to the earliest remaining active player.
+- A removed player's credentials are revoked. The player remains in the permanent history roster with their departure status and round.
+- If only one active player remains after a departure/removal, that player is declared the incomplete winner at their actual current round. The game is archived as incomplete, offers no replay, and closes after acknowledgement/timeout.
+- The creator can destroy the session for everyone.
+
+The frontend should confirm destructive actions and explain that removal preserves the player's participation in the eventual history record.
+
+### Replay / Play Again
+
+Normal completed games offer each player an independent Continue/Leave choice. At least two players must choose Continue. The replay decision window is 15 minutes from winner declaration.
+
+The backend deliberately creates a new session for replay. It does not reset or reuse the old Durable Object.
+
+The replay ticket is private and contains:
+
+- `transferId`
+- `candidateSessionIds`
+- `nextPlayerToken`
+- `recoveryDeadline`
+
+Mandatory client behavior:
+
+1. Receive the authenticated `replayTicket` from the finished-game snapshot.
+2. Before submitting Continue, persist the ticket and continuation intent locally.
+3. Submit `{ "choice": "continue", "transferId": "..." }` with the original player token.
+4. Keep the ticket and old credentials until the destination is recovered.
+5. Continue polling the source while other players are deciding.
+6. When the source reports transfer pending or disappears, authenticate against the known destination/candidate IDs using `nextPlayerToken`.
+7. Treat a destination `202` as pending activation, not failure.
+8. Save the new session ID/token only after a valid authenticated destination response.
+9. Clear old credentials and replay ticket only after the replacement is recovered.
+10. Do not expose the ticket or either player token in a URL, QR code, log, visible diagnostic, or source control.
+
+A 401/404 for one candidate is not proof that the whole transfer failed. A 404 can mean that the authorized destination has not yet been allocated. Retry with backoff and respect `recoveryDeadline`. Avoid continuous candidate sweeps.
+
+Incomplete games do not offer Play Again. Their remaining winner acknowledges the incomplete result and returns to the menu.
+
+---
+
+## 4. HTTP API contract
+
+Base URL:
+
+```text
+https://dice-race-api.grafixtek001.workers.dev
+```
+
+Protected requests use:
+
+```http
+Authorization: Bearer <playerToken>
+```
+
+The frontend currently uses these routes:
+
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/api/health` | Service health/version |
+| POST | `/api/sessions` | Create a lobby |
+| GET | `/api/sessions/{S}` | Public summary or authenticated snapshot |
+| POST | `/api/sessions/{S}/join` | Join a lobby |
+| POST | `/api/sessions/{S}/reconnect` | Reconnect with saved token in JSON body |
+| POST | `/api/sessions/{S}/start` | Creator starts the game |
+| POST | `/api/sessions/{S}/done` | Mark current cycle Done |
+| POST | `/api/sessions/{S}/ready` | Mark current cycle Ready |
+| POST | `/api/sessions/{S}/leave` | Voluntarily leave or acknowledge an incomplete result |
+| POST | `/api/sessions/{S}/remove-player` | Creator removes another active player |
+| POST | `/api/sessions/{S}/destroy` | Creator destroys the session |
+| POST | `/api/sessions/{S}/play-again` | Record Continue/Leave replay choice |
+
+`S` is the six-digit session ID.
+
+Every POST action sends a JSON object, including actions with no fields (`{}`).
+
+Done and Ready require:
+
+```json
+{
+  "gameId": "the-game-id-from-the-visible-snapshot",
+  "cycle": 1
+}
+```
+
+The frontend does not call internal transfer or history endpoints. Those are private Durable Object binding operations.
+
+### Polling
+
+The first implementation uses one authenticated GET snapshot poll. It does not send separate presence requests.
+
+Current client intervals:
+
+| Phase | Poll interval |
+|---|---:|
+| Lobby | 4 seconds |
+| Countdown | 0.9 seconds |
+| Playing | 2.2 seconds |
+| Results | 1.8 seconds |
+| Finished | 3 seconds |
+| Transfer recovery | Exponential retry, capped at 12 seconds |
+
+The countdown display updates locally between polls, but the server timestamp and phase remain authoritative. Revisit polling only if real-device testing shows a responsiveness or request-volume problem.
+
+---
+
+## 5. Browser storage, migration and credentials
+
+The shared canonical localStorage key is:
+
+```text
+dice-race
+```
+
+The legacy key is:
+
+```text
+dice-race:v1
+```
+
+The JSON schema version remains `1` so the original standalone v1.1.2 scorecard can continue reading its saved progress and color preferences.
+
+The shared record contains the standalone fields:
+
+- `schemaVersion`
+- `round`
+- `started`
+- `remember`
+- `primaryColor`
+- `secondaryColor`
+
+It can also contain managed-game fields:
+
+```json
+{
+  "managed": {
+    "sessionId": "123456",
+    "playerToken": "64-character-private-token"
+  },
+  "pendingReplay": {
+    "sourceSessionId": "123456",
+    "ticket": {},
+    "choice": "continue",
+    "knownDestinationId": null,
+    "savedAt": 0
+  }
+}
+```
+
+The example values are illustrative only. Never hardcode them.
+
+### Storage rules
+
+- Keep the canonical key `dice-race`.
+- Migrate `dice-race:v1` only after writing and reading back a verified canonical value.
+- A valid canonical value takes precedence over legacy values.
+- Do not overwrite an unknown/newer schema automatically.
+- Standalone writes must preserve managed fields it does not own.
+- Managed-game writes must preserve standalone progress and color preferences.
+- When a session genuinely ends, clear managed credentials only. Preserve standalone preferences and progress.
+- Before Delete All Stored Data clears the shared key, best-effort send authenticated Leave. The local clear must still work if the API is offline.
+- Never put tokens in URLs, QR codes, logs, HTML attributes, or source control.
+
+The standalone storage adapter was adjusted only to preserve unknown/shared fields during its normal saves and to make Delete All Stored Data best-effort leave a managed session before clearing. The original standalone game behavior remains separate.
+
+---
+
+## 6. Standalone scorecard preservation
+
+The standalone app was supplied in the repository snapshot with an old README label of v1.1.1, while its actual `index.html` and game script identify the corrected v1.1.2 baseline. The code itself is the source of truth for the preserved application.
+
+The standalone application is kept under `standalone/` with its existing HTML, game logic, round definitions, CSS and QR asset, organized into dedicated `js/`, `css/` and `assets/` folders.
+
+The site uses an optimized 640 px WebP logo for in-page display. The web app manifest supplies standard 192 px and 512 px Android/Chrome icons plus a maskable icon. The root page also declares a 32 px favicon and 180 px Apple touch icon. Chrome on Android can use the manifest artwork when the user adds/installs the site on the home screen; ordinary browser bookmarks use the favicon.
+
+Preserved behavior:
+
+- 31 rounds and ten dice per round.
+- Manual Next/Back progression.
+- New Game and Continue Game.
+- Saved progress and Remember Progress.
+- Dice color preferences and live preview.
+- Corrected face-value color rule: rounds 1–6 are all primary; afterward 6/4/2 are primary and 5/3/1 are secondary.
+- The two selected colors cannot match.
+- Printed paper scorecard remains neutral white/gray regardless of screen colors.
+- Fullscreen, screen wake lock, portrait/landscape layouts and QR sharing.
+- Delete All Stored Data confirmation and app-specific local data cleanup.
+
+The standalone route does not load the multiplayer JavaScript or require the backend.
+
+Do not merge the standalone round controls into the multiplayer state machine. They are intentionally independent modes.
+
+---
+
+## 7. Permanent game history
+
+The backend's separate `GameHistory` Durable Object stores completed and incomplete game records in its stable history namespace.
+
+The frontend does not expose a public history endpoint or history-management screen. This is intentional. History remains backend-owned and survives temporary GameSession destruction.
+
+Departure/removal records include the player's status and round at departure. Do not clear or delete permanent history during ordinary session cleanup.
+
+---
+
+## 8. Deployment
+
+The frontend is static and deploys through the existing GitHub Pages repository.
+
+- Repository: `grafix-tek/dice-race`
+- Branch: `main`
+- Custom domain file: `CNAME`
+- Custom domain: `dicerace.grafixtek.com`
+- No build command.
+- No package install.
+- No Cloudflare Worker deployment is triggered by this frontend repository.
+
+The backend is deployed separately from `grafix-tek/dice-race-api`.
+
+### Before replacing the repository
+
+1. Extract the supplied frontend package completely.
+2. Confirm that `index.html`, `CNAME`, `css/`, `js/`, `assets/` and `standalone/` are at the repository root level.
+3. Preserve the existing repository's `CNAME` value `dicerace.grafixtek.com`.
+4. Replace the old root standalone files with the new structure. The standalone copies now live under `standalone/`.
+5. Remove obsolete root copies of `game.js`, `rounds.js`, `storage.js`, `style.css`, `share-qr.png`, and the short placeholder README. Do not delete the copies under `standalone/`.
+6. Commit the replacement as one coherent change if using a web editor that can stage the whole tree before committing.
+
+Do not upload the ZIP file itself as a site asset. GitHub Pages needs the extracted directory structure.
+
+---
+
+## 9. Live acceptance checklist
+
+The frontend is not production-accepted until it has been deployed and tested on independent devices.
+
+### Landing and navigation
+
+- [ ] Root landing prominently offers Create Game and Join Game.
+- [ ] Standalone Game is only available from the hamburger menu.
+- [ ] Standalone opens and plays without backend connectivity.
+- [ ] Existing standalone progress and colors survive deployment/migration.
+
+### Create and join
+
+- [ ] Create a lobby with a first name.
+- [ ] Confirm six-digit session ID and session-specific QR.
+- [ ] Copy the session number and invitation URL.
+- [ ] Join from a second device by QR/link.
+- [ ] Join from a third device by manually entering the number.
+- [ ] Test duplicate names, invalid names, invalid IDs, full lobby and already-started lobby.
+
+### Lobby and permissions
+
+- [ ] Creator sees Start only when at least two active players exist.
+- [ ] Noncreator cannot start or destroy.
+- [ ] Creator can remove another player.
+- [ ] Removed player is disconnected and cannot reconnect with the revoked token.
+- [ ] Creator leaving transfers creator status to the next active player.
+- [ ] Destroy Game disconnects all participants.
+
+### Full game
+
+- [ ] Start countdown is synchronized from the backend.
+- [ ] Dice and round values match on every device.
+- [ ] Done is disabled after the player's Done action.
+- [ ] N−1 Done threshold resolves the round.
+- [ ] Advanced players move forward; the non-Done player repeats.
+- [ ] Ready synchronization starts the next countdown only when everyone is ready.
+- [ ] Round 31 first eligible Done declares the winner.
+- [ ] Permanent history is archived.
+
+### Departures and incomplete winner
+
+- [ ] Voluntary Leave works during lobby and active play.
+- [ ] Creator removal works during active play.
+- [ ] Other players continue without waiting for the departed player.
+- [ ] Departure details remain in permanent history.
+- [ ] One remaining active player becomes incomplete winner at their actual round.
+- [ ] Incomplete result offers acknowledgement, not Play Again.
+- [ ] Acknowledgement ends the temporary session.
+
+### Reconnect and replay
+
+- [ ] Reload an active game on the same device and reconnect.
+- [ ] Reconnect after temporary network loss.
+- [ ] Each player can choose Continue or Leave independently after a normal win.
+- [ ] Fewer than two continuing players does not create a replacement session.
+- [ ] Continuing players reach one new session with fresh credentials.
+- [ ] Refresh during replay decision and transfer recovers correctly.
+- [ ] Old session lookup is rejected after source destruction.
+- [ ] New session remains playable after transfer.
+- [ ] Replay credentials never appear in the URL or QR.
+
+### Cleanup and storage
+
+- [ ] Leave and destroy clear local managed credentials.
+- [ ] Standalone progress/preferences remain after a normal multiplayer session ends.
+- [ ] Delete All Stored Data best-effort leaves, then clears the shared Dice Race storage keys.
+- [ ] No test-only routes, tokens or helper files are deployed.
+
+---
+
+## 10. Maintenance boundaries
+
+Do not change the following without an explicit design decision:
+
+- The six-digit session ID format.
+- The backend's authoritative Done/Ready and winner rules.
+- The 15-minute replay decision window and bounded recovery deadline.
+- The separate permanent GameHistory object.
+- The shared `dice-race` localStorage key and verified legacy migration.
+- The standalone scorecard's independent/offline behavior.
+- The hamburger-menu-only location for Standalone Game.
+- The lean static deployment architecture.
+
+If the backend API changes, update this README and `js/api.js`/`js/multiplayer.js` together. Keep frontend and backend version compatibility explicit.
