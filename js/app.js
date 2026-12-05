@@ -63,6 +63,21 @@
     else $("menuButton").focus();
   }
 
+  function openQrOverlay() {
+    const qr = $("inviteQr");
+    if (qr.hidden || !qr.src) return;
+    const enlargedQr = $("enlargedInviteQr");
+    enlargedQr.src = qr.src;
+    enlargedQr.alt = qr.alt;
+    $("qrOverlay").hidden = false;
+    $("closeQrButton").focus();
+  }
+
+  function closeQrOverlay() {
+    $("qrOverlay").hidden = true;
+    $("enlargeQrButton").focus();
+  }
+
   function renderPlayerList(container, players, allowRemove) {
     container.replaceChildren();
     for (const player of players) {
@@ -441,6 +456,14 @@
 
   $("copyCodeButton").addEventListener("click", () => copyText($("lobbySessionId").textContent, "Game number copied."));
   $("copyLinkButton").addEventListener("click", () => copyText($("inviteLink").value, "Invitation link copied."));
+  $("enlargeQrButton").addEventListener("click", openQrOverlay);
+  $("closeQrButton").addEventListener("click", closeQrOverlay);
+  $("qrOverlay").addEventListener("click", event => {
+    if (event.target === $("qrOverlay")) closeQrOverlay();
+  });
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && !$("qrOverlay").hidden) closeQrOverlay();
+  });
   $("startGameButton").addEventListener("click", async () => {
     try { setLocalNotice(""); await mp.startGame(); } catch (error) { setLocalNotice(error.message); }
   });

@@ -7,7 +7,7 @@ Dice Race is a static, browser-based dice game with two separate play modes:
 
 The frontend is plain HTML, CSS and JavaScript. It has no build step, package manager, framework, or application server. GitHub Pages serves the files. Multiplayer game state is owned by the Cloudflare Worker and Durable Objects.
 
-**Frontend package (both play modes and asset cache versions):** 2.0.0-pre2  
+**Frontend package (both play modes and asset cache versions):** 2.0.0-pre3  
 **Backend integration target:** `dice-race-api` 2.0.0-pre3  
 **Production site:** https://dicerace.grafixtek.com/  
 **Backend API:** https://dice-race-api.grafixtek001.workers.dev

@@ -187,3 +187,18 @@ input::placeholder{color:#7889a2}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+
+/* Enlarged session invitation QR code */
+.qr-enlarge-button{display:block;padding:0;border:0;border-radius:8px;background:transparent;line-height:0}
+.qr-enlarge-button:focus-visible{outline:3px solid #a8d5ff;outline-offset:5px}
+.qr-overlay{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:max(18px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));background:rgba(3,8,16,.88);backdrop-filter:blur(8px)}
+.qr-dialog{position:relative;width:min(100%,640px);display:flex;flex-direction:column;align-items:center;gap:16px;padding:30px 22px 24px;border:1px solid var(--line);border-radius:22px;background:var(--panel);box-shadow:0 24px 80px rgba(0,0,0,.55);text-align:center}
+.qr-dialog h2{margin:4px 48px 0;font-size:clamp(18px,4vw,24px);letter-spacing:.14em}
+.qr-dialog>img{display:block;width:min( min(76vw, 64vh), 520px);height:auto;aspect-ratio:1;object-fit:contain;padding:12px;border:1px solid #d8d8d8;border-radius:12px;background:#fff}
+.qr-dialog p{margin:0;font-size:14px}
+.qr-close-button{position:absolute;top:12px;right:12px}
+@media(max-width:480px){
+  .qr-dialog{gap:13px;padding:58px 14px 18px}
+  .qr-dialog>img{width:min( min(82vw, 62vh), 520px);padding:9px}
+}
