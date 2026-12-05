@@ -46,3 +46,8 @@ button.swatch:focus-visible{outline:3px solid #a7e9bd;outline-offset:1px}button.
   #home .hero{width:min(22vw,10dvh,100px)}
   #home button{padding:6px 10px}
 }
+
+/* Navigation back to the multiplayer application. */
+.settings-grid>.menu-link{display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;font:inherit;font-weight:650;color:inherit;background:#292d35;border:1px solid #50555e;border-radius:10px;padding:clamp(8px,2vmin,18px);min-height:42px;touch-action:manipulation}
+.settings-grid>.menu-link:focus-visible{outline:3px solid #a7e9bd;outline-offset:2px}
+.settings-grid>.menu-link:hover{background:#343a45}

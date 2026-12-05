@@ -7,7 +7,7 @@ Dice Race is a static, browser-based dice game with two separate play modes:
 
 The frontend is plain HTML, CSS and JavaScript. It has no build step, package manager, framework, or application server. GitHub Pages serves the files. Multiplayer game state is owned by the Cloudflare Worker and Durable Objects.
 
-**Frontend package (both play modes and asset cache versions):** 2.0.0-pre1  
+**Frontend package (both play modes and asset cache versions):** 2.0.0-pre2  
 **Backend integration target:** `dice-race-api` 2.0.0-pre3  
 **Production site:** https://dicerace.grafixtek.com/  
 **Backend API:** https://dice-race-api.grafixtek001.workers.dev
@@ -53,7 +53,8 @@ dice-race/
     │   ├── rounds.js
     │   └── storage.js
     └── assets/
-        └── share-qr.png
+        ├── share-qr.png
+        └── dice-race-original.png (archival master; never referenced or modified)
 ```
 
 ### File responsibilities
@@ -101,7 +102,7 @@ Do not put Standalone Game on the landing screen as a competing primary action.
 
 The hamburger menu contains **Play Standalone Game**. This opens `standalone/index.html`.
 
-The standalone scorecard remains a separate application and does not require Cloudflare, an active multiplayer session, or an internet connection after the files have loaded. Keep it available as a fallback and preserve its independent gameplay.
+The standalone scorecard remains a separate application and does not require Cloudflare, an active multiplayer session, or an internet connection after the files have loaded. Keep it available as a fallback and preserve its independent gameplay. Its hamburger menu includes a Back to Multiplayer link to return to the site root.
 
 ### Multiplayer invitation
 
@@ -335,7 +336,7 @@ The standalone app was supplied in the repository snapshot with an old README la
 
 The standalone application is kept under `standalone/` with its existing HTML, game logic, round definitions, CSS and QR asset, organized into dedicated `js/`, `css/` and `assets/` folders.
 
-The site uses an optimized 640 px WebP logo for in-page display. The web app manifest supplies standard 192 px and 512 px Android/Chrome icons plus a maskable icon. The root page also declares a 32 px favicon and 180 px Apple touch icon. Chrome on Android can use the manifest artwork when the user adds/installs the site on the home screen; ordinary browser bookmarks use the favicon.
+The site uses a transparent 640 px WebP logo for in-page display, with a subtle white outline around the rounded-square artwork for contrast on dark backgrounds. The web app manifest supplies standard 192 px and 512 px Android/Chrome icons plus a maskable icon. The root page also declares a 32 px favicon and 180 px Apple touch icon. The original high-resolution dice-race-original.png is retained under standalone/assets/ as an archival master only; it must never be resized, optimized, referenced by the application, or overwritten. Chrome on Android can use the manifest artwork when the user adds/installs the site on the home screen; ordinary browser bookmarks use the favicon.
 
 Preserved behavior:
 
