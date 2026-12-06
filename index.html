@@ -6,23 +6,24 @@
 <meta name="theme-color" content="#101827">
 <meta name="description" content="Dice Race multiplayer game. Create a game or join friends for 31 rounds of dice.">
 <title>Dice Race</title>
-<link rel="icon" type="image/png" sizes="32x32" href="assets/images/favicon-32.png?v=2.0.0-pre3">
-<link rel="apple-touch-icon" sizes="180x180" href="assets/images/apple-touch-icon.png?v=2.0.0-pre3">
-<link rel="manifest" href="manifest.webmanifest?v=2.0.0-pre3">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/images/favicon-32.png?v=2.1.0">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/images/apple-touch-icon.png?v=2.1.0">
+<link rel="manifest" href="manifest.webmanifest?v=2.1.0">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Dice Race">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="css/app.css?v=2.0.0-pre3">
-<script defer src="js/storage.js?v=2.0.0-pre3"></script>
-<script defer src="js/api.js?v=2.0.0-pre3"></script>
-<script defer src="js/multiplayer.js?v=2.0.0-pre3"></script>
-<script defer src="js/app.js?v=2.0.0-pre3"></script>
+<link rel="stylesheet" href="css/app.css?v=2.1.0">
+<script defer src="js/storage.js?v=2.1.0"></script>
+<script defer src="js/api.js?v=2.1.0"></script>
+<script defer src="js/multiplayer.js?v=2.1.0"></script>
+<script defer src="js/app.js?v=2.1.0"></script>
+<script defer src="js/rulebook.js?v=2.1.0"></script>
 </head>
 <body>
 <header class="topbar">
   <button class="icon-button" id="menuButton" type="button" aria-label="Open menu" aria-expanded="false">☰</button>
-  <a class="brand-mini" href="./" aria-label="Dice Race home"><img src="assets/images/dice-race-logo.webp?v=2.0.0-pre3" alt=""><span>DICE RACE</span></a>
+  <a class="brand-mini" href="./" aria-label="Dice Race home"><img src="assets/images/dice-race-logo.webp?v=2.1.0" alt=""><span>DICE RACE</span></a>
   <div class="topbar-actions">
     <button id="leaveGameButton" class="button button-small button-danger" type="button" hidden>Leave Game</button>
     <button class="icon-button" id="fullscreenButton" type="button" aria-label="Enter full screen">⛶</button>
@@ -31,7 +32,7 @@
 
 <main id="app" aria-live="off">
   <section id="homeScreen" class="screen home-screen">
-    <img class="hero-logo" src="assets/images/dice-race-logo.webp?v=2.0.0-pre3" alt="Dice Race">
+    <img class="hero-logo" src="assets/images/dice-race-logo.webp?v=2.1.0" alt="Dice Race">
     <p class="eyebrow">MULTIPLAYER DICE GAME</p>
     <h1>Race through 31 rounds.</h1>
     <p class="intro">Create a game and invite your friends, or join a game already in progress.</p>
@@ -40,7 +41,7 @@
       <button id="joinGameButton" class="button button-secondary button-large" type="button">Join Game</button>
     </div>
     <p class="home-note">2–20 players · Each player uses their own device</p>
-    <small class="home-note">v2.0.0-pre3</small>
+    <small class="home-note">v2.1.0</small>
   </section>
 
   <section id="createScreen" class="screen narrow-screen" hidden>
@@ -105,16 +106,6 @@
     </div>
   </section>
 
-  <section id="countdownScreen" class="screen centered-screen" hidden>
-    <p class="eyebrow">GET READY</p>
-    <h1>Game starts in</h1>
-    <div id="countdownValue" class="countdown-number">3</div>
-    <p class="muted">Round 1 is coming up.</p>
-    <div class="panel countdown-roster-panel">
-      <h2>Players</h2>
-      <ul id="countdownRoster" class="player-list"></ul>
-    </div>
-  </section>
 
   <section id="playingScreen" class="screen game-screen" hidden>
     <div class="screen-heading">
@@ -127,27 +118,15 @@
       <div class="muted" id="doneSummary">0 of 2 players done</div>
     </div>
     <div id="diceBoard" class="dice-board" aria-label="Your dice for this round"></div>
-    <div id="otherPlayersStatus" class="other-player-status" aria-label="Other player progress"></div>
-    <div class="action-row">
-      <button id="doneButton" class="button button-primary button-large" type="button">Done</button>
+    <details id="leaderboardDetails" class="leaderboard panel">
+      <summary><span>Leaderboard</span><span id="leaderboardCount" class="muted">2 players</span></summary>
+      <ul id="leaderboardList" class="player-list"></ul>
+    </details>
+    <div id="roundActionRow" class="action-row game-action-row">
+      <button id="doneButton" class="button button-primary button-large done-button" type="button">Done</button>
+      <button id="tieButton" class="button button-danger button-large tie-button" type="button" disabled aria-hidden="true">Tie</button>
     </div>
-    <p class="game-footnote">The game advances when all but one active player have marked Done.</p>
-  </section>
-
-  <section id="resultsScreen" class="screen game-screen" hidden>
-    <div class="screen-heading">
-      <div><p class="eyebrow">ROUND RESULTS</p><h1 id="resultsHeading">Round complete</h1></div>
-      <span class="count-pill" id="readyCount">0 / 2 ready</span>
-    </div>
-    <div class="panel results-panel">
-      <h2 id="myOutcomeHeading">You advanced!</h2>
-      <p id="myOutcomeText" class="muted"></p>
-      <ul id="resultsRoster" class="player-list"></ul>
-    </div>
-    <div class="action-row">
-      <button id="readyButton" class="button button-primary button-large" type="button">Ready for Next Round</button>
-    </div>
-    <p class="game-footnote">The next round begins when every active player is ready.</p>
+    <p id="tieHelp" class="game-footnote">The first players to finish advance. One player repeats the round.</p>
   </section>
 
   <section id="finishedScreen" class="screen centered-screen finished-screen" hidden>
@@ -193,10 +172,31 @@
   </section>
 </div>
 
+<div id="tieConfirmOverlay" class="modal-overlay" hidden>
+  <section class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="tieConfirmTitle">
+    <h2 id="tieConfirmTitle">A tie has been submitted</h2>
+    <p id="tieConfirmMessage" class="muted">The other remaining player submitted Tie. What did you mean to submit?</p>
+    <div class="modal-actions">
+      <button id="tieConfirmDoneButton" class="button button-primary" type="button">Done</button>
+      <button id="tieConfirmTieButton" class="button button-danger" type="button">Tie</button>
+    </div>
+  </section>
+</div>
+
+<div id="adjustProgressOverlay" class="modal-overlay" hidden>
+  <section class="modal-dialog progress-dialog" role="dialog" aria-modal="true" aria-labelledby="adjustProgressTitle">
+    <button id="closeAdjustProgressButton" class="icon-button modal-close" type="button" aria-label="Close player progress adjustments">×</button>
+    <h2 id="adjustProgressTitle">Adjust Player Progress</h2>
+    <p class="muted">Creator controls. Move a player's individual progress one round forward or backward.</p>
+    <ul id="adjustProgressList" class="player-list"></ul>
+  </section>
+</div>
+
 <div id="menuBackdrop" class="menu-backdrop" hidden></div>
 <aside id="appMenu" class="app-menu" aria-label="Dice Race menu" aria-hidden="true" inert>
   <div class="menu-header"><strong>GAME MENU</strong><button id="closeMenuButton" class="icon-button" type="button" aria-label="Close menu">×</button></div>
   <button id="menuReturnButton" class="menu-item" type="button">Return to Game</button>
+  <button id="menuAdjustProgressButton" class="menu-item" type="button" hidden>Adjust Player Progress</button>
   <a class="menu-item" href="standalone/index.html">Play Standalone Game</a>
   <button id="menuHomeButton" class="menu-item" type="button">Main Menu</button>
   <button id="menuDestroyButton" class="menu-item menu-danger" type="button" hidden>Destroy Game</button>

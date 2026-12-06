@@ -98,10 +98,6 @@ input::placeholder{color:#7889a2}
 .action-row>.button-primary{flex:1;min-width:190px}
 .centered-screen{align-items:center;justify-content:center;text-align:center;padding:30px 0}
 .centered-screen>p{max-width:520px;line-height:1.5}
-.countdown-number{font-size:clamp(100px,25vw,190px);font-weight:950;line-height:.95;color:#f6ca69;text-shadow:0 12px 50px rgba(244,196,92,.16);font-variant-numeric:tabular-nums}
-.countdown-roster-panel{width:min(100%,560px);display:grid;gap:10px;text-align:left;padding:14px 16px}
-.countdown-roster-panel h2{font-size:15px}
-.countdown-roster-panel .player-list li{padding:7px 10px}
 .game-status{display:grid;grid-template-columns:auto minmax(80px,1fr) auto;align-items:center;gap:12px;padding:13px 16px}
 .game-status>div:first-child{display:flex;flex-direction:column;gap:3px;min-width:0}
 .game-status strong{font-size:14px}
@@ -113,19 +109,7 @@ input::placeholder{color:#7889a2}
 .die.primary-die{background:var(--die-primary,#75b9f0)}
 .die.secondary-die{background:var(--die-secondary,#f4c45c)}
 .pip{width:100%;height:100%;border-radius:50%;background:#172033;box-shadow:inset 0 1px 2px rgba(0,0,0,.3);align-self:center;justify-self:center}
-.other-player-status{display:flex;flex-wrap:wrap;justify-content:center;gap:7px}
-.player-chip{display:flex;align-items:center;gap:7px;padding:7px 10px;border:1px solid var(--line);border-radius:999px;background:#172438;font-size:11px}
-.player-chip .dot{width:8px;height:8px;border-radius:50%;background:#8b9bb0}
-.player-chip.done .dot{background:#55d38b}
-.player-chip .remove-player{padding:3px 6px;font-size:9px}
 .game-footnote{font-size:12px;color:var(--muted);text-align:center;line-height:1.4}
-.results-panel{width:100%;display:flex;flex-direction:column;gap:13px}
-.results-panel h2{text-align:center;font-size:clamp(23px,4vw,32px)}
-.results-panel>p{text-align:center}
-.results-panel .player-list{margin-top:4px}
-.results-panel .player-list li{padding:9px 11px}
-.results-panel .player-list .player-meta{font-size:10px}
-#myOutcomeHeading{color:#a9d6ff}
 .finished-screen{gap:15px}
 .finished-screen h1{max-width:650px}
 .winner-mark{font-size:clamp(55px,12vw,90px);line-height:1}
@@ -182,7 +166,6 @@ input::placeholder{color:#7889a2}
   .game-screen{gap:9px}
   .game-status{padding:8px 12px}
   .centered-screen{gap:9px}
-  .countdown-number{font-size:clamp(75px,20vh,120px)}
 }
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
@@ -202,3 +185,49 @@ input::placeholder{color:#7889a2}
   .qr-dialog{gap:13px;padding:58px 14px 18px}
   .qr-dialog>img{width:min( min(82vw, 62vh), 520px);padding:9px}
 }
+
+
+/* Dice Race 2.1.0 streamlined gameplay */
+.game-action-row{width:100%;gap:0;flex-wrap:nowrap;align-items:stretch}
+.game-action-row>.done-button{flex:1 1 100%;min-width:0;transition:flex-basis .22s ease,width .22s ease}
+.game-action-row>.tie-button{flex:0 0 0;width:0;min-width:0;max-width:0;overflow:hidden;padding-left:0;padding-right:0;border-width:0;opacity:0;pointer-events:none;transition:flex-basis .22s ease,width .22s ease,max-width .22s ease,padding .22s ease,opacity .18s ease}
+.game-action-row.tie-active{gap:12px}
+.game-action-row.tie-active>.done-button{flex:0 0 calc(75% - 6px);min-width:0}
+.game-action-row.tie-active>.tie-button{flex:0 0 calc(25% - 6px);width:auto;max-width:none;min-width:0;padding-left:12px;padding-right:12px;border-width:1px;opacity:1;pointer-events:auto}
+.button-danger{background:linear-gradient(180deg,#e05a60,#b92f39);border-color:#e8757b;color:#fff;box-shadow:0 8px 24px rgba(185,47,57,.16)}
+.leaderboard{width:100%;padding:0;overflow:hidden}
+.leaderboard summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;cursor:pointer;list-style:none;font-weight:850}
+.leaderboard summary::-webkit-details-marker{display:none}
+.leaderboard summary::after{content:"⌄";font-size:18px;color:var(--muted);transition:transform .18s}
+.leaderboard[open] summary::after{transform:rotate(180deg)}
+.leaderboard summary .muted{margin-left:auto;font-size:12px;font-weight:600}
+.leaderboard .player-list{padding:0 12px 12px}
+.leaderboard .player-list li{padding:8px 10px}
+.leaderboard .player-meta{font-size:10px}
+.modal-overlay{position:fixed;inset:0;z-index:120;display:grid;place-items:center;padding:max(18px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));background:rgba(3,8,16,.86);backdrop-filter:blur(8px)}
+.modal-dialog{position:relative;width:min(100%,480px);max-height:min(88vh,760px);overflow:auto;display:flex;flex-direction:column;gap:16px;padding:26px 22px 22px;border:1px solid var(--line);border-radius:20px;background:var(--panel);box-shadow:0 24px 80px rgba(0,0,0,.55)}
+.modal-dialog h2{font-size:clamp(20px,4vw,26px);margin:0;padding-right:34px}
+.modal-dialog p{margin:0;line-height:1.5}
+.modal-actions{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.modal-actions .button{min-width:0}
+.modal-close{position:absolute;right:12px;top:12px}
+.progress-dialog{width:min(100%,560px)}
+.progress-dialog .player-list{gap:9px}
+.progress-dialog .player-list li{padding:9px 10px}
+.progress-controls{display:flex;gap:8px;flex:none}
+.progress-step{width:42px;height:42px;border:1px solid #536783;border-radius:11px;background:#20324b;color:#fff;font-size:24px;font-weight:800}
+.progress-step:disabled{opacity:.35}
+@media(max-width:420px){.modal-dialog{padding:58px 14px 16px}.modal-actions{gap:8px}.progress-step{width:38px;height:38px}.game-action-row.tie-active{gap:9px}}
+
+/* Reserved data-driven rulebook presentation. No editions are enabled in 2.1.0. */
+.rulebook-overlay{position:fixed;inset:0;z-index:110;background:var(--bg);overflow:auto;padding:clamp(18px,4vw,42px)}
+.rulebook-shell{width:min(100%,820px);margin:0 auto;display:grid;gap:22px}
+.rulebook-cover,.rulebook-page{border:1px solid var(--line);border-radius:20px;background:var(--panel);padding:clamp(20px,4vw,38px)}
+.rulebook-editions{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}
+.rulebook-edition{border:1px solid var(--line);border-radius:16px;background:var(--panel-soft);padding:16px;text-align:left}
+.rulebook-page{line-height:1.65}
+.rulebook-page h2{margin-top:0}
+
+.rulebook-card-image{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;margin-bottom:12px}
+.rulebook-cover-image{display:block;width:100%;max-height:360px;object-fit:cover;border-radius:14px;margin:16px 0}
+.rulebook-credit{border-top:1px solid var(--line);margin-top:24px;padding-top:18px;font-style:italic;color:var(--muted)}

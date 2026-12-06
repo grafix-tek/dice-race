@@ -7,12 +7,12 @@ Dice Race is a static, browser-based dice game with two separate play modes:
 
 The frontend is plain HTML, CSS and JavaScript. It has no build step, package manager, framework, or application server. GitHub Pages serves the files. Multiplayer game state is owned by the Cloudflare Worker and Durable Objects.
 
-**Frontend package (both play modes and asset cache versions):** 2.0.0-pre3  
-**Backend integration target:** `dice-race-api` 2.0.0-pre3  
+**Frontend package (both play modes and asset cache versions):** 2.1.0  
+**Backend integration target:** `dice-race-api` 2.1.0  
 **Production site:** https://dicerace.grafixtek.com/  
 **Backend API:** https://dice-race-api.grafixtek001.workers.dev
 
-This is a pre-release frontend package. The source has been checked for JavaScript syntax and its UI/API flows are documented below, but it must still be deployed and exercised in real browsers and on independent devices before being treated as production-accepted.
+This is the coordinated 2.1.0 gameplay release. It preserves the standalone scorecard and introduces immediate advancement previews, Tie handling, creator progress corrections, and a collapsible leaderboard. Real-device gameplay remains the acceptance path.
 
 ---
 
@@ -32,6 +32,7 @@ dice-race/
 │   ├── app.js
 │   ├── api.js
 │   ├── multiplayer.js
+│   ├── rulebook.js       # Dormant data-driven themed rulebook extension point
 │   └── storage.js
 │
 ├── assets/
@@ -66,6 +67,7 @@ dice-race/
 | `js/app.js` | Screen rendering, forms, menu, confirmations and browser interactions |
 | `js/api.js` | HTTP client for the Cloudflare Worker API |
 | `js/multiplayer.js` | Session credentials, snapshots, actions, polling, reconnect and replay transfer recovery |
+| `js/rulebook.js` | Dormant data-driven extension point for future themed Rules & Consent to Play editions |
 | `js/storage.js` | Shared local browser storage and legacy migration |
 | `assets/images/dice-race-logo.webp` | Optimized 640 px logo used in the multiplayer interface |
 | `assets/images/favicon-32.png` | Browser tab/bookmark icon |
@@ -131,7 +133,7 @@ The frontend is a client. The backend is authoritative.
 - One game is one temporary GameSession Durable Object.
 - A game supports 2–20 active players.
 - Each player uses their own device and private player token.
-- The backend controls phases, countdowns, cycles, round values, Done/Ready state, winner selection, departure handling, replay and history archival.
+- The backend controls cycles, round values, Done/Tie state, winner selection, creator corrections, departure handling, replay and history archival.
 - The browser must not independently decide that a round advanced or that a player won.
 - Do not add WebSockets unless the backend architecture is deliberately changed and approved. The initial integration uses HTTP polling.
 
@@ -142,23 +144,19 @@ The frontend recognizes these backend phases:
 | Phase | Frontend behavior |
 |---|---|
 | `lobby` | Show invitation, roster, creator Start, player removal and creator Destroy |
-| `countdown` | Show countdown using `countdownEndsAt` supplied by the backend |
-| `playing` | Show the current player's round/dice and Done action |
-| `results` | Show advanced/repeat outcomes and Ready action |
+| `playing` | Show the player's current combination or immediate next-round preview, leaderboard, Done, and eligible Tie |
 | `finished` | Show normal or incomplete winner and replay/acknowledgement choices |
 | `transfer_pending` | Show the Play Again connection screen while the replacement session activates |
 
-The backend snapshot includes each active player's `currentRound`, `diceValues`, `done`, `ready`, `outcome`, and `replayChoice`.
+The backend snapshot includes each active player's `currentRound`, `diceValues`, `done`, `tie`, `previewRound`, `previewDiceValues`, `outcome`, and `replayChoice`.
 
-### Done and Ready
+### Done, Tie, and immediate advancement
 
-Done and Ready requests must use the `gameId` and `cycle` from the snapshot visible at the moment the player presses the button.
+The first N−1 active players to submit Done advance. Each player immediately sees their next-round preview while the remaining player(s) finish. Once N−1 Done submissions are accepted, the backend atomically advances the shared cycle. There is no separate Ready action, inter-round results screen, or countdown. The non-advancing player repeats their current round.
 
-Do not replace those captured values with a later snapshot while a request is in flight. The backend rejects stale game/cycle actions.
+Tie is available only to the final two unfinished players, and not when either is on their final winning round. Both must submit Tie for every active player to advance. If one player has submitted Tie and the other presses Done, the backend returns a confirmation requirement so the second player can choose Done or Tie. The first accepted Done on a player's Round 31 declares the winner immediately.
 
-A round resolves when at least all but one active player have marked Done. Players who marked Done advance; a player who did not mark Done repeats their current round. Players then Ready up. The next synchronized countdown begins when every remaining active player is ready.
-
-On round 31, the first eligible Done action declares the winner immediately. The game is locked and archived.
+The creator can adjust any active player's individual progress one round forward or backward during play. These changes are server-authorized and immediately synchronized.
 
 ### Leave and removal
 
@@ -229,7 +227,8 @@ The frontend currently uses these routes:
 | POST | `/api/sessions/{S}/reconnect` | Reconnect with saved token in JSON body |
 | POST | `/api/sessions/{S}/start` | Creator starts the game |
 | POST | `/api/sessions/{S}/done` | Mark current cycle Done |
-| POST | `/api/sessions/{S}/ready` | Mark current cycle Ready |
+| POST | `/api/sessions/{S}/tie` | Submit a tie for the current cycle |
+| POST | `/api/sessions/{S}/adjust-player-progress` | Creator adjusts one player by one round |
 | POST | `/api/sessions/{S}/leave` | Voluntarily leave or acknowledge an incomplete result |
 | POST | `/api/sessions/{S}/remove-player` | Creator removes another active player |
 | POST | `/api/sessions/{S}/destroy` | Creator destroys the session |
@@ -239,7 +238,7 @@ The frontend currently uses these routes:
 
 Every POST action sends a JSON object, including actions with no fields (`{}`).
 
-Done and Ready require:
+Done and Tie require:
 
 ```json
 {
@@ -248,7 +247,7 @@ Done and Ready require:
 }
 ```
 
-The frontend does not call internal transfer or history endpoints. Those are private Durable Object binding operations.
+The frontend does not call internal transfer or history endpoints. Those are private Durable Object binding operations. Tie uses the same visible `gameId` and `cycle` fields as Done. A Done request may include `confirmTieConflict: true` after the pending-Tie choice dialog. Creator progress correction sends `{ "playerId": "<target UUID>", "direction": 1 }` or `-1`.
 
 ### Polling
 
@@ -259,13 +258,11 @@ Current client intervals:
 | Phase | Poll interval |
 |---|---:|
 | Lobby | 4 seconds |
-| Countdown | 0.9 seconds |
-| Playing | 2.2 seconds |
-| Results | 1.8 seconds |
+| Playing | 1.8 seconds |
 | Finished | 3 seconds |
 | Transfer recovery | Exponential retry, capped at 12 seconds |
 
-The countdown display updates locally between polls, but the server timestamp and phase remain authoritative. Revisit polling only if real-device testing shows a responsiveness or request-volume problem.
+The leaderboard remains collapsed by default, remembers its local state during a round, and automatically collapses when the backend advances the shared cycle.
 
 ---
 
@@ -425,12 +422,12 @@ The frontend is not production-accepted until it has been deployed and tested on
 
 ### Full game
 
-- [ ] Start countdown is synchronized from the backend.
+- [x] Game begins immediately after creator starts it.
 - [ ] Dice and round values match on every device.
 - [ ] Done is disabled after the player's Done action.
 - [ ] N−1 Done threshold resolves the round.
 - [ ] Advanced players move forward; the non-Done player repeats.
-- [ ] Ready synchronization starts the next countdown only when everyone is ready.
+- [x] N−1 Done submissions resolve the round without Ready or countdown.
 - [ ] Round 31 first eligible Done declares the winner.
 - [ ] Permanent history is archived.
 
@@ -470,7 +467,7 @@ The frontend is not production-accepted until it has been deployed and tested on
 Do not change the following without an explicit design decision:
 
 - The six-digit session ID format.
-- The backend's authoritative Done/Ready and winner rules.
+- The backend's authoritative Done/Tie, creator adjustment, and winner rules.
 - The 15-minute replay decision window and bounded recovery deadline.
 - The separate permanent GameHistory object.
 - The shared `dice-race` localStorage key and verified legacy migration.
@@ -478,4 +475,14 @@ Do not change the following without an explicit design decision:
 - The hamburger-menu-only location for Standalone Game.
 - The lean static deployment architecture.
 
-If the backend API changes, update this README and `js/api.js`/`js/multiplayer.js` together. Keep frontend and backend version compatibility explicit.
+If the backend API changes, update this README and `js/multiplayer.js` together. Frontend and backend release versions are synchronized at `2.1.0`.
+
+
+## Release notes: 2.1.0
+
+- Removed the separate Ready action, inter-round results screen, and synchronized countdown. Gameplay begins immediately after Start; each accepted Done previews the player's next combination, and the N−1 threshold advances the shared cycle atomically.
+- Added the red Tie action, available only to the final two unfinished players and disabled for a final winning decision. A pending Tie followed by Done requires the second player to choose Done or Tie.
+- Added creator-only progress adjustment controls, moving any active player one round forward or backward.
+- Added a collapsible leaderboard that stays in its chosen state during the round and automatically collapses at the next shared cycle.
+- Added `js/rulebook.js` as a dormant data-driven extension point for future themed Rules & Consent to Play editions. No editions or rulebook content are enabled in this release.
+- Frontend and backend versions are synchronized at `2.1.0`.

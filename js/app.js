@@ -5,8 +5,8 @@
   const mp = window.DRMultiplayer;
   const storage = window.DRStorage;
   const screenIds = [
-    "homeScreen", "createScreen", "joinScreen", "lobbyScreen", "countdownScreen",
-    "playingScreen", "resultsScreen", "finishedScreen", "transferScreen", "endedScreen"
+    "homeScreen", "createScreen", "joinScreen", "lobbyScreen",
+    "playingScreen", "finishedScreen", "transferScreen", "endedScreen"
   ];
   const dots = {
     1: [[2,2]],
@@ -19,8 +19,11 @@
   let view = "home";
   let gameState = mp.getState();
   let localNotice = "";
-  let countdownTimer = null;
   let wakeLock = null;
+  let leaderboardExpanded = false;
+  let lastLeaderboardGameId = null;
+  let lastLeaderboardCycle = null;
+  let tieConfirmationCycle = null;
   let wakePending = false;
   let sessionFromUrl = new URLSearchParams(location.search).get("session") || "";
   let returnToJoinAfterEnd = /^\d{6}$/.test(sessionFromUrl);
@@ -104,10 +107,6 @@
 
       const right = document.createElement("div");
       right.className = "player-badges";
-      if (player.done) right.append(makeBadge("Done", "good"));
-      if (player.ready) right.append(makeBadge("Ready", "good"));
-      if (player.outcome === "advanced") right.append(makeBadge("Advanced", "good"));
-      if (player.outcome === "redo") right.append(makeBadge("Repeat", "wait"));
       if (allowRemove && isCreator() && player.id !== gameState.player?.id) {
         const remove = document.createElement("button");
         remove.type = "button";
@@ -157,7 +156,7 @@
     $("startGameButton").disabled = gameState.busy || players.length < 2;
     $("startGameButton").textContent = gameState.busy ? "Starting…" : "Start Game";
     $("lobbyHint").textContent = creator
-      ? (players.length < 2 ? "At least 2 players to start" : "You're the creator. Start when everyone is ready.")
+      ? (players.length < 2 ? "At least 2 players to start" : "You're the creator. Start when everyone has joined.")
       : "Waiting for the creator to start";
     $("destroyGameButton").hidden = !creator;
     $("destroyGameButton").disabled = gameState.busy;
@@ -188,63 +187,180 @@
     }
   }
 
-  function renderPlaying(session) {
-    const me = meFromSnapshot();
-    if (!me) return;
-    const players = session.players || [];
-    const doneCount = players.filter(player => player.done).length;
-    const needed = Math.max(1, players.length - 1);
-    $("roundHeading").textContent = `Round ${me.currentRound} / 31`;
-    $("playingCount").textContent = `${players.length} players`;
-    $("myPlayerName").textContent = me.name;
-    $("myRoundStatus").textContent = `Your round · ${me.done ? "Done recorded" : "Play your dice"}`;
-    $("roundProgress").style.width = `${Math.max(0, Math.min(100, (me.currentRound / 31) * 100))}%`;
-    $("doneSummary").textContent = `${doneCount} of ${players.length} players done · ${needed} needed to resolve`;
-    renderDice(me.diceValues, me.currentRound);
-
-    const others = $("otherPlayersStatus");
-    others.replaceChildren();
+  function renderLeaderboard(session) {
+    const players = [...(session.players || [])].sort((a, b) =>
+      Number(b.previewRound || b.currentRound) - Number(a.previewRound || a.currentRound)
+    );
+    const list = $("leaderboardList");
+    list.replaceChildren();
     for (const player of players) {
-      if (player.id === me.id) continue;
-      const chip = document.createElement("span");
-      chip.className = `player-chip ${player.done ? "done" : ""}`;
-      const dot = document.createElement("span");
-      dot.className = "dot";
-      const name = document.createElement("span");
-      name.textContent = `${player.name}${player.done ? " · Done" : " · Playing"}`;
-      chip.append(dot, name);
-      if (isCreator()) {
+      const li = document.createElement("li");
+      const identity = document.createElement("div");
+      identity.className = "player-identity";
+      const avatar = document.createElement("span");
+      avatar.className = "player-avatar";
+      avatar.textContent = (player.name || "?").trim().slice(0, 1).toUpperCase();
+      const nameWrap = document.createElement("div");
+      const name = document.createElement("div");
+      name.className = "player-name";
+      name.textContent = `${player.name || "Player"}${player.id === gameState.player?.id ? " (You)" : ""}`;
+      const meta = document.createElement("div");
+      meta.className = "player-meta";
+      meta.textContent = `${player.isCreator ? "Creator · " : ""}Round ${player.previewRound || player.currentRound}`;
+      nameWrap.append(name, meta);
+      identity.append(avatar, nameWrap);
+      li.append(identity);
+
+      const right = document.createElement("div");
+      right.className = "player-badges";
+      if (player.done) right.append(makeBadge("Done", "good"));
+      else if (player.tie) right.append(makeBadge("Tie submitted", "wait"));
+      else right.append(makeBadge("Playing"));
+      if (isCreator() && player.id !== gameState.player?.id) {
         const remove = document.createElement("button");
         remove.type = "button";
         remove.className = "remove-player";
-        remove.textContent = "×";
-        remove.setAttribute("aria-label", `Remove ${player.name}`);
+        remove.textContent = "Remove";
         remove.disabled = gameState.busy;
         remove.addEventListener("click", () => removePlayer(player));
-        chip.append(remove);
+        right.append(remove);
       }
-      others.append(chip);
+      li.append(right);
+      list.append(li);
     }
-    $("doneButton").disabled = gameState.busy || me.done;
-    $("doneButton").textContent = me.done ? "Done ✓" : (gameState.busy ? "Saving…" : "Done");
+    $("leaderboardCount").textContent = `${players.length} players`;
+    $("leaderboardDetails").open = leaderboardExpanded;
   }
 
-  function renderResults(session) {
+  function renderPlaying(session) {
     const me = meFromSnapshot();
-    const players = session.players || [];
-    const readyCount = players.filter(player => player.ready).length;
-    $("resultsHeading").textContent = `Round ${session.cycle || me?.currentRound || 1} results`;
-    $("readyCount").textContent = `${readyCount} / ${players.length} ready`;
-    if (me?.outcome === "advanced") {
-      $("myOutcomeHeading").textContent = "You advanced!";
-      $("myOutcomeText").textContent = `Your next round is ${me.currentRound}.`;
-    } else {
-      $("myOutcomeHeading").textContent = "Repeat this round";
-      $("myOutcomeText").textContent = `Your round remains ${me?.currentRound || 1}. You'll get another chance when everyone is ready.`;
+    if (!me) return;
+    if (lastLeaderboardGameId !== session.gameId || lastLeaderboardCycle !== session.cycle) {
+      leaderboardExpanded = false;
+      lastLeaderboardGameId = session.gameId;
+      lastLeaderboardCycle = session.cycle;
     }
-    renderPlayerList($("resultsRoster"), players, true);
-    $("readyButton").disabled = gameState.busy || Boolean(me?.ready);
-    $("readyButton").textContent = me?.ready ? "Ready ✓" : (gameState.busy ? "Saving…" : "Ready for Next Round");
+
+    const players = session.players || [];
+    const doneCount = players.filter(player => player.done).length;
+    const requiredDone = Math.max(1, players.length - 1);
+    const moreNeeded = Math.max(0, requiredDone - doneCount);
+    const unfinished = players.filter(player => !player.done);
+    const finalRoundPending = unfinished.some(player => Number(player.currentRound) === 31);
+    const tieAvailable = unfinished.length === 2 && !finalRoundPending && !me.done;
+    const displayRound = Number(me.previewRound || me.currentRound);
+    const displayDice = me.done ? (me.previewDiceValues || me.diceValues) : me.diceValues;
+
+    $("roundHeading").textContent = `Round ${displayRound} / 31`;
+    $("playingCount").textContent = `${players.length} players`;
+    $("myPlayerName").textContent = me.name;
+    $("myRoundStatus").textContent = me.done
+      ? "Next round preview · Your advancement is recorded"
+      : me.tie
+        ? "Tie submitted · Waiting for the other player"
+        : "Your round · Play your dice";
+    $("roundProgress").style.width = `${Math.max(0, Math.min(100, (displayRound / 31) * 100))}%`;
+    if (me.done) {
+      $("doneSummary").textContent = moreNeeded > 0
+        ? `You're advanced. Waiting for ${moreNeeded} more ${moreNeeded === 1 ? "player" : "players"}.`
+        : "Round complete. Preparing the next round…";
+    } else if (me.tie) {
+      $("doneSummary").textContent = "Your Tie submission is recorded. Waiting for the other remaining player.";
+    } else if (players.some(player => player.tie && player.id !== me.id)) {
+      const tiePlayer = players.find(player => player.tie && player.id !== me.id);
+      $("doneSummary").textContent = `${tiePlayer.name} submitted Tie. Press Done to choose Done or Tie.`;
+    } else {
+      $("doneSummary").textContent = `${doneCount} of ${players.length} players done · ${moreNeeded} more needed`;
+    }
+    renderDice(displayDice, displayRound);
+    renderLeaderboard(session);
+
+    $("doneButton").disabled = gameState.busy || me.done || me.tie;
+    $("doneButton").textContent = me.done ? "Done ✓" : me.tie ? "Tie submitted" : gameState.busy ? "Saving…" : "Done";
+    $("tieButton").disabled = gameState.busy || me.done || me.tie || !tieAvailable;
+    $("tieButton").textContent = me.tie ? "Tie ✓" : "Tie";
+    $("tieButton").setAttribute("aria-hidden", String(!tieAvailable));
+    $("roundActionRow").classList.toggle("tie-active", tieAvailable);
+    $("tieHelp").textContent = tieAvailable
+      ? "Only the final two unfinished players can declare a tie. Both must choose Tie."
+      : unfinished.length === 2 && finalRoundPending
+        ? "Tie is unavailable for the final winning round. The first Done accepted wins."
+        : me.done
+          ? "Your next combination is ready to preview. The table decides when to roll."
+          : "The first players to finish advance. One player repeats the round.";
+  }
+
+  function renderProgressAdjustments() {
+    const list = $("adjustProgressList");
+    if (!list || $("adjustProgressOverlay").hidden) return;
+    list.replaceChildren();
+    const players = gameState.session?.players || [];
+    for (const player of players) {
+      const li = document.createElement("li");
+      const identity = document.createElement("div");
+      identity.className = "player-identity";
+      const nameWrap = document.createElement("div");
+      const name = document.createElement("div");
+      name.className = "player-name";
+      name.textContent = `${player.name}${player.id === gameState.player?.id ? " (You)" : ""}`;
+      const meta = document.createElement("div");
+      meta.className = "player-meta";
+      meta.textContent = `Round ${player.previewRound || player.currentRound} of 31${player.done ? " · Done submitted" : player.tie ? " · Tie submitted" : ""}`;
+      nameWrap.append(name, meta);
+      identity.append(nameWrap);
+      li.append(identity);
+      const controls = document.createElement("div");
+      controls.className = "progress-controls";
+      const minus = document.createElement("button");
+      minus.type = "button";
+      minus.className = "progress-step";
+      minus.textContent = "−";
+      minus.setAttribute("aria-label", `Move ${player.name} back one round`);
+      const effectiveRound = Number(player.previewRound || player.currentRound);
+      minus.disabled = gameState.busy || effectiveRound <= 1;
+      minus.addEventListener("click", () => adjustPlayerProgress(player, -1));
+      const plus = document.createElement("button");
+      plus.type = "button";
+      plus.className = "progress-step";
+      plus.textContent = "+";
+      plus.setAttribute("aria-label", `Advance ${player.name} one round`);
+      plus.disabled = gameState.busy || effectiveRound >= 31;
+      plus.addEventListener("click", () => adjustPlayerProgress(player, 1));
+      controls.append(minus, plus);
+      li.append(controls);
+      list.append(li);
+    }
+  }
+
+  async function adjustPlayerProgress(player, direction) {
+    try {
+      await mp.adjustPlayerProgress(player.id, direction);
+      setLocalNotice(`${player.name}'s progress was adjusted.`);
+    } catch (error) {
+      setLocalNotice(error.message);
+    }
+  }
+
+  function openTieConfirmation(playerName) {
+    $("tieConfirmMessage").textContent = `${playerName || "The other remaining player"} submitted Tie. Did you mean Done or Tie?`;
+    tieConfirmationCycle = gameState.session?.cycle ?? null;
+    $("tieConfirmOverlay").hidden = false;
+    $("tieConfirmDoneButton").focus();
+  }
+
+  function closeTieConfirmation() {
+    $("tieConfirmOverlay").hidden = true;
+    tieConfirmationCycle = null;
+  }
+
+  function openProgressAdjustments() {
+    $("adjustProgressOverlay").hidden = false;
+    renderProgressAdjustments();
+    $("closeAdjustProgressButton").focus();
+  }
+
+  function closeProgressAdjustments() {
+    $("adjustProgressOverlay").hidden = true;
   }
 
   function renderFinished(session) {
@@ -282,27 +398,24 @@
           : "Preparing your secure continuation information…";
   }
 
-  function renderCountdown(session) {
-    const remaining = Math.max(0, Number(session.countdownEndsAt || 0) - Date.now());
-    const count = Math.max(1, Math.ceil(remaining / 1000));
-    $("countdownValue").textContent = remaining <= 0 ? "…" : String(count);
-  }
 
   function updateHeader() {
     const phase = gameState.session?.phase;
-    const active = activeSession() && ["lobby", "countdown", "playing", "results"].includes(phase);
+    const active = activeSession() && ["lobby", "playing"].includes(phase);
     $("leaveGameButton").hidden = !active;
     $("leaveGameButton").disabled = gameState.busy;
     $("leaveGameButton").textContent = gameState.busy ? "Please wait…" : "Leave Game";
     $("menuReturnButton").hidden = !activeSession();
     $("menuHomeButton").hidden = activeSession();
-    $("menuDestroyButton").hidden = !(activeSession() && isCreator() && ["lobby", "countdown", "playing", "results"].includes(phase));
+    $("menuDestroyButton").hidden = !(activeSession() && isCreator() && ["lobby", "playing"].includes(phase));
     $("menuDestroyButton").disabled = gameState.busy;
+    $("menuAdjustProgressButton").hidden = !(activeSession() && isCreator() && phase === "playing");
+    $("menuAdjustProgressButton").disabled = gameState.busy;
   }
 
   async function syncWakeLock() {
     const phase = gameState.session?.phase;
-    const wanted = ["countdown", "playing", "results"].includes(phase) && !document.hidden;
+    const wanted = phase === "playing" && !document.hidden;
     if (!wanted) {
       if (wakeLock) {
         const old = wakeLock;
@@ -315,7 +428,7 @@
     wakePending = true;
     try {
       const lock = await navigator.wakeLock.request("screen");
-      if (!["countdown", "playing", "results"].includes(gameState.session?.phase) || document.hidden) {
+      if (gameState.session?.phase !== "playing" || document.hidden) {
         await lock.release();
         return;
       }
@@ -329,6 +442,8 @@
   }
 
   function render() {
+    if (!$("tieConfirmOverlay").hidden && (gameState.session?.phase !== "playing" || gameState.session?.cycle !== tieConfirmationCycle)) closeTieConfirmation();
+    if (gameState.session?.phase !== "playing" && !$("adjustProgressOverlay").hidden) closeProgressAdjustments();
     for (const id of screenIds) $(id).hidden = true;
 
     if (activeSession()) {
@@ -336,23 +451,16 @@
       if (phase === "lobby") {
         $("lobbyScreen").hidden = false;
         renderLobby(gameState.session);
-      } else if (phase === "countdown") {
-        $("countdownScreen").hidden = false;
-        renderCountdown(gameState.session);
-        renderPlayerList($("countdownRoster"), gameState.session.players || [], true);
       } else if (phase === "playing") {
         $("playingScreen").hidden = false;
         renderPlaying(gameState.session);
-      } else if (phase === "results") {
-        $("resultsScreen").hidden = false;
-        renderResults(gameState.session);
       } else if (phase === "finished") {
         $("finishedScreen").hidden = false;
         renderFinished(gameState.session);
       } else if (phase === "transfer_pending") {
         $("transferScreen").hidden = false;
       } else {
-        $(view + "Screen") && ($(view + "Screen").hidden = false);
+        $("endedScreen").hidden = false;
       }
     } else if (gameState.pendingReplay?.choice === "continue") {
       $("transferScreen").hidden = false;
@@ -367,15 +475,7 @@
     $("joinForm").querySelector('button[type="submit"]').disabled = gameState.busy;
     renderNotice();
     syncWakeLock();
-    if (gameState.session?.phase === "countdown") {
-      if (!countdownTimer) countdownTimer = setInterval(() => {
-        if (gameState.session?.phase === "countdown") renderCountdown(gameState.session);
-        else { clearInterval(countdownTimer); countdownTimer = null; }
-      }, 200);
-    } else if (countdownTimer) {
-      clearInterval(countdownTimer);
-      countdownTimer = null;
-    }
+    renderProgressAdjustments();
   }
 
   async function submitCreate(event) {
@@ -436,11 +536,16 @@
   $("menuButton").addEventListener("click", () => showMenu(true));
   document.addEventListener("keydown", event => {
     if (event.key === "Escape" && $("appMenu").classList.contains("open")) showMenu(false);
+    if (event.key === "Escape" && !$("adjustProgressOverlay").hidden) closeProgressAdjustments();
   });
   $("closeMenuButton").addEventListener("click", () => showMenu(false));
   $("menuBackdrop").addEventListener("click", () => showMenu(false));
   $("menuReturnButton").addEventListener("click", () => showMenu(false));
+  $("menuAdjustProgressButton").addEventListener("click", () => { showMenu(false); openProgressAdjustments(); });
   $("menuHomeButton").addEventListener("click", () => { showMenu(false); showView("home"); });
+  $("leaderboardDetails").addEventListener("toggle", () => { leaderboardExpanded = $("leaderboardDetails").open; });
+  $("closeAdjustProgressButton").addEventListener("click", closeProgressAdjustments);
+  $("adjustProgressOverlay").addEventListener("click", event => { if (event.target === $("adjustProgressOverlay")) closeProgressAdjustments(); });
   $("menuDestroyButton").addEventListener("click", async () => {
     showMenu(false);
     if (!confirm("Destroy this game for everyone? Players will be disconnected.")) return;
@@ -472,10 +577,33 @@
     try { await mp.destroy(); } catch (error) { setLocalNotice(error.message); }
   });
   $("doneButton").addEventListener("click", async () => {
-    try { setLocalNotice(""); await mp.markDone(); } catch (error) { setLocalNotice(error.message); }
+    try {
+      setLocalNotice("");
+      const result = await mp.markDone();
+      if (result.lateSubmission) setLocalNotice(result.message);
+      if (result.tieConfirmationRequired && gameState.session?.cycle === result.session?.cycle) openTieConfirmation(result.pendingTiePlayerName);
+    } catch (error) { setLocalNotice(error.message); }
   });
-  $("readyButton").addEventListener("click", async () => {
-    try { setLocalNotice(""); await mp.markReady(); } catch (error) { setLocalNotice(error.message); }
+  $("tieButton").addEventListener("click", async () => {
+    try {
+      setLocalNotice("");
+      const result = await mp.markTie();
+      if (result.lateSubmission) setLocalNotice(result.message);
+    } catch (error) { setLocalNotice(error.message); }
+  });
+  $("tieConfirmDoneButton").addEventListener("click", async () => {
+    try {
+      closeTieConfirmation(); setLocalNotice("");
+      const result = await mp.markDone({confirmTieConflict:true});
+      if (result.lateSubmission) setLocalNotice(result.message);
+    } catch (error) { setLocalNotice(error.message); }
+  });
+  $("tieConfirmTieButton").addEventListener("click", async () => {
+    try {
+      closeTieConfirmation(); setLocalNotice("");
+      const result = await mp.markTie();
+      if (result.lateSubmission) setLocalNotice(result.message);
+    } catch (error) { setLocalNotice(error.message); }
   });
   $("playAgainButton").addEventListener("click", async () => {
     try { setLocalNotice(""); await mp.playAgainContinue(); } catch (error) { setLocalNotice(error.message); }

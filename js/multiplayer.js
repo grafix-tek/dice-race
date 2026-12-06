@@ -107,9 +107,7 @@
   function pollDelay() {
     const phase = state.session?.phase;
     if (phase === "lobby") return 4000;
-    if (phase === "countdown") return 900;
-    if (phase === "playing") return 2200;
-    if (phase === "results") return 1800;
+    if (phase === "playing") return 1800;
     if (phase === "finished") return 3000;
     if (phase === "transfer_pending") return 1400;
     return 3000;
@@ -333,19 +331,22 @@
     return action("start", {});
   }
 
-  async function markDone() {
+  async function markDone(options = {}) {
     const session = state.session;
     if (!session?.gameId || !Number.isSafeInteger(session.cycle)) throw new Error("The current round is not ready for a Done action.");
     // Capture the visible game/cycle now. Never substitute a later polled cycle.
-    const expected = { gameId: session.gameId, cycle: session.cycle };
+    const expected = { gameId: session.gameId, cycle: session.cycle, confirmTieConflict: options.confirmTieConflict === true };
     return action("done", expected);
   }
 
-  async function markReady() {
+  async function markTie() {
     const session = state.session;
-    if (!session?.gameId || !Number.isSafeInteger(session.cycle)) throw new Error("The current round is not ready for a Ready action.");
-    const expected = { gameId: session.gameId, cycle: session.cycle };
-    return action("ready", expected);
+    if (!session?.gameId || !Number.isSafeInteger(session.cycle)) throw new Error("The current round is not ready for a Tie action.");
+    return action("tie", { gameId: session.gameId, cycle: session.cycle });
+  }
+
+  async function adjustPlayerProgress(playerId, direction) {
+    return action("adjust-player-progress", { playerId, direction });
   }
 
   async function leave() {
@@ -556,7 +557,8 @@
     startPolling,
     startGame,
     markDone,
-    markReady,
+    markTie,
+    adjustPlayerProgress,
     leave,
     removePlayer,
     destroy,
