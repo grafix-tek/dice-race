@@ -7,7 +7,7 @@ Dice Race is a static, browser-based dice game with two separate play modes:
 
 The frontend is plain HTML, CSS and JavaScript. It has no build step, package manager, framework, or application server. GitHub Pages serves the files. Multiplayer game state is owned by the Cloudflare Worker and Durable Objects.
 
-**Frontend package (both play modes and asset cache versions):** 2.1.0  
+**Frontend package (multiplayer interface):** 2.1.1  
 **Backend integration target:** `dice-race-api` 2.1.0  
 **Production site:** https://dicerace.grafixtek.com/  
 **Backend API:** https://dice-race-api.grafixtek001.workers.dev
@@ -475,7 +475,7 @@ Do not change the following without an explicit design decision:
 - The hamburger-menu-only location for Standalone Game.
 - The lean static deployment architecture.
 
-If the backend API changes, update this README and `js/multiplayer.js` together. Frontend and backend release versions are synchronized at `2.1.0`.
+If the backend API changes, update this README and `js/multiplayer.js` together. Frontend 2.1.1 is a presentation-only patch compatible with backend 2.1.0.
 
 
 ## Release notes: 2.1.0
@@ -486,3 +486,9 @@ If the backend API changes, update this README and `js/multiplayer.js` together.
 - Added a collapsible leaderboard that stays in its chosen state during the round and automatically collapses at the next shared cycle.
 - Added `js/rulebook.js` as a dormant data-driven extension point for future themed Rules & Consent to Play editions. No editions or rulebook content are enabled in this release.
 - Frontend and backend versions are synchronized at `2.1.0`.
+
+## Release notes: 2.1.1
+
+- Fixed overlapping multiplayer status messages by giving each message the full panel width.
+- Removed the duplicate pending-Tie status message.
+- Backend remains 2.1.0; no game rules or standalone changes.

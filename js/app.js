@@ -257,15 +257,16 @@
     $("myRoundStatus").textContent = me.done
       ? "Next round preview · Your advancement is recorded"
       : me.tie
-        ? "Tie submitted · Waiting for the other player"
+        ? "Tie submitted. Waiting for the other player."
         : "Your round · Play your dice";
     $("roundProgress").style.width = `${Math.max(0, Math.min(100, (displayRound / 31) * 100))}%`;
+    $("doneSummary").hidden = Boolean(me.tie && !me.done);
     if (me.done) {
       $("doneSummary").textContent = moreNeeded > 0
         ? `You're advanced. Waiting for ${moreNeeded} more ${moreNeeded === 1 ? "player" : "players"}.`
         : "Round complete. Preparing the next round…";
     } else if (me.tie) {
-      $("doneSummary").textContent = "Your Tie submission is recorded. Waiting for the other remaining player.";
+      $("doneSummary").textContent = "";
     } else if (players.some(player => player.tie && player.id !== me.id)) {
       const tiePlayer = players.find(player => player.tie && player.id !== me.id);
       $("doneSummary").textContent = `${tiePlayer.name} submitted Tie. Press Done to choose Done or Tie.`;

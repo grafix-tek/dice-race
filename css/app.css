@@ -98,10 +98,13 @@ input::placeholder{color:#7889a2}
 .action-row>.button-primary{flex:1;min-width:190px}
 .centered-screen{align-items:center;justify-content:center;text-align:center;padding:30px 0}
 .centered-screen>p{max-width:520px;line-height:1.5}
-.game-status{display:grid;grid-template-columns:auto minmax(80px,1fr) auto;align-items:center;gap:12px;padding:13px 16px}
+.game-status{display:grid;grid-template-columns:minmax(0,1fr);align-items:center;gap:8px;padding:13px 16px}
 .game-status>div:first-child{display:flex;flex-direction:column;gap:3px;min-width:0}
 .game-status strong{font-size:14px}
-.game-status .muted{font-size:11px}
+.game-status .muted{font-size:11px;min-width:0;overflow-wrap:anywhere;line-height:1.4}
+.game-status strong{overflow-wrap:anywhere}
+.game-status .progress-track{grid-row:3}
+#doneSummary{grid-row:2}
 .progress-track{height:8px;border-radius:99px;background:#0b1422;overflow:hidden}
 .progress-track span{display:block;height:100%;width:0;background:linear-gradient(90deg,#4c9de9,#7fc0ff);border-radius:99px;transition:width .2s}
 .dice-board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(7px,1.7vw,15px);width:min(100%,760px);margin:auto;padding:4px}
@@ -139,9 +142,6 @@ input::placeholder{color:#7889a2}
   .session-share{grid-template-columns:minmax(0,1fr) 112px;padding:15px}
   .qr-block img{width:100px;height:100px}
   .session-code-block strong{font-size:38px}
-  .game-status{grid-template-columns:1fr auto;gap:8px}
-  .game-status .progress-track{grid-column:1/-1;grid-row:2}
-  .game-status>div:last-child{grid-column:2;grid-row:1}
   .dice-board{gap:6px}
   .die{border-radius:16%;padding:12%}
 }
