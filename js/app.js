@@ -24,6 +24,8 @@
   let lastLeaderboardGameId = null;
   let lastLeaderboardCycle = null;
   let tieConfirmationCycle = null;
+  let lastPlayingSnapshot = null;
+  let aboutRequest = 0;
   let wakePending = false;
   let sessionFromUrl = new URLSearchParams(location.search).get("session") || "";
   let returnToJoinAfterEnd = /^\d{6}$/.test(sessionFromUrl);
@@ -99,7 +101,7 @@
       const tags = [];
       if (player.isCreator) tags.push("Creator");
       if (player.id === gameState.player?.id) tags.push("You");
-      if (player.currentRound) tags.push(`Round ${player.currentRound}`);
+      if (player.currentRound) tags.push(`Level ${player.currentRound}`);
       meta.textContent = tags.join(" · ");
       nameWrap.append(name, meta);
       identity.append(avatar, nameWrap);
@@ -206,7 +208,7 @@
       name.textContent = `${player.name || "Player"}${player.id === gameState.player?.id ? " (You)" : ""}`;
       const meta = document.createElement("div");
       meta.className = "player-meta";
-      meta.textContent = `${player.isCreator ? "Creator · " : ""}Round ${player.previewRound || player.currentRound}`;
+      meta.textContent = `${player.isCreator ? "Creator · " : ""}Level ${player.previewRound || player.currentRound} of 31`;
       nameWrap.append(name, meta);
       identity.append(avatar, nameWrap);
       li.append(identity);
@@ -232,6 +234,52 @@
     $("leaderboardDetails").open = leaderboardExpanded;
   }
 
+  function playEffect(kind) {
+    const layer = $("gameEffects");
+    layer.querySelector(`.effect-${kind}`)?.remove();
+    const effect = document.createElement("div");
+    effect.className = `game-effect effect-${kind}`;
+    if (kind === "round") {
+      const outline = document.createElement("div");
+      outline.className = "round-glow";
+      const stamp = document.createElement("div");
+      stamp.className = "round-stamp";
+      stamp.textContent = "NEW ROUND";
+      effect.append(outline, stamp);
+    } else {
+      const rect = $("levelNumber").getBoundingClientRect();
+      const x = rect.left + rect.width / 2;
+      const y = rect.top + rect.height / 2;
+      effect.style.setProperty("--origin-x", `${x}px`);
+      effect.style.setProperty("--origin-y", `${y}px`);
+      const core = document.createElement("div");
+      core.className = "level-burst-core";
+      effect.append(core);
+      const reach = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+      for (let i = 0; i < 14; i++) {
+        const ray = document.createElement("i");
+        ray.className = "level-ray";
+        ray.style.setProperty("--angle", `${i * 360 / 14 + 7}deg`);
+        ray.style.setProperty("--distance", `${reach * (0.65 + (i % 4) * 0.12)}px`);
+        effect.append(ray);
+      }
+      for (let i = 0; i < 34; i++) {
+        const spark = document.createElement("i");
+        spark.className = "level-spark";
+        spark.textContent = i % 3 === 0 ? "✦" : "·";
+        const angle = i * 2.39996323;
+        const distance = reach * (0.26 + (i % 9) * 0.09);
+        spark.style.setProperty("--dx", `${Math.cos(angle) * distance}px`);
+        spark.style.setProperty("--dy", `${Math.sin(angle) * distance}px`);
+        spark.style.setProperty("--size", `${10 + (i % 5) * 4}px`);
+        spark.style.setProperty("--delay", `${(i % 6) * 22}ms`);
+        effect.append(spark);
+      }
+    }
+    layer.append(effect);
+    setTimeout(() => effect.remove(), 2400);
+  }
+
   function renderPlaying(session) {
     const me = meFromSnapshot();
     if (!me) return;
@@ -251,14 +299,14 @@
     const displayRound = Number(me.previewRound || me.currentRound);
     const displayDice = me.done ? (me.previewDiceValues || me.diceValues) : me.diceValues;
 
-    $("roundHeading").textContent = `Round ${displayRound} / 31`;
+    $("levelNumber").textContent = String(displayRound);
     $("playingCount").textContent = `${players.length} players`;
     $("myPlayerName").textContent = me.name;
     $("myRoundStatus").textContent = me.done
-      ? "Next round preview · Your advancement is recorded"
+      ? "Next level preview · Your advancement is recorded"
       : me.tie
         ? "Tie submitted. Waiting for the other player."
-        : "Your round · Play your dice";
+        : "Your level · Play your dice";
     $("roundProgress").style.width = `${Math.max(0, Math.min(100, (displayRound / 31) * 100))}%`;
     $("doneSummary").hidden = Boolean(me.tie && !me.done);
     if (me.done) {
@@ -276,6 +324,18 @@
     renderDice(displayDice, displayRound);
     renderLeaderboard(session);
 
+    // Compare server snapshots, not button clicks or polling frequency. A preview
+    // and its subsequent committed level are the same displayed level.
+    const next = { gameId: session.gameId, playerId: me.id, cycle: Number(session.cycle), level: displayRound };
+    const previous = lastPlayingSnapshot;
+    lastPlayingSnapshot = next;
+    if (previous && previous.gameId === next.gameId && previous.playerId === next.playerId) {
+      if (next.level > previous.level) playEffect("level");
+      if (next.cycle > previous.cycle) playEffect("round");
+    } else {
+      $("gameEffects").replaceChildren();
+    }
+
     $("doneButton").disabled = gameState.busy || me.done || me.tie;
     $("doneButton").textContent = me.done ? "Done ✓" : me.tie ? "Tie submitted" : gameState.busy ? "Saving…" : "Done";
     $("tieButton").disabled = gameState.busy || me.done || me.tie || !tieAvailable;
@@ -285,10 +345,10 @@
     $("tieHelp").textContent = tieAvailable
       ? "Only the final two unfinished players can declare a tie. Both must choose Tie."
       : unfinished.length === 2 && finalRoundPending
-        ? "Tie is unavailable for the final winning round. The first Done accepted wins."
+        ? "Tie is unavailable for the final winning level. The first Done accepted wins."
         : me.done
           ? "Your next combination is ready to preview. The table decides when to roll."
-          : "The first players to finish advance. One player repeats the round.";
+          : "The first players to finish advance. One player repeats their level.";
   }
 
   function renderProgressAdjustments() {
@@ -306,7 +366,7 @@
       name.textContent = `${player.name}${player.id === gameState.player?.id ? " (You)" : ""}`;
       const meta = document.createElement("div");
       meta.className = "player-meta";
-      meta.textContent = `Round ${player.previewRound || player.currentRound} of 31${player.done ? " · Done submitted" : player.tie ? " · Tie submitted" : ""}`;
+      meta.textContent = `Level ${player.previewRound || player.currentRound} of 31${player.done ? " · Done submitted" : player.tie ? " · Tie submitted" : ""}`;
       nameWrap.append(name, meta);
       identity.append(nameWrap);
       li.append(identity);
@@ -316,7 +376,7 @@
       minus.type = "button";
       minus.className = "progress-step";
       minus.textContent = "−";
-      minus.setAttribute("aria-label", `Move ${player.name} back one round`);
+      minus.setAttribute("aria-label", `Move ${player.name} back one level`);
       const effectiveRound = Number(player.previewRound || player.currentRound);
       minus.disabled = gameState.busy || effectiveRound <= 1;
       minus.addEventListener("click", () => adjustPlayerProgress(player, -1));
@@ -324,7 +384,7 @@
       plus.type = "button";
       plus.className = "progress-step";
       plus.textContent = "+";
-      plus.setAttribute("aria-label", `Advance ${player.name} one round`);
+      plus.setAttribute("aria-label", `Advance ${player.name} one level`);
       plus.disabled = gameState.busy || effectiveRound >= 31;
       plus.addEventListener("click", () => adjustPlayerProgress(player, 1));
       controls.append(minus, plus);
@@ -371,8 +431,8 @@
     $("finishedHeading").textContent = incomplete ? "Incomplete winner" : "We have a winner!";
     $("winnerName").textContent = winner.name || "Winner";
     $("winnerDetail").textContent = incomplete
-      ? `The game ended at round ${winner.round || "?"}.`
-      : "First player to complete all 31 rounds.";
+      ? `The game ended at level ${winner.round || "?"}.`
+      : "First player to complete all 31 levels.";
     $("historyStatus").textContent = session.historyPending
       ? "Saving the permanent game history…"
       : "Permanent game history saved.";
@@ -443,6 +503,10 @@
   }
 
   function render() {
+    if (gameState.session?.phase !== "playing") {
+      lastPlayingSnapshot = null;
+      $("gameEffects").replaceChildren();
+    }
     if (!$("tieConfirmOverlay").hidden && (gameState.session?.phase !== "playing" || gameState.session?.cycle !== tieConfirmationCycle)) closeTieConfirmation();
     if (gameState.session?.phase !== "playing" && !$("adjustProgressOverlay").hidden) closeProgressAdjustments();
     for (const id of screenIds) $(id).hidden = true;
@@ -534,6 +598,26 @@
     }
   }
 
+  async function openAbout() {
+    showMenu(false);
+    const dialog = $("aboutDialog");
+    const request = ++aboutRequest;
+    $("backendVersion").textContent = "Checking…";
+    dialog.showModal();
+    try {
+      const result = await window.DRApi.health();
+      if (request === aboutRequest && dialog.open) {
+        $("backendVersion").textContent = result.ok && typeof result.version === "string" && result.version.trim()
+          ? `v${result.version}` : "Unavailable";
+      }
+    } catch {
+      if (request === aboutRequest && dialog.open) $("backendVersion").textContent = "Unavailable";
+    }
+  }
+
+  $("menuAboutButton").addEventListener("click", openAbout);
+  $("closeAboutButton").addEventListener("click", () => $("aboutDialog").close());
+  $("aboutDialog").addEventListener("close", () => { ++aboutRequest; $("menuButton").focus(); });
   $("menuButton").addEventListener("click", () => showMenu(true));
   document.addEventListener("keydown", event => {
     if (event.key === "Escape" && $("appMenu").classList.contains("open")) showMenu(false);

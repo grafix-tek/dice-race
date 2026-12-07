@@ -4,26 +4,36 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#101827">
-<meta name="description" content="Dice Race multiplayer game. Create a game or join friends for 31 rounds of dice.">
+<meta name="description" content="Dice Race multiplayer game. Create a game or join friends for 31 levels of dice.">
 <title>Dice Race</title>
-<link rel="icon" type="image/png" sizes="32x32" href="assets/images/favicon-32.png?v=2.1.1">
-<link rel="apple-touch-icon" sizes="180x180" href="assets/images/apple-touch-icon.png?v=2.1.1">
-<link rel="manifest" href="manifest.webmanifest?v=2.1.1">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Dice Race">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="css/app.css?v=2.1.1">
-<script defer src="js/storage.js?v=2.1.1"></script>
-<script defer src="js/api.js?v=2.1.1"></script>
-<script defer src="js/multiplayer.js?v=2.1.1"></script>
-<script defer src="js/app.js?v=2.1.1"></script>
-<script defer src="js/rulebook.js?v=2.1.1"></script>
+<script>
+  (() => {
+    const version = "2.1.2";
+    const asset = path => `${path}?v=${encodeURIComponent(version)}`;
+    window.DRVersion = Object.freeze({ version, asset });
+    for (const [rel, path, attributes] of [
+      ["icon", "assets/images/favicon-32.png", { type: "image/png", sizes: "32x32" }],
+      ["apple-touch-icon", "assets/images/apple-touch-icon.png", { sizes: "180x180" }],
+      ["manifest", "manifest.webmanifest", {}],
+      ["stylesheet", "css/app.css", {}]
+    ]) {
+      const link = document.createElement("link");
+      link.rel = rel;
+      link.href = asset(path);
+      for (const [key, value] of Object.entries(attributes)) link.setAttribute(key, value);
+      document.head.append(link);
+    }
+  })();
+</script>
 </head>
 <body>
 <header class="topbar">
   <button class="icon-button" id="menuButton" type="button" aria-label="Open menu" aria-expanded="false">☰</button>
-  <a class="brand-mini" href="./" aria-label="Dice Race home"><img src="assets/images/dice-race-logo.webp?v=2.1.1" alt=""><span>DICE RACE</span></a>
+  <a class="brand-mini" href="./" aria-label="Dice Race home"><img data-version-src="assets/images/dice-race-logo.webp" alt=""><span>DICE RACE</span></a>
   <div class="topbar-actions">
     <button id="leaveGameButton" class="button button-small button-danger" type="button" hidden>Leave Game</button>
     <button class="icon-button" id="fullscreenButton" type="button" aria-label="Enter full screen">⛶</button>
@@ -32,16 +42,16 @@
 
 <main id="app" aria-live="off">
   <section id="homeScreen" class="screen home-screen">
-    <img class="hero-logo" src="assets/images/dice-race-logo.webp?v=2.1.1" alt="Dice Race">
+    <img class="hero-logo" data-version-src="assets/images/dice-race-logo.webp" alt="Dice Race">
     <p class="eyebrow">MULTIPLAYER DICE GAME</p>
-    <h1>Race through 31 rounds.</h1>
+    <h1>Race through 31 levels.</h1>
     <p class="intro">Create a game and invite your friends, or join a game already in progress.</p>
     <div class="home-actions">
       <button id="createGameButton" class="button button-primary button-large" type="button">Create Game</button>
       <button id="joinGameButton" class="button button-secondary button-large" type="button">Join Game</button>
     </div>
     <p class="home-note">2–20 players · Each player uses their own device</p>
-    <small class="home-note">v2.1.1</small>
+    <small class="home-note" data-frontend-version></small>
   </section>
 
   <section id="createScreen" class="screen narrow-screen" hidden>
@@ -109,15 +119,15 @@
 
   <section id="playingScreen" class="screen game-screen" hidden>
     <div class="screen-heading">
-      <div><p class="eyebrow">DICE RACE</p><h1 id="roundHeading">Round 1 / 31</h1></div>
+      <div><p class="eyebrow">DICE RACE</p><h1 id="roundHeading">Level <span id="levelNumber">1</span> / 31</h1></div>
       <span class="count-pill" id="playingCount">2 players</span>
     </div>
     <div class="game-status panel">
-      <div><strong id="myPlayerName">Player</strong><span class="muted" id="myRoundStatus">Your round</span></div>
+      <div><strong id="myPlayerName">Player</strong><span class="muted" id="myRoundStatus">Your level</span></div>
       <div class="progress-track"><span id="roundProgress"></span></div>
       <div class="muted" id="doneSummary">0 of 2 players done</div>
     </div>
-    <div id="diceBoard" class="dice-board" aria-label="Your dice for this round"></div>
+    <div id="diceBoard" class="dice-board" aria-label="Your dice for this level"></div>
     <details id="leaderboardDetails" class="leaderboard panel">
       <summary><span>Leaderboard</span><span id="leaderboardCount" class="muted">2 players</span></summary>
       <ul id="leaderboardList" class="player-list"></ul>
@@ -126,7 +136,7 @@
       <button id="doneButton" class="button button-primary button-large done-button" type="button">Done</button>
       <button id="tieButton" class="button button-danger button-large tie-button" type="button" disabled aria-hidden="true">Tie</button>
     </div>
-    <p id="tieHelp" class="game-footnote">The first players to finish advance. One player repeats the round.</p>
+    <p id="tieHelp" class="game-footnote">The first players to finish advance. One player repeats their level.</p>
   </section>
 
   <section id="finishedScreen" class="screen centered-screen finished-screen" hidden>
@@ -187,10 +197,21 @@
   <section class="modal-dialog progress-dialog" role="dialog" aria-modal="true" aria-labelledby="adjustProgressTitle">
     <button id="closeAdjustProgressButton" class="icon-button modal-close" type="button" aria-label="Close player progress adjustments">×</button>
     <h2 id="adjustProgressTitle">Adjust Player Progress</h2>
-    <p class="muted">Creator controls. Move a player's individual progress one round forward or backward.</p>
+    <p class="muted">Creator controls. Move a player's individual progress one level forward or backward.</p>
     <ul id="adjustProgressList" class="player-list"></ul>
   </section>
 </div>
+
+<div id="gameEffects" class="game-effects" aria-hidden="true"></div>
+
+<dialog id="aboutDialog" class="about-dialog" aria-labelledby="aboutTitle">
+  <div class="section-title"><h2 id="aboutTitle">About Dice Race</h2><button id="closeAboutButton" class="icon-button" type="button" aria-label="Close About">×</button></div>
+  <dl class="about-versions">
+    <div><dt>Frontend version</dt><dd data-frontend-version></dd></div>
+    <div><dt>Backend version</dt><dd id="backendVersion" role="status">Checking…</dd></div>
+  </dl>
+  <p class="muted">The backend version is retrieved directly from the game service.</p>
+</dialog>
 
 <div id="menuBackdrop" class="menu-backdrop" hidden></div>
 <aside id="appMenu" class="app-menu" aria-label="Dice Race menu" aria-hidden="true" inert>
@@ -200,10 +221,31 @@
   <a class="menu-item" href="standalone/index.html">Play Standalone Game</a>
   <button id="menuHomeButton" class="menu-item" type="button">Main Menu</button>
   <button id="menuDestroyButton" class="menu-item menu-danger" type="button" hidden>Destroy Game</button>
+  <button id="menuAboutButton" class="menu-item" type="button">About Dice Race</button>
   <div class="menu-divider"></div>
   <p class="menu-note">Standalone play is available here without requiring a multiplayer connection.</p>
 </aside>
 
 <footer id="appNotice" class="app-notice" role="status" aria-live="polite"></footer>
+<script>
+  (() => {
+    const { version, asset } = window.DRVersion;
+    for (const image of document.querySelectorAll("[data-version-src]")) image.src = asset(image.dataset.versionSrc);
+    for (const label of document.querySelectorAll("[data-frontend-version]")) label.textContent = `v${version}`;
+    // Load classic scripts in dependency order after the DOM exists.
+    async function boot() {
+      for (const path of ["js/storage.js", "js/api.js", "js/multiplayer.js", "js/app.js", "js/rulebook.js"]) {
+        await new Promise((resolve, reject) => {
+          const script = document.createElement("script");
+          script.src = asset(path);
+          script.onload = resolve;
+          script.onerror = () => reject(new Error(`Could not load ${path}`));
+          document.head.append(script);
+        });
+      }
+    }
+    boot().catch(() => { document.getElementById("appNotice").textContent = "Dice Race could not load completely. Refresh the page to try again."; });
+  })();
+</script>
 </body>
 </html>

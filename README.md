@@ -7,12 +7,12 @@ Dice Race is a static, browser-based dice game with two separate play modes:
 
 The frontend is plain HTML, CSS and JavaScript. It has no build step, package manager, framework, or application server. GitHub Pages serves the files. Multiplayer game state is owned by the Cloudflare Worker and Durable Objects.
 
-**Frontend package (multiplayer interface):** 2.1.1  
-**Backend integration target:** `dice-race-api` 2.1.0  
+**Frontend version source:** `index.html` (`DRVersion.version`)  
+**Backend version source:** live `/api/health` response  
 **Production site:** https://dicerace.grafixtek.com/  
 **Backend API:** https://dice-race-api.grafixtek001.workers.dev
 
-This is the coordinated 2.1.0 gameplay release. It preserves the standalone scorecard and introduces immediate advancement previews, Tie handling, creator progress corrections, and a collapsible leaderboard. Real-device gameplay remains the acceptance path.
+This builds on the coordinated 2.1.0 gameplay release. It preserves the standalone scorecard and introduces immediate advancement previews, Tie handling, creator progress corrections, and a collapsible leaderboard. Real-device gameplay remains the acceptance path.
 
 ---
 
@@ -475,7 +475,7 @@ Do not change the following without an explicit design decision:
 - The hamburger-menu-only location for Standalone Game.
 - The lean static deployment architecture.
 
-If the backend API changes, update this README and `js/multiplayer.js` together. Frontend 2.1.1 is a presentation-only patch compatible with backend 2.1.0.
+If the backend API changes, update this README and `js/multiplayer.js` together. The current visual update preserves the existing backend API contract.
 
 
 ## Release notes: 2.1.0
@@ -492,3 +492,13 @@ If the backend API changes, update this README and `js/multiplayer.js` together.
 - Fixed overlapping multiplayer status messages by giving each message the full panel width.
 - Removed the duplicate pending-Tie status message.
 - Backend remains 2.1.0; no game rules or standalone changes.
+
+## Visual feedback and version management
+
+- Individual progression is called Level; shared progression is called Round. API fields retain their existing names.
+- A confirmed increase in the displayed level triggers a golden full-screen starburst; a confirmed shared cycle increase triggers the blue perimeter and angled NEW ROUND announcement. Both may coexist; repeated snapshots do not replay effects, and initial/reconnected page loads establish a baseline. Reduced-motion settings use a gentler effect.
+- Leaderboard progress uses the same font size as names.
+- The single current frontend release value is in the inline `DRVersion` initializer in `index.html`. The entry page derives all versioned asset URLs and frontend version labels from that value. Update only that literal for subsequent frontend releases. The manifest itself is versioned by the entry page; unchanged manifest icon files use stable paths without separate release literals.
+- About Dice Race fetches the actual backend version from `/api/health` when opened; an unsuccessful request displays Unavailable.
+- For incremental ZIPs, copy individual files into their matching repository paths; never replace an entire folder with a partial update.
+- No gameplay, standalone, or themed rulebook content changes.

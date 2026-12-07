@@ -203,7 +203,7 @@ input::placeholder{color:#7889a2}
 .leaderboard summary .muted{margin-left:auto;font-size:12px;font-weight:600}
 .leaderboard .player-list{padding:0 12px 12px}
 .leaderboard .player-list li{padding:8px 10px}
-.leaderboard .player-meta{font-size:10px}
+.leaderboard .player-meta{font-size:inherit;overflow-wrap:anywhere}
 .modal-overlay{position:fixed;inset:0;z-index:120;display:grid;place-items:center;padding:max(18px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));background:rgba(3,8,16,.86);backdrop-filter:blur(8px)}
 .modal-dialog{position:relative;width:min(100%,480px);max-height:min(88vh,760px);overflow:auto;display:flex;flex-direction:column;gap:16px;padding:26px 22px 22px;border:1px solid var(--line);border-radius:20px;background:var(--panel);box-shadow:0 24px 80px rgba(0,0,0,.55)}
 .modal-dialog h2{font-size:clamp(20px,4vw,26px);margin:0;padding-right:34px}
@@ -231,3 +231,36 @@ input::placeholder{color:#7889a2}
 .rulebook-card-image{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;margin-bottom:12px}
 .rulebook-cover-image{display:block;width:100%;max-height:360px;object-fit:cover;border-radius:14px;margin:16px 0}
 .rulebook-credit{border-top:1px solid var(--line);margin-top:24px;padding-top:18px;font-style:italic;color:var(--muted)}
+
+/* Version information: native dialog keeps focus and supports Escape. */
+.about-dialog{width:min(calc(100% - 32px),440px);max-height:85dvh;overflow:auto;padding:22px;border:1px solid var(--line);border-radius:20px;background:var(--panel);color:var(--text);box-shadow:0 24px 80px #0009}
+.about-dialog::backdrop{background:#030810d9;backdrop-filter:blur(6px)}
+.about-dialog h2{margin:0;font-size:clamp(20px,5vw,26px)}
+.about-dialog .section-title{gap:12px}
+.about-dialog .icon-button{flex-shrink:0}
+.about-versions{margin:16px 0 8px}
+.about-versions>div{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.about-versions dt{color:var(--muted)}
+.about-versions dd{margin:0;font-weight:750;overflow-wrap:anywhere;text-align:right}
+.about-dialog p{font-size:13px;line-height:1.5;margin-bottom:0}
+/* Independent, non-interactive effects. Never replace or resize game content. */
+.game-effects,.game-effect{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.game-effects{z-index:25}
+.effect-level{z-index:1;animation:level-effect 2.15s ease-out both}
+.effect-round{z-index:2;animation:round-effect 2.15s ease-in-out both}
+.round-glow{position:absolute;inset:0;border:3px solid #67d6ff;box-shadow:inset 0 0 22px #2ba9ff,inset 0 0 58px #188dff88;}
+.round-stamp{position:absolute;top:50%;left:50%;width:max-content;max-width:100%;transform:translate(-50%,-50%) rotate(-15deg);font-size:clamp(30px,10vw,112px);font-weight:950;letter-spacing:.025em;line-height:1.1;color:rgba(145,221,255,.72);text-shadow:0 0 12px #1fa8ff99,0 2px 3px #081b3cbb;text-align:center;white-space:nowrap;}
+.level-burst-core,.level-ray,.level-spark{position:absolute;left:var(--origin-x);top:var(--origin-y);pointer-events:none}
+.level-burst-core{width:150px;height:150px;margin:-75px 0 0 -75px;background:radial-gradient(circle,#fff6bd90 0%,#ffda5577 13%,#ffab1829 35%,transparent 70%);animation:burst-core 1.3s ease-out both}
+.level-ray{width:var(--distance);height:3px;transform-origin:0 50%;background:linear-gradient(90deg,#fff8cae6,#ffd45cb0 25%,#ffb32d55 58%,transparent);box-shadow:0 0 8px #ffcb6066;animation:burst-ray 1.8s ease-out both}
+.level-spark{font-style:normal;font-size:var(--size);line-height:1;color:#ffdf83;text-shadow:0 0 6px #ffe8a3,0 0 14px #ffaa36;animation:burst-spark 1.9s cubic-bezier(.12,.55,.25,1) var(--delay) both}
+@keyframes round-effect{0%{opacity:0}18%{opacity:1}48%{opacity:.9}100%{opacity:0}}
+@keyframes level-effect{0%{opacity:0}8%{opacity:1}55%{opacity:.85}100%{opacity:0}}
+@keyframes burst-core{0%{transform:scale(.15);opacity:0}15%{opacity:1}100%{transform:scale(4);opacity:0}}
+@keyframes burst-ray{0%{transform:rotate(var(--angle)) scaleX(.01);opacity:0}14%{opacity:.9}100%{transform:rotate(var(--angle)) scaleX(1);opacity:0}}
+@keyframes burst-spark{0%{transform:translate(-50%,-50%) scale(.3);opacity:0}15%{opacity:1}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.5);opacity:0}}
+@media(prefers-reduced-motion:reduce){
+  .effect-level,.effect-round{animation:round-effect 2.15s ease both!important;animation-duration:2.15s!important}
+  .level-ray,.level-spark{display:none}
+  .level-burst-core{animation:none!important;transform:none;opacity:.8}
+}
