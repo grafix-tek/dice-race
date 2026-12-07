@@ -510,3 +510,7 @@ If the backend API changes, update this README and `js/multiplayer.js` together.
 - Match the advancement-count message above the progress bar to the leaderboard player text size.
 
 - Display the current shared Round number alongside the player count, independently of the individual Level.
+
+### Gameplay status refinement
+
+- Leave the personal status line blank during normal play while reserving one line of space. Retain advancement preview and pending-Tie messages at the same font size as the advancement count and leaderboard player text.

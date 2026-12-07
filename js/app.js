@@ -311,7 +311,7 @@
       ? "Next level preview · Your advancement is recorded"
       : me.tie
         ? "Tie submitted. Waiting for the other player."
-        : "Your level · Play your dice";
+        : "";
     $("roundProgress").style.width = `${Math.max(0, Math.min(100, (displayRound / 31) * 100))}%`;
     $("doneSummary").hidden = Boolean(me.tie && !me.done);
     if (me.done) {

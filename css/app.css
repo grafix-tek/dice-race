@@ -104,7 +104,9 @@ input::placeholder{color:#7889a2}
 .game-status .muted{font-size:11px;min-width:0;overflow-wrap:anywhere;line-height:1.4}
 .game-status strong{overflow-wrap:anywhere}
 .game-status .progress-track{grid-row:3}
-.game-status #doneSummary{grid-row:2;font-size:1rem}
+.game-status #myRoundStatus,.game-status #doneSummary{font-size:1rem}
+.game-status #myRoundStatus{min-height:1.4em}
+.game-status #doneSummary{grid-row:2}
 .progress-track{height:8px;border-radius:99px;background:#0b1422;overflow:hidden}
 .progress-track span{display:block;height:100%;width:0;background:linear-gradient(90deg,#4c9de9,#7fc0ff);border-radius:99px;transition:width .2s}
 .dice-board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(7px,1.7vw,15px);width:min(100%,760px);margin:auto;padding:4px}

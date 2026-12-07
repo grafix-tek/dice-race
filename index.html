@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <script>
   (() => {
-    const version = "2.1.3";
+    const version = "2.1.4";
     const asset = path => `${path}?v=${encodeURIComponent(version)}`;
     window.DRVersion = Object.freeze({ version, asset });
     for (const [rel, path, attributes] of [
@@ -123,7 +123,7 @@
       <span class="count-pill" id="playingCount">Round 1 · 2 players</span>
     </div>
     <div class="game-status panel">
-      <div><strong id="myPlayerName">Player</strong><span class="muted" id="myRoundStatus">Your level</span></div>
+      <div><strong id="myPlayerName">Player</strong><span class="muted" id="myRoundStatus"></span></div>
       <div class="progress-track"><span id="roundProgress"></span></div>
       <div class="muted" id="doneSummary">0 of 2 players done</div>
     </div>
