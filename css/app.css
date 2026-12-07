@@ -104,7 +104,7 @@ input::placeholder{color:#7889a2}
 .game-status .muted{font-size:11px;min-width:0;overflow-wrap:anywhere;line-height:1.4}
 .game-status strong{overflow-wrap:anywhere}
 .game-status .progress-track{grid-row:3}
-#doneSummary{grid-row:2}
+.game-status #doneSummary{grid-row:2;font-size:1rem}
 .progress-track{height:8px;border-radius:99px;background:#0b1422;overflow:hidden}
 .progress-track span{display:block;height:100%;width:0;background:linear-gradient(90deg,#4c9de9,#7fc0ff);border-radius:99px;transition:width .2s}
 .dice-board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(7px,1.7vw,15px);width:min(100%,760px);margin:auto;padding:4px}
@@ -249,7 +249,7 @@ input::placeholder{color:#7889a2}
 .effect-level{z-index:1;animation:level-effect 2.15s ease-out both}
 .effect-round{z-index:2;animation:round-effect 2.15s ease-in-out both}
 .round-glow{position:absolute;inset:0;border:3px solid #67d6ff;box-shadow:inset 0 0 22px #2ba9ff,inset 0 0 58px #188dff88;}
-.round-stamp{position:absolute;top:50%;left:50%;width:max-content;max-width:100%;transform:translate(-50%,-50%) rotate(-15deg);font-size:clamp(30px,10vw,112px);font-weight:950;letter-spacing:.025em;line-height:1.1;color:rgba(145,221,255,.72);text-shadow:0 0 12px #1fa8ff99,0 2px 3px #081b3cbb;text-align:center;white-space:nowrap;}
+.round-stamp{position:absolute;top:50%;left:50%;width:max-content;max-width:90%;transform:translate(-50%,-50%) rotate(-15deg);font-size:clamp(24px,8.5vw,100px);font-weight:950;letter-spacing:.025em;line-height:1.1;color:#101827;background:linear-gradient(145deg,#ffe49b,#f4c45c);border:2px solid #ffe9a3;border-radius:12px;padding:.24em .38em;box-shadow:0 0 22px #f4c45c66,0 6px 20px #08101e88;text-align:center;white-space:nowrap;}
 .level-burst-core,.level-ray,.level-spark{position:absolute;left:var(--origin-x);top:var(--origin-y);pointer-events:none}
 .level-burst-core{width:150px;height:150px;margin:-75px 0 0 -75px;background:radial-gradient(circle,#fff6bd90 0%,#ffda5577 13%,#ffab1829 35%,transparent 70%);animation:burst-core 1.3s ease-out both}
 .level-ray{width:var(--distance);height:3px;transform-origin:0 50%;background:linear-gradient(90deg,#fff8cae6,#ffd45cb0 25%,#ffb32d55 58%,transparent);box-shadow:0 0 8px #ffcb6066;animation:burst-ray 1.8s ease-out both}
@@ -264,3 +264,5 @@ input::placeholder{color:#7889a2}
   .level-ray,.level-spark{display:none}
   .level-burst-core{animation:none!important;transform:none;opacity:.8}
 }
+
+#playingCount{flex-shrink:1;min-width:0;text-align:center;white-space:normal}

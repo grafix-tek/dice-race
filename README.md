@@ -502,3 +502,11 @@ If the backend API changes, update this README and `js/multiplayer.js` together.
 - About Dice Race fetches the actual backend version from `/api/health` when opened; an unsuccessful request displays Unavailable.
 - For incremental ZIPs, copy individual files into their matching repository paths; never replace an entire folder with a partial update.
 - No gameplay, standalone, or themed rulebook content changes.
+
+### Gameplay presentation refinements
+
+- Suppress obsolete create/join lobby announcements outside the lobby while retaining actual errors and gameplay notices.
+- Give the angled NEW ROUND announcement a gold background with dark navy lettering; retain the existing blue perimeter and fade animation.
+- Match the advancement-count message above the progress bar to the leaderboard player text size.
+
+- Display the current shared Round number alongside the player count, independently of the individual Level.

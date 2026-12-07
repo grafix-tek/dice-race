@@ -55,7 +55,12 @@
   }
 
   function renderNotice() {
-    $("appNotice").textContent = gameState.error || gameState.notice || localNotice || "";
+    // Lobby announcements are not relevant once the game has started.
+    // Preserve actual errors and subsequent gameplay notices.
+    const lobbyNotice = gameState.notice === "Game created. Invite your players." ||
+      gameState.notice === "You're in. Waiting for the creator to start.";
+    const notice = lobbyNotice && gameState.session?.phase !== "lobby" ? "" : gameState.notice;
+    $("appNotice").textContent = gameState.error || notice || localNotice || "";
   }
 
   function showMenu(open) {
@@ -300,7 +305,7 @@
     const displayDice = me.done ? (me.previewDiceValues || me.diceValues) : me.diceValues;
 
     $("levelNumber").textContent = String(displayRound);
-    $("playingCount").textContent = `${players.length} players`;
+    $("playingCount").textContent = `Round ${session.cycle} · ${players.length} players`;
     $("myPlayerName").textContent = me.name;
     $("myRoundStatus").textContent = me.done
       ? "Next level preview · Your advancement is recorded"
