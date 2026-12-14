@@ -268,3 +268,20 @@ input::placeholder{color:#7889a2}
 }
 
 #playingCount{flex-shrink:1;min-width:0;text-align:center;white-space:normal}
+
+/* Round governance: one action area, clear state colors, no opaque countdown. */
+#playingScreen .screen-heading{align-items:flex-end;gap:10px}
+#playingScreen .screen-heading h1{font-size:clamp(21px,5.1vw,38px);white-space:nowrap;font-variant-numeric:tabular-nums}
+.group-round-heading{text-align:right;min-width:0}
+.group-round-heading .eyebrow{letter-spacing:.08em;white-space:nowrap}
+.game-action-row>.done-button{font-size:clamp(13px,3.7vw,17px);overflow-wrap:anywhere;min-height:58px}
+.game-action-row>.done-button[data-action-state="waiting"]{background:linear-gradient(180deg,#b73540,#8d2732);border-color:#e8757b;color:#fff;opacity:1;box-shadow:none}
+.game-action-row>.done-button[data-action-state="ready"]{background:linear-gradient(180deg,#397ecb,#245b9e);border-color:#7dc0ff;color:#fff;box-shadow:none}
+.game-action-row>.done-button[data-action-state="countdown"]{background:linear-gradient(180deg,#ffe48a,#efbb44);border-color:#ffeaa8;color:#182333;opacity:1;box-shadow:none}
+.countdown-overlay{position:fixed;inset:0;display:grid;place-items:center;z-index:26;pointer-events:none;background:transparent;line-height:1;font-size:clamp(110px,33vmin,270px);font-weight:950;font-variant-numeric:tabular-nums;color:rgba(255,219,101,.13);-webkit-text-stroke:2px #ffe39a;text-shadow:0 0 9px #11182766;}
+.countdown-overlay[hidden]{display:none!important}
+/* Round-start stamp is above the dice board, rather than across it. */
+.round-stamp{top:var(--stamp-y,25%);font-size:var(--stamp-size,24px);max-width:86%;white-space:nowrap;}
+.progress-dialog .progress-controls{display:grid;grid-template-columns:repeat(2,auto);justify-content:end;gap:6px}
+.undo-done-button{grid-column:1/-1;min-height:34px;padding:5px 8px;border:1px solid #d19a51;background:#5c4129;color:#ffe6b5;border-radius:8px;font-size:12px;font-weight:800;white-space:nowrap}
+@media(max-width:350px){#playingScreen .screen-heading h1{font-size:19px}.progress-dialog .player-list li{gap:6px}.undo-done-button{font-size:11px;padding:5px}}

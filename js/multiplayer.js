@@ -18,6 +18,7 @@
   let listeners = new Set();
   let pollTimer = null;
   let pollBusy = false;
+  let mutationGeneration = 0;
   let recoveryTimer = null;
   let recoveryBusy = false;
   let recoveryMode = false;
@@ -107,7 +108,7 @@
   function pollDelay() {
     const phase = state.session?.phase;
     if (phase === "lobby") return 4000;
-    if (phase === "playing") return 1800;
+    if (phase === "playing") return ["ready", "countdown"].includes(state.session?.roundGate) ? 750 : 1800;
     if (phase === "finished") return 3000;
     if (phase === "transfer_pending") return 1400;
     return 3000;
@@ -261,11 +262,16 @@
     if (state.sessionId && state.token) schedulePoll();
   }
 
-  async function refresh() {
+  async function refresh(force = false) {
     if (pollBusy || !state.sessionId || !state.token) return;
+    if (state.busy && !force) { schedulePoll(); return; }
     pollBusy = true;
+    const generation = mutationGeneration;
+    const sessionId = state.sessionId;
+    const token = state.token;
     try {
-      const data = await api.get(state.sessionId, state.token);
+      const data = await api.get(sessionId, token);
+      if (generation !== mutationGeneration || sessionId !== state.sessionId || token !== state.token) return;
       if (data.transferPending) {
         recoveryMode = state.pendingReplay?.choice === "continue";
         if (recoveryMode) {
@@ -284,6 +290,7 @@
         updateFromResponse(data);
       }
     } catch (error) {
+      if (generation !== mutationGeneration || sessionId !== state.sessionId || token !== state.token) return;
       if ((error.status === 404 || error.status === 401) && isReplayContinuation()) {
         recoveryMode = true;
         state.session = null;
@@ -307,8 +314,10 @@
 
   async function action(actionName, body = {}) {
     if (!state.sessionId || !state.token) throw new Error("There is no active game connection.");
+    if (state.busy) throw new Error("Another game action is being saved.");
     const sessionId = state.sessionId;
     const token = state.token;
+    mutationGeneration++;
     setBusy(true);
     state.error = "";
     try {
@@ -320,10 +329,11 @@
       } else if (data.sessionEnded || data.destroyed || data.terminating) {
         // The next poll or explicit leave handler will resolve local credentials.
       }
-      await refresh();
+      await refresh(true);
       return data;
     } finally {
       setBusy(false);
+      if (state.sessionId && state.token && !recoveryMode) schedulePoll();
     }
   }
 
@@ -335,14 +345,26 @@
     const session = state.session;
     if (!session?.gameId || !Number.isSafeInteger(session.cycle)) throw new Error("The current round is not ready for a Done action.");
     // Capture the visible game/cycle now. Never substitute a later polled cycle.
-    const expected = { gameId: session.gameId, cycle: session.cycle, confirmTieConflict: options.confirmTieConflict === true };
+    const expected = { gameId: session.gameId, cycle: session.cycle, revision: session.roundRevision ?? 0, confirmTieConflict: options.confirmTieConflict === true };
     return action("done", expected);
   }
 
   async function markTie() {
     const session = state.session;
     if (!session?.gameId || !Number.isSafeInteger(session.cycle)) throw new Error("The current round is not ready for a Tie action.");
-    return action("tie", { gameId: session.gameId, cycle: session.cycle });
+    return action("tie", { gameId: session.gameId, cycle: session.cycle, revision: session.roundRevision ?? 0 });
+  }
+
+  async function markReady() {
+    const session = state.session;
+    if (!session?.gameId || !Number.isSafeInteger(session.cycle)) throw new Error("The game is not waiting for Ready.");
+    return action("ready", {gameId:session.gameId, cycle:session.cycle, revision:session.roundRevision ?? 0});
+  }
+
+  async function undoDone(playerId, scope) {
+    const session = state.session;
+    if (!session?.gameId || !Number.isSafeInteger(session.cycle)) throw new Error("No active round to correct.");
+    return action("undo-done", {playerId, scope, gameId:session.gameId, cycle:session.cycle, revision:session.roundRevision ?? 0});
   }
 
   async function adjustPlayerProgress(playerId, direction) {
@@ -558,6 +580,8 @@
     startGame,
     markDone,
     markTie,
+    markReady,
+    undoDone,
     adjustPlayerProgress,
     leave,
     removePlayer,
