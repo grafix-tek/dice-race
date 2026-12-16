@@ -23,6 +23,7 @@
   let leaderboardExpanded = false;
   let lastLeaderboardGameId = null;
   let lastLeaderboardCycle = null;
+  let lastLeaderboardGate = null;
   let tieConfirmationCycle = null;
   let tieConfirmationRevision = null;
   let countdownSnapshot = null;
@@ -203,6 +204,11 @@
       Number(b.previewRound || b.currentRound) - Number(a.previewRound || a.currentRound)
     );
     const list = $("leaderboardList");
+    const gate = roundGate(session);
+    const readyPhase = gate === "ready";
+    $("leaderboardDetails").classList.toggle("readiness-mode", readyPhase);
+    $("leaderboardTitle").textContent = readyPhase ? `Ready for Round ${session.cycle}` : "Leaderboard";
+    const scrollTop = list.scrollTop;
     list.replaceChildren();
     for (const player of players) {
       const li = document.createElement("li");
@@ -224,8 +230,7 @@
 
       const right = document.createElement("div");
       right.className = "player-badges";
-      const gate = roundGate(session);
-      if (gate === "ready") right.append(makeBadge(player.ready ? "Ready" : "Not ready", player.ready ? "good" : "wait"));
+      if (readyPhase) right.append(makeBadge(player.ready ? "✓ READY" : "○ NOT READY", player.ready ? "good" : "not-ready"));
       else if (gate === "countdown") right.append(makeBadge("Starting", "wait"));
       else if (player.done) right.append(makeBadge("Done", "good"));
       else if (player.tie) right.append(makeBadge("Tie submitted", "wait"));
@@ -242,8 +247,9 @@
       li.append(right);
       list.append(li);
     }
-    $("leaderboardCount").textContent = `${players.length} players`;
+    $("leaderboardCount").textContent = readyPhase ? `${players.filter(player => player.ready).length} of ${players.length} ready` : `${players.length} players`;
     $("leaderboardDetails").open = leaderboardExpanded;
+    list.scrollTop = scrollTop;
   }
 
   function playEffect(kind) {
@@ -323,15 +329,17 @@
   function renderPlaying(session) {
     const me = meFromSnapshot();
     if (!me) return;
-    if (lastLeaderboardGameId !== session.gameId || lastLeaderboardCycle !== session.cycle) {
-      leaderboardExpanded = false;
+    const gate = roundGate(session);
+    if (lastLeaderboardGameId !== session.gameId || lastLeaderboardCycle !== session.cycle || lastLeaderboardGate !== gate) {
+      leaderboardExpanded = gate === "ready";
+      $("leaderboardList").scrollTop = 0;
       lastLeaderboardGameId = session.gameId;
       lastLeaderboardCycle = session.cycle;
+      lastLeaderboardGate = gate;
     }
 
     const players = session.players || [];
     const seconds = countdownSeconds(session);
-    const gate = roundGate(session);
     const doneCount = players.filter(player => player.done).length;
     const readyCount = players.filter(player => player.ready).length;
     const requiredDone = Math.max(1, players.length - 1);
@@ -598,6 +606,9 @@
   function render() {
     if (gameState.session?.phase !== "playing") {
       lastPlayingSnapshot = null;
+      lastLeaderboardGameId = null;
+      lastLeaderboardCycle = null;
+      lastLeaderboardGate = null;
       $("gameEffects").replaceChildren();
       $("countdownOverlay").hidden = true;
       displayedCountdown = null;

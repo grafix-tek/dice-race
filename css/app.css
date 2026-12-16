@@ -285,3 +285,14 @@ input::placeholder{color:#7889a2}
 .progress-dialog .progress-controls{display:grid;grid-template-columns:repeat(2,auto);justify-content:end;gap:6px}
 .undo-done-button{grid-column:1/-1;min-height:34px;padding:5px 8px;border:1px solid #d19a51;background:#5c4129;color:#ffe6b5;border-radius:8px;font-size:12px;font-weight:800;white-space:nowrap}
 @media(max-width:350px){#playingScreen .screen-heading h1{font-size:19px}.progress-dialog .player-list li{gap:6px}.undo-done-button{font-size:11px;padding:5px}}
+
+/* Readiness roster: reuse the leaderboard without overlaying the dice. */
+.leaderboard.readiness-mode{flex-shrink:0}
+.leaderboard.readiness-mode summary{flex-wrap:wrap;gap:6px 12px}
+.leaderboard.readiness-mode summary .muted{font-size:14px;white-space:nowrap}
+.leaderboard.readiness-mode .player-list{max-height:min(30dvh,270px);overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
+.leaderboard.readiness-mode .mini-badge{font-size:13px;white-space:nowrap;padding:6px 9px}
+.leaderboard.readiness-mode .mini-badge.good{background:#205d3b;color:#d2ffe0;border:1px solid #61c984}
+.leaderboard.readiness-mode .mini-badge.not-ready{background:#732a33;color:#ffe0e3;border:1px solid #e47a83}
+.leaderboard.readiness-mode .player-badges{flex-wrap:wrap;justify-content:flex-end;max-width:55%}
+@media(max-width:370px){.leaderboard.readiness-mode .player-avatar{display:none}.leaderboard.readiness-mode .mini-badge{font-size:12px;padding:5px 6px}}
