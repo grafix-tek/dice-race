@@ -12,7 +12,9 @@
     pendingReplay: null,
     busy: false,
     notice: "",
-    error: ""
+    error: "",
+    connectionError: "",
+    contactVersion: 0
   };
 
   let listeners = new Set();
@@ -36,7 +38,9 @@
       pendingReplay: state.pendingReplay,
       busy: state.busy,
       notice: state.notice,
-      error: state.error
+      error: state.error,
+      connectionError: state.connectionError,
+      contactVersion: state.contactVersion
     };
   }
 
@@ -50,6 +54,23 @@
   function setMessage(message = "", error = "") {
     state.notice = message;
     state.error = error;
+    notify();
+  }
+
+  function isTransportNotice(message) {
+    return /^(Could not reach the Dice Race game service|The request timed out|Connection lost\.)/i.test(message || "");
+  }
+
+  function markContact() {
+    state.connectionError = "";
+    if (isTransportNotice(state.notice)) state.notice = "";
+    if (isTransportNotice(state.error)) state.error = "";
+    state.contactVersion++;
+  }
+
+  function setConnectionError(error) {
+    const message = error?.message || "Game connection unavailable.";
+    state.connectionError = isTransportNotice(message) ? "Connection lost. Retrying…" : message;
     notify();
   }
 
@@ -81,6 +102,8 @@
 
   function updateFromResponse(data, sessionId = state.sessionId, token = state.token) {
     if (!data) return;
+    markContact();
+    if (/^Reconnecting (to your game|your Play Again transfer)/.test(state.notice)) state.notice = "";
     if (data.session) state.session = data.session;
     if (data.player) state.player = data.player;
     if (data.replayTicket && data.session?.phase === "finished") {
@@ -128,6 +151,12 @@
 
   function endLocalSession(message) {
     clearTimers();
+    mutationGeneration++;
+    recoveryMode = false;
+    knownDestinationId = null;
+    recoveryAttempt = 0;
+    candidateIndex = 0;
+    state.connectionError = "";
     state.sessionId = null;
     state.token = null;
     state.session = null;
@@ -161,6 +190,7 @@
       state.player = data.player || null;
       state.replayTicket = null;
       state.pendingReplay = null;
+      markContact();
       setMessage("Game created. Invite your players.");
       startPolling();
       notify();
@@ -186,6 +216,7 @@
       state.player = data.player || null;
       state.replayTicket = null;
       state.pendingReplay = null;
+      markContact();
       setMessage("You're in. Waiting for the creator to start.");
       startPolling();
       notify();
@@ -218,6 +249,10 @@
         startPolling();
         return true;
       } catch (error) {
+        if (error.code === "session_destroyed") {
+          endLocalSession("The game was destroyed.");
+          return false;
+        }
         if (error.status === 404 || error.status === 401) {
           state.session = null;
           state.player = null;
@@ -225,7 +260,7 @@
           await recoverReplay();
           return true;
         }
-        setMessage(error.message);
+        setConnectionError(error);
         schedulePoll(5000);
         return true;
       }
@@ -235,6 +270,7 @@
     try {
       const data = await api.reconnect(state.sessionId, state.token);
       if (data.transferPending) {
+        markContact();
         recoveryMode = state.pendingReplay?.choice === "continue";
         knownDestinationId = data.nextSessionId || null;
         if (state.pendingReplay) {
@@ -252,7 +288,8 @@
         endLocalSession("Your previous game is no longer available on this device.");
         return false;
       }
-      setMessage(error.message);
+      setConnectionError(error);
+      schedulePoll(5000);
       return true;
     }
   }
@@ -273,6 +310,7 @@
       const data = await api.get(sessionId, token);
       if (generation !== mutationGeneration || sessionId !== state.sessionId || token !== state.token) return;
       if (data.transferPending) {
+        markContact();
         recoveryMode = state.pendingReplay?.choice === "continue";
         if (recoveryMode) {
           state.session = null;
@@ -291,6 +329,10 @@
       }
     } catch (error) {
       if (generation !== mutationGeneration || sessionId !== state.sessionId || token !== state.token) return;
+      if (error.code === "session_destroyed") {
+        endLocalSession("The game was destroyed.");
+        return;
+      }
       if ((error.status === 404 || error.status === 401) && isReplayContinuation()) {
         recoveryMode = true;
         state.session = null;
@@ -305,7 +347,7 @@
           : "This game session has ended.");
         return;
       }
-      setMessage(error.message);
+      setConnectionError(error);
     } finally {
       pollBusy = false;
       if (state.sessionId && state.token && !recoveryBusy && !recoveryMode) schedulePoll();
@@ -401,6 +443,7 @@
     if (!state.sessionId || !state.token) return;
     const sessionId = state.sessionId;
     const token = state.token;
+    mutationGeneration++;
     setBusy(true);
     try {
       await api.post(sessionId, "destroy", token, {});
@@ -490,6 +533,8 @@
     stopPolling();
     const pending = state.pendingReplay;
     const ticket = pending.ticket;
+    const sourceSessionId = pending.sourceSessionId;
+    const generation = mutationGeneration;
     const deadline = Number(ticket.recoveryDeadline || 0);
     if (deadline && Date.now() >= deadline) {
       recoveryBusy = false;
@@ -506,9 +551,21 @@
       return;
     }
 
+    let checkingCancellation = true;
     try {
+      // A creator may destroy a finished game after a participant votes to replay.
+      // The archive keeps a cancellation marker even after temporary storage is erased.
+      const cancellation = await api.post(sourceSessionId, "replay-cancelled", state.token, { transferId: ticket.transferId });
+      if (generation !== mutationGeneration || !isReplayContinuation()) return;
+      if (cancellation.cancelled) {
+        endLocalSession("The game was destroyed.");
+        return;
+      }
+      checkingCancellation = false;
+      markContact();
       setMessage("Connecting your next game…");
       const data = await api.get(candidate, ticket.nextPlayerToken);
+      if (generation !== mutationGeneration || !isReplayContinuation()) return;
       if (data.session && data.player) {
         updateSessionCredentials(candidate, ticket.nextPlayerToken, data);
         state.pendingReplay = null;
@@ -532,7 +589,10 @@
         knownDestinationId = data.nextSessionId;
       }
     } catch (error) {
-      if (error.status === 401) {
+      if (generation !== mutationGeneration || !isReplayContinuation()) return;
+      if (checkingCancellation) {
+        setConnectionError(error);
+      } else if (error.status === 401) {
         // This candidate belongs to a different active game. Try the next candidate.
         candidateIndex = Math.min(candidateIndex + 1, Math.max(0, candidates.length - 1));
         knownDestinationId = null;
@@ -547,6 +607,7 @@
       recoveryBusy = false;
     }
 
+    if (generation !== mutationGeneration || !isReplayContinuation()) return;
     if (deadline && Date.now() >= deadline) {
       endLocalSession("The Play Again connection window expired. You can start a new game.");
       return;

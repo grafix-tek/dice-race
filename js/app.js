@@ -68,7 +68,9 @@
     const lobbyNotice = gameState.notice === "Game created. Invite your players." ||
       gameState.notice === "You're in. Waiting for the creator to start.";
     const notice = lobbyNotice && gameState.session?.phase !== "lobby" ? "" : gameState.notice;
-    $("appNotice").textContent = gameState.error || notice || localNotice || "";
+    const message = gameState.connectionError || gameState.error || notice || localNotice || "";
+    $("appNotice").textContent = /^(Could not reach the Dice Race game service|The request timed out)/i.test(message) && activeSession()
+      ? "Connection lost. Retrying…" : message;
   }
 
   function showMenu(open) {
@@ -210,7 +212,7 @@
     const gate = roundGate(session);
     const readyPhase = gate === "ready";
     $("leaderboardDetails").classList.toggle("readiness-mode", readyPhase);
-    $("leaderboardTitle").textContent = readyPhase ? `Ready for Round ${session.cycle}` : "Leaderboard";
+    $("leaderboardTitle").textContent = readyPhase ? "Readiness" : "Leaderboard";
     const scrollTop = list.scrollTop;
     list.replaceChildren();
     for (const player of players) {
@@ -241,7 +243,7 @@
       li.append(right);
       list.append(li);
     }
-    $("leaderboardCount").textContent = readyPhase ? `${players.filter(player => player.ready).length} of ${players.length} ready` : `${players.length} players`;
+    $("leaderboardCount").textContent = readyPhase ? `${players.filter(player => player.ready).length}/${players.length} ready` : `${players.length} players`;
     // Preserve manual choice; only round boundaries close the list.
     list.scrollTop = scrollTop;
   }
@@ -348,32 +350,24 @@
     $("levelNumber").textContent = String(displayRound);
     $("groupRoundNumber").textContent = String(session.cycle);
     $("playingCount").textContent = `${players.length} players`;
-    $("myPlayerName").textContent = me.name;
     $("roundProgress").style.width = `${Math.max(0, Math.min(100, (displayRound / 31) * 100))}%`;
-    $("doneSummary").hidden = false;
     const notReady = gate === "ready" ? players.filter(player => !player.ready) : [];
     $("notReadyYet").hidden = notReady.length === 0;
     $("notReadyNames").textContent = notReady.map(player => player.name || "Player").join(", ");
+    $("notReadyNames").title = $("notReadyNames").textContent;
+    $("doneSummary").hidden = notReady.length > 0;
     if (gate === "ready") {
-      $("myRoundStatus").textContent = session.cycle === 1 ? "Preparing the first round" : "Previous round complete · Prepare your dice";
-      $("doneSummary").textContent = `${readyCount} of ${players.length} players ready`;
-      $("doneSummary").hidden = notReady.length > 0;
+      $("doneSummary").textContent = "Everyone is ready";
     } else if (gate === "countdown") {
-      $("myRoundStatus").textContent = "Get your dice ready";
-      $("doneSummary").textContent = `Round ${session.cycle} starts in ${seconds}`;
+      $("doneSummary").textContent = `Round starts in ${seconds}`;
     } else if (me.done) {
-      $("myRoundStatus").textContent = "Next level preview · Your advancement is recorded";
-      $("doneSummary").textContent = `Waiting for ${moreNeeded} more ${moreNeeded === 1 ? "player" : "players"}`;
+      $("doneSummary").textContent = `Level complete · ${moreNeeded} more needed`;
     } else if (me.tie) {
-      $("myRoundStatus").textContent = "Tie submitted. Waiting for the other player.";
-      $("doneSummary").hidden = true;
+      $("doneSummary").textContent = "Tie sent · Waiting for confirmation";
     } else if (players.some(player => player.tie && player.id !== me.id)) {
-      const tiePlayer = players.find(player => player.tie && player.id !== me.id);
-      $("myRoundStatus").textContent = "";
-      $("doneSummary").textContent = `${tiePlayer.name} submitted Tie. Press Done to choose Done or Tie.`;
+      $("doneSummary").textContent = "Tie requested · Choose Done or Tie";
     } else {
-      $("myRoundStatus").textContent = "";
-      $("doneSummary").textContent = `${doneCount} of ${players.length} players done · ${moreNeeded} more needed`;
+      $("doneSummary").textContent = `${doneCount}/${players.length} done · ${moreNeeded} more needed`;
     }
     renderDice(displayDice, displayRound);
     renderLeaderboard(session);
@@ -422,12 +416,12 @@
     $("tieButton").tabIndex = tieAvailable ? 0 : -1;
     $("roundActionRow").classList.toggle("tie-active", tieAvailable);
     $("tieHelp").textContent = gate === "ready"
-      ? "Everyone must be ready before the countdown begins."
-      : gate === "countdown" ? "Wait for the countdown to finish before rolling."
-      : tieAvailable ? "Only the final two unfinished players can declare a tie. Both must choose Tie."
-      : unfinished.length === 2 && finalRoundPending ? "Tie is unavailable for the final winning level. The first Done accepted wins."
-      : me.done ? "Your next combination is ready to preview."
-      : "The first players to finish advance. One player repeats their level.";
+      ? "Everyone must be ready."
+      : gate === "countdown" ? "Wait for the countdown."
+      : tieAvailable ? "Both remaining players must choose Tie."
+      : unfinished.length === 2 && finalRoundPending ? "Final level: first Done wins."
+      : me.done ? "Your next combination is shown."
+      : "One player repeats their level.";
     const overlay = $("countdownOverlay");
     overlay.hidden = gate !== "countdown";
     overlay.textContent = gate === "countdown" ? String(seconds) : "";
@@ -485,11 +479,12 @@
         const remove = document.createElement("button");
         remove.type = "button";
         remove.className = "remove-player admin-remove-player";
-        remove.textContent = "Remove Player";
+        remove.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V3h8v3m3 0-1 15H6L5 6m5 4v7m4-7v7"/></svg>';
         remove.setAttribute("aria-label", `Remove ${player.name}`);
+        remove.title = `Remove ${player.name}`;
         remove.disabled = gameState.busy;
         remove.addEventListener("click", () => removePlayer(player));
-        controls.append(remove);
+        identity.prepend(remove);
       }
       li.append(controls);
       list.append(li);
@@ -543,8 +538,11 @@
     const incomplete = session.completionType === "incomplete";
     const winner = session.winner || {};
     $("finishedEyebrow").textContent = incomplete ? "INCOMPLETE GAME" : "GAME COMPLETE";
-    $("finishedHeading").textContent = incomplete ? "Incomplete winner" : "We have a winner!";
-    $("winnerName").textContent = winner.name || "Winner";
+    $("finishedHeading").textContent = incomplete ? "Game ended early" : "We have a winner!";
+    $("finishedScreen").querySelector(".winner-mark").hidden = incomplete;
+    $("finishedDestroyButton").hidden = !isCreator();
+    $("finishedDestroyButton").disabled = gameState.busy;
+    $("winnerName").textContent = incomplete ? `${winner.name || "Player"} remained` : (winner.name || "Winner");
     $("winnerDetail").textContent = incomplete
       ? `The game ended at level ${winner.round || "?"}.`
       : "First player to complete all 31 levels.";
@@ -583,7 +581,7 @@
     $("leaveGameButton").textContent = gameState.busy ? "Please wait…" : "Leave Game";
     $("menuReturnButton").hidden = !activeSession();
     $("menuHomeButton").hidden = activeSession();
-    $("menuDestroyButton").hidden = !(activeSession() && isCreator() && ["lobby", "playing"].includes(phase));
+    $("menuDestroyButton").hidden = !(activeSession() && isCreator() && ["lobby", "playing", "finished"].includes(phase));
     $("menuDestroyButton").disabled = gameState.busy;
     $("menuAdjustProgressButton").hidden = !(activeSession() && isCreator() && phase === "playing");
     $("menuAdjustProgressButton").disabled = gameState.busy;
@@ -624,21 +622,13 @@
     document.body.classList.toggle("fit-gameplay", compact);
     screen.style.removeProperty("zoom");
     screen.style.removeProperty("width");
-    const names = $("notReadyYet");
-    names.style.removeProperty("font-size");
-    names.style.removeProperty("height");
-    if (!names.hidden && !screen.hidden) {
-      // Reuse the status space; for unusually long lists reclaim some space
-      // from the flexible game layout rather than hiding names or controls.
-      let font = parseFloat(getComputedStyle(names).fontSize);
-      if (names.scrollHeight > names.clientHeight + 1) {
-        names.style.fontSize = "12px"; font = 12;
-        const maxHeight = Math.min(96, Math.max(40, innerHeight * .19));
-        names.style.height = `${Math.max(40, Math.min(maxHeight, names.scrollHeight))}px`;
-      }
-      while (names.scrollHeight > names.clientHeight + 1 && font > 4) {
+    const message = $("doneSummary");
+    message.style.removeProperty("font-size");
+    if (!message.hidden && !screen.hidden) {
+      let font = parseFloat(getComputedStyle(message).fontSize);
+      while (message.scrollHeight > message.clientHeight + 1 && font > 9) {
         font -= .5;
-        names.style.fontSize = `${font}px`;
+        message.style.fontSize = `${font}px`;
       }
     }
     if (!compact) return;
@@ -806,11 +796,13 @@
   updateSoundButton();
   $("closeAdjustProgressButton").addEventListener("click", closeProgressAdjustments);
   $("adjustProgressOverlay").addEventListener("click", event => { if (event.target === $("adjustProgressOverlay")) closeProgressAdjustments(); });
-  $("menuDestroyButton").addEventListener("click", async () => {
+  async function confirmDestroyGame() {
     showMenu(false);
-    if (!confirm("Destroy this game for everyone? Players will be disconnected.")) return;
-    try { await mp.destroy(); } catch (error) { setLocalNotice(error.message); }
-  });
+    if (!confirm("Destroy this game for everyone? Completed game history is kept.")) return;
+    try { setLocalNotice(""); await mp.destroy(); } catch (error) { setLocalNotice(error.message); }
+  }
+  $("menuDestroyButton").addEventListener("click", confirmDestroyGame);
+  $("finishedDestroyButton").addEventListener("click", confirmDestroyGame);
 
   $("createGameButton").addEventListener("click", () => { setLocalNotice(""); showView("create"); $("createName").focus(); });
   $("joinGameButton").addEventListener("click", () => { setLocalNotice(""); showView("join"); $("joinName").focus(); });
@@ -924,11 +916,13 @@
   }, 100);
 
   mp.subscribe(next => {
+    if (next.contactVersion !== gameState.contactVersion && /^(Could not reach the Dice Race game service|The request timed out)/i.test(localNotice)) localNotice = "";
     gameState = next;
     render();
   });
   mp.setSessionEndedHandler(message => {
-    if (/left the game|destroyed|chose not to continue/i.test(message)) {
+    localNotice = "";
+    if (/left the game|destroyed|chose not to continue|game session has ended|previous game has ended/i.test(message)) {
       view = "home";
     } else {
       view = "ended";

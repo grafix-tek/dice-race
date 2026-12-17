@@ -104,9 +104,6 @@ input::placeholder{color:#7889a2}
 .game-status .muted{font-size:11px;min-width:0;overflow-wrap:anywhere;line-height:1.4}
 .game-status strong{overflow-wrap:anywhere}
 .game-status .progress-track{grid-row:3}
-.game-status #myRoundStatus,.game-status #doneSummary{font-size:1rem}
-.game-status #myRoundStatus{min-height:1.4em}
-.game-status #doneSummary{grid-row:2}
 .progress-track{height:8px;border-radius:99px;background:#0b1422;overflow:hidden}
 .progress-track span{display:block;height:100%;width:0;background:linear-gradient(90deg,#4c9de9,#7fc0ff);border-radius:99px;transition:width .2s}
 .dice-board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(7px,1.7vw,15px);width:min(100%,760px);margin:auto;padding:4px}
@@ -288,8 +285,8 @@ input::placeholder{color:#7889a2}
 
 /* Readiness roster: reuse the leaderboard without overlaying the dice. */
 .leaderboard.readiness-mode{flex-shrink:0}
-.leaderboard.readiness-mode summary{flex-wrap:wrap;gap:6px 12px}
-.leaderboard.readiness-mode summary .muted{font-size:14px;white-space:nowrap}
+.leaderboard.readiness-mode summary{flex-wrap:nowrap;gap:12px}
+.leaderboard.readiness-mode summary .muted{font-size:12px;white-space:nowrap}
 .leaderboard.readiness-mode .player-list{max-height:min(30dvh,270px);overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
 .leaderboard.readiness-mode .mini-badge{font-size:13px;white-space:nowrap;padding:6px 9px}
 .leaderboard.readiness-mode .mini-badge.good{background:#205d3b;color:#d2ffe0;border:1px solid #61c984}
@@ -299,11 +296,18 @@ input::placeholder{color:#7889a2}
 
 /* Compact gameplay: only an explicitly expanded leaderboard permits page scrolling. */
 .countdown-overlay{color:#ffdb65;-webkit-text-stroke:0;text-shadow:0 3px 12px #101827b0}
-.admin-remove-player{grid-column:1/-1;min-height:34px;font-size:12px}
-.not-ready-yet{grid-row:2;color:#ffb8bf;line-height:1.25;font-size:1rem;height:2.5rem;overflow:hidden;overflow-wrap:anywhere;align-content:center}
+.admin-remove-player{flex:none;width:36px;height:40px;padding:7px;display:grid;place-items:center;color:#ff9aa4;background:#3d2029;border:1px solid #a44b55;border-radius:9px}
+.admin-remove-player svg{width:20px;height:20px}
+.progress-dialog .player-identity{gap:8px;flex:1;min-width:0}
+/* A constant two-line status slot. Only the readiness names may ellipsize. */
+.game-status{grid-template-rows:2.8rem 8px;gap:8px}
+.game-status>.game-message-slot{grid-row:1;display:grid;grid-template:1fr/minmax(0,1fr);height:2.8rem;min-height:0;min-width:0;align-items:stretch;gap:0}
+.game-status>.progress-track{grid-row:2}
+.game-status #doneSummary{grid-area:1/1;display:flex;align-items:center;justify-content:flex-start;margin:0;min-width:0;min-height:0;height:100%;line-height:1.25;overflow-wrap:anywhere;font-size:1rem}
+.not-ready-yet{grid-area:1/1;display:flex;flex-direction:column;justify-content:center;min-width:0;min-height:0;line-height:1.25;color:#ffb8bf;font-size:1rem}
 .not-ready-yet strong{font-size:inherit;color:#ffd4d8}
-.game-status:has(.not-ready-yet:not([hidden])) #myRoundStatus{display:none}
-.game-status:has(.not-ready-yet:not([hidden])){gap:6px}
+#notReadyNames{display:block;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#playingScreen .game-footnote{height:2.8em;min-height:2.8em;display:grid;place-items:center;margin:0}
 body.fit-gameplay{height:100dvh;min-height:0;overflow:hidden}
 body.fit-gameplay .topbar,body.fit-gameplay .app-notice{flex:none}
 body.fit-gameplay #app{flex:1 1 0;min-height:0;padding-block:clamp(5px,1.5dvh,16px);align-items:center}
@@ -315,7 +319,8 @@ body.fit-gameplay #playingScreen .leaderboard summary{padding:8px 12px}
 body.fit-gameplay #playingScreen .game-footnote{font-size:11px}
 body.fit-gameplay #playingScreen .game-action-row{flex-shrink:0}
 body.fit-gameplay #playingScreen .game-action-row>.button{min-height:48px}
-body.fit-gameplay #appNotice{max-height:3em;overflow:hidden}
+body.fit-gameplay #appNotice{height:3.5em;min-height:3.5em;max-height:3.5em;padding-top:4px;line-height:1.25;overflow-wrap:anywhere}
+body.fit-gameplay #appNotice:empty{padding-top:4px}
 @media(orientation:landscape) and (max-height:560px){
   body.fit-gameplay #playingScreen{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:6px 14px}
   body.fit-gameplay #playingScreen .screen-heading{grid-column:1/-1}
