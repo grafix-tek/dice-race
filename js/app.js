@@ -179,9 +179,11 @@
     $("destroyGameButton").disabled = gameState.busy;
   }
 
-  function renderDice(values, round) {
+  function renderDice(values, round, completed = false) {
     const board = $("diceBoard");
     board.replaceChildren();
+    board.classList.toggle("is-completed", completed);
+    board.setAttribute("aria-label", completed ? "Completed dice combination" : "Your dice for this level");
     const saved = storage.load();
     const primary = saved.primaryColor || storage.defaultPrimary;
     const secondary = saved.secondaryColor || storage.defaultSecondary;
@@ -202,11 +204,17 @@
       }
       board.append(die);
     }
+    if (completed) {
+      const stamp = document.createElement("div");
+      stamp.className = "completed-stamp";
+      stamp.textContent = "COMPLETED";
+      board.append(stamp);
+    }
   }
 
   function renderLeaderboard(session) {
     const players = [...(session.players || [])].sort((a, b) =>
-      Number(b.previewRound || b.currentRound) - Number(a.previewRound || a.currentRound)
+      Number(b.currentRound) - Number(a.currentRound)
     );
     const list = $("leaderboardList");
     const gate = roundGate(session);
@@ -228,7 +236,7 @@
       name.textContent = `${player.name || "Player"}${player.id === gameState.player?.id ? " (You)" : ""}`;
       const meta = document.createElement("div");
       meta.className = "player-meta";
-      meta.textContent = `${player.isCreator ? "Creator · " : ""}Level ${player.previewRound || player.currentRound} of 31`;
+      meta.textContent = `${player.isCreator ? "Creator · " : ""}Level ${player.currentRound} of 31`;
       nameWrap.append(name, meta);
       identity.append(avatar, nameWrap);
       li.append(identity);
@@ -344,11 +352,13 @@
     const unfinished = players.filter(player => !player.done);
     const finalRoundPending = unfinished.some(player => Number(player.currentRound) === 31);
     const tieAvailable = gate === "open" && unfinished.length === 2 && !finalRoundPending && !me.done && !me.tie;
-    const displayRound = Number(me.previewRound || me.currentRound);
-    const displayDice = me.done ? (me.previewDiceValues || me.diceValues) : me.diceValues;
+    const displayRound = Number(me.currentRound);
+    const displayDice = me.diceValues;
 
     $("levelNumber").textContent = String(displayRound);
     $("groupRoundNumber").textContent = String(session.cycle);
+    $("groupRoundLabel").textContent = gate === "open" || session.cycle === 1 ? "Round" : "Next round";
+    $("groupRoundLabel").closest("h1").classList.toggle("upcoming-round", gate !== "open");
     $("playingCount").textContent = `${players.length} players`;
     $("roundProgress").style.width = `${Math.max(0, Math.min(100, (displayRound / 31) * 100))}%`;
     const notReady = gate === "ready" ? players.filter(player => !player.ready) : [];
@@ -369,14 +379,24 @@
     } else {
       $("doneSummary").textContent = `${doneCount}/${players.length} done · ${moreNeeded} more needed`;
     }
-    renderDice(displayDice, displayRound);
+    renderDice(displayDice, displayRound, gate === "open" && me.done);
     renderLeaderboard(session);
 
     const next = { gameId: session.gameId, playerId: me.id, cycle: Number(session.cycle), level: displayRound, gate, seconds, ready: Boolean(me.ready), tie: Boolean(me.tie) };
     const previous = lastPlayingSnapshot;
     lastPlayingSnapshot = next;
     if (previous && previous.gameId === next.gameId && previous.playerId === next.playerId) {
-      if (next.level > previous.level) { playEffect("level"); sound.play("level"); }
+      const advancedCycle = next.cycle > previous.cycle;
+      if (advancedCycle) {
+        // A server-resolved round is the only trigger for the stop/tie cue.
+        const result = session.previousRoundResult;
+        const tied = result?.cycle === next.cycle - 1 ? result.tied : !players.some(p => p.outcome === "redo");
+        sound.play(tied ? "tieComplete" : "buzzer");
+      }
+      if (next.level > previous.level) {
+        playEffect("level");
+        sound.play("level", advancedCycle ? .72 : 0);
+      }
       if (next.cycle < previous.cycle) $("gameEffects").replaceChildren();
       if (gate === "open" && (next.cycle > previous.cycle || (next.cycle === previous.cycle && previous.gate !== "open"))) { playEffect("round"); sound.play("round"); }
     } else {
@@ -420,7 +440,7 @@
       : gate === "countdown" ? "Wait for the countdown."
       : tieAvailable ? "Both remaining players must choose Tie."
       : unfinished.length === 2 && finalRoundPending ? "Final level: first Done wins."
-      : me.done ? "Your next combination is shown."
+      : me.done ? "Wait for the next round."
       : "One player repeats their level.";
     const overlay = $("countdownOverlay");
     overlay.hidden = gate !== "countdown";
@@ -579,6 +599,8 @@
     $("leaveGameButton").hidden = !active;
     $("leaveGameButton").disabled = gameState.busy;
     $("leaveGameButton").textContent = gameState.busy ? "Please wait…" : "Leave Game";
+    $("menuLeaveButton").hidden = !active;
+    $("menuLeaveButton").disabled = gameState.busy;
     $("menuReturnButton").hidden = !activeSession();
     $("menuHomeButton").hidden = activeSession();
     $("menuDestroyButton").hidden = !(activeSession() && isCreator() && ["lobby", "playing", "finished"].includes(phase));
@@ -794,6 +816,48 @@
   }
   $("menuSoundButton").addEventListener("click", () => { sound.setEnabled(!sound.enabled); updateSoundButton(); if (sound.enabled) sound.play("ready"); });
   updateSoundButton();
+  const primarySelect = $("primaryColorSelect"), secondarySelect = $("secondaryColorSelect");
+  for (const select of [primarySelect, secondarySelect]) {
+    for (const [name, value] of storage.palette) {
+      const option = document.createElement("option");
+      option.value = value; option.textContent = name; select.append(option);
+    }
+  }
+  function refreshColorControls() {
+    for (const option of primarySelect.options) option.disabled = option.value === secondarySelect.value;
+    for (const option of secondarySelect.options) option.disabled = option.value === primarySelect.value;
+    $("primaryColorPreview").style.backgroundColor = primarySelect.value;
+    $("secondaryColorPreview").style.backgroundColor = secondarySelect.value;
+  }
+  function saveDiceColors() {
+    if (primarySelect.value === secondarySelect.value) {
+      $("diceColorNotice").textContent = "Choose two different colors."; return false;
+    }
+    const saved = storage.update({primaryColor:primarySelect.value, secondaryColor:secondarySelect.value});
+    $("diceColorNotice").textContent = saved ? "Colors saved." : "Could not save colors on this device.";
+    refreshColorControls();
+    if (saved && gameState.session?.phase === "playing") {
+      const me = meFromSnapshot();
+      if (me) renderDice(me.diceValues, me.currentRound, roundGate(gameState.session) === "open" && me.done);
+    }
+    return saved;
+  }
+  $("menuDiceColorsButton").addEventListener("click", () => {
+    showMenu(false);
+    const saved = storage.load();
+    primarySelect.value = saved.primaryColor; secondarySelect.value = saved.secondaryColor;
+    $("diceColorNotice").textContent = "";
+    refreshColorControls(); $("diceColorsDialog").showModal();
+  });
+  for (const select of [primarySelect, secondarySelect]) select.addEventListener("change", saveDiceColors);
+  $("resetDiceColorsButton").addEventListener("click", () => {
+    primarySelect.value = storage.defaultPrimary; secondarySelect.value = storage.defaultSecondary; saveDiceColors();
+  });
+  $("saveDiceColorsButton").addEventListener("click", () => { if (saveDiceColors()) $("diceColorsDialog").close(); });
+  $("closeDiceColorsButton").addEventListener("click", () => $("diceColorsDialog").close());
+  $("diceColorsDialog").addEventListener("close", () => $("menuButton").focus());
+  $("menuLeaveButton").addEventListener("click", () => { showMenu(false); $("leaveGameButton").click(); });
+  $("menuFullscreenButton").addEventListener("click", () => { showMenu(false); $("fullscreenButton").click(); });
   $("closeAdjustProgressButton").addEventListener("click", closeProgressAdjustments);
   $("adjustProgressOverlay").addEventListener("click", event => { if (event.target === $("adjustProgressOverlay")) closeProgressAdjustments(); });
   async function confirmDestroyGame() {
@@ -899,10 +963,12 @@
     } catch {
       setLocalNotice("Full screen is not supported by this browser. You can still play normally.");
     }
+    $("menuFullscreenButton").textContent = document.fullscreenElement ? "Exit Full Screen" : "Full Screen";
     $("fullscreenButton").textContent = document.fullscreenElement ? "×" : "⛶";
     $("fullscreenButton").setAttribute("aria-label", document.fullscreenElement ? "Exit full screen" : "Enter full screen");
   });
   document.addEventListener("fullscreenchange", () => {
+    $("menuFullscreenButton").textContent = document.fullscreenElement ? "Exit Full Screen" : "Full Screen";
     $("fullscreenButton").textContent = document.fullscreenElement ? "×" : "⛶";
     $("fullscreenButton").setAttribute("aria-label", document.fullscreenElement ? "Exit full screen" : "Enter full screen");
   });

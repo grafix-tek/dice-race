@@ -330,3 +330,14 @@ body.fit-gameplay #appNotice:empty{padding-top:4px}
   body.fit-gameplay #playingScreen .game-action-row{grid-column:1;grid-row:4}
   body.fit-gameplay #playingScreen .game-footnote{grid-column:1/-1}
 }
+
+/* v2.2.4: retain completed dice without changing board geometry. */
+.dice-board{position:relative}
+.completed-stamp{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) rotate(-12deg);z-index:2;pointer-events:none;white-space:nowrap;font-size:clamp(18px,6vw,50px);font-weight:950;letter-spacing:.04em;color:#d6ffe6;background:#123b28ee;border:2px solid #85d5a3;border-radius:10px;padding:.22em .46em;box-shadow:0 4px 18px #0009}
+.group-round-heading .upcoming-round{color:#f4c45c}
+.group-round-heading .upcoming-round #groupRoundLabel{font-size:.72em}
+.app-menu{overflow-y:auto;overscroll-behavior:contain}
+.dice-colors-dialog .color-choice{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 30px;align-items:center;gap:10px;margin:16px 0}
+.dice-colors-dialog select{width:100%;min-width:0;background:#172439;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:10px 6px;font:inherit}
+.color-swatch{width:30px;height:30px;border:1px solid #ffffff88;border-radius:7px}
+.dice-colors-dialog .modal-actions{margin-top:14px}

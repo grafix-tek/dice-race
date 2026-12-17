@@ -35,14 +35,18 @@
     note(freq*2.01,offset,duration*.6,volume*.24,"sine");
     note(freq*3.99,offset,duration*.3,volume*.08,"sine");
   }
-  function play(kind) {
+  function play(kind, delay = 0) {
     if (!enabled || !ctx || ctx.state !== "running" || document.hidden) return;
     try {
+      const ring = (freq, offset, duration, volume) => bell(freq, offset + delay, duration, volume);
       switch(kind) {
         case "ready": bell(1046.5,0,.21,.19); bell(1568,.06,.23,.12); break;
         case "tie": bell(783.99,0,.25); bell(987.77,.12,.3); break;
         case "tick": bell(880,0,.14,.18); break;
-        case "level": [659.25,830.61,987.77,1318.51,1661.22].forEach((f,i)=>bell(f,i*.065,.38,.20)); break;
+        case "level": [659.25,830.61,987.77,1318.51,1661.22].forEach((f,i)=>ring(f,i*.065,.38,.20)); break;
+        case "buzzer":
+          note(145,0,.56,.60,"sawtooth"); note(216,0,.56,.30,"square"); break;
+        case "tieComplete": [659.25,987.77,1318.51].forEach((f,i)=>bell(f,i*.1,.36,.25)); break;
         case "round": [523.25,783.99,1046.5].forEach((f,i)=>bell(f,i*.085,.42,.22)); break;
         case "winner": [523.25,659.25,783.99,1046.5,783.99,1046.5,1318.51,1567.98].forEach((f,i)=>bell(f,i*.12,.65,.24)); [523.25,659.25,783.99,1046.5].forEach(f=>bell(f,1.0,.9,.16)); break;
       }
