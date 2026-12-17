@@ -296,3 +296,32 @@ input::placeholder{color:#7889a2}
 .leaderboard.readiness-mode .mini-badge.not-ready{background:#732a33;color:#ffe0e3;border:1px solid #e47a83}
 .leaderboard.readiness-mode .player-badges{flex-wrap:wrap;justify-content:flex-end;max-width:55%}
 @media(max-width:370px){.leaderboard.readiness-mode .player-avatar{display:none}.leaderboard.readiness-mode .mini-badge{font-size:12px;padding:5px 6px}}
+
+/* Compact gameplay: only an explicitly expanded leaderboard permits page scrolling. */
+.countdown-overlay{color:#ffdb65;-webkit-text-stroke:0;text-shadow:0 3px 12px #101827b0}
+.admin-remove-player{grid-column:1/-1;min-height:34px;font-size:12px}
+.not-ready-yet{grid-row:2;color:#ffb8bf;line-height:1.25;font-size:1rem;height:2.5rem;overflow:hidden;overflow-wrap:anywhere;align-content:center}
+.not-ready-yet strong{font-size:inherit;color:#ffd4d8}
+.game-status:has(.not-ready-yet:not([hidden])) #myRoundStatus{display:none}
+.game-status:has(.not-ready-yet:not([hidden])){gap:6px}
+body.fit-gameplay{height:100dvh;min-height:0;overflow:hidden}
+body.fit-gameplay .topbar,body.fit-gameplay .app-notice{flex:none}
+body.fit-gameplay #app{flex:1 1 0;min-height:0;padding-block:clamp(5px,1.5dvh,16px);align-items:center}
+body.fit-gameplay #playingScreen{flex:0 0 auto;min-height:0;gap:clamp(5px,1.5dvh,16px)}
+body.fit-gameplay #playingScreen>.game-status{padding:clamp(6px,1.4dvh,13px) 12px}
+body.fit-gameplay #playingScreen>.dice-board{width:min(100%,760px,55dvh);margin:0 auto}
+body.fit-gameplay #playingScreen .die{max-width:none}
+body.fit-gameplay #playingScreen .leaderboard summary{padding:8px 12px}
+body.fit-gameplay #playingScreen .game-footnote{font-size:11px}
+body.fit-gameplay #playingScreen .game-action-row{flex-shrink:0}
+body.fit-gameplay #playingScreen .game-action-row>.button{min-height:48px}
+body.fit-gameplay #appNotice{max-height:3em;overflow:hidden}
+@media(orientation:landscape) and (max-height:560px){
+  body.fit-gameplay #playingScreen{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:6px 14px}
+  body.fit-gameplay #playingScreen .screen-heading{grid-column:1/-1}
+  body.fit-gameplay #playingScreen .game-status{grid-column:1;grid-row:2}
+  body.fit-gameplay #playingScreen .dice-board{grid-column:2;grid-row:2/5;width:min(100%,55dvh);align-self:center}
+  body.fit-gameplay #playingScreen .leaderboard{grid-column:1;grid-row:3}
+  body.fit-gameplay #playingScreen .game-action-row{grid-column:1;grid-row:4}
+  body.fit-gameplay #playingScreen .game-footnote{grid-column:1/-1}
+}

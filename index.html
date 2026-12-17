@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <script>
   (() => {
-    const version = "2.2.1";
+    const version = "2.2.2";
     const asset = path => `${path}?v=${encodeURIComponent(version)}`;
     window.DRVersion = Object.freeze({ version, asset });
     for (const [rel, path, attributes] of [
@@ -126,6 +126,7 @@
       <div><strong id="myPlayerName">Player</strong><span class="muted" id="myRoundStatus"></span></div>
       <div class="progress-track"><span id="roundProgress"></span></div>
       <div class="muted" id="doneSummary">0 of 2 players done</div>
+      <div id="notReadyYet" class="not-ready-yet" hidden><strong>Not ready yet:</strong> <span id="notReadyNames"></span></div>
     </div>
     <div id="diceBoard" class="dice-board" aria-label="Your dice for this level"></div>
     <details id="leaderboardDetails" class="leaderboard panel">
@@ -196,8 +197,8 @@
 <div id="adjustProgressOverlay" class="modal-overlay" hidden>
   <section class="modal-dialog progress-dialog" role="dialog" aria-modal="true" aria-labelledby="adjustProgressTitle">
     <button id="closeAdjustProgressButton" class="icon-button modal-close" type="button" aria-label="Close player progress adjustments">×</button>
-    <h2 id="adjustProgressTitle">Adjust Player Progress</h2>
-    <p class="muted">Creator controls. Move a player forward or backward one level, or undo a submitted Done. Undo last Done reopens the previous round before anyone submits a new action.</p>
+    <h2 id="adjustProgressTitle">Player Administration</h2>
+    <p class="muted">Creator controls. Move a player forward or backward one level, undo a submitted Done, or remove a player. Undo last Done reopens the previous round before anyone submits a new action.</p>
     <ul id="adjustProgressList" class="player-list"></ul>
   </section>
 </div>
@@ -218,10 +219,11 @@
 <aside id="appMenu" class="app-menu" aria-label="Dice Race menu" aria-hidden="true" inert>
   <div class="menu-header"><strong>GAME MENU</strong><button id="closeMenuButton" class="icon-button" type="button" aria-label="Close menu">×</button></div>
   <button id="menuReturnButton" class="menu-item" type="button">Return to Game</button>
-  <button id="menuAdjustProgressButton" class="menu-item" type="button" hidden>Adjust Player Progress</button>
+  <button id="menuAdjustProgressButton" class="menu-item" type="button" hidden>Player Administration</button>
   <a class="menu-item" href="standalone/index.html">Play Standalone Game</a>
   <button id="menuHomeButton" class="menu-item" type="button">Main Menu</button>
   <button id="menuDestroyButton" class="menu-item menu-danger" type="button" hidden>Destroy Game</button>
+  <button id="menuSoundButton" class="menu-item" type="button" aria-pressed="true">Sound: On</button>
   <button id="menuAboutButton" class="menu-item" type="button">About Dice Race</button>
   <div class="menu-divider"></div>
   <p class="menu-note">Standalone play is available here without requiring a multiplayer connection.</p>
@@ -235,7 +237,7 @@
     for (const label of document.querySelectorAll("[data-frontend-version]")) label.textContent = `v${version}`;
     // Load classic scripts in dependency order after the DOM exists.
     async function boot() {
-      for (const path of ["js/storage.js", "js/api.js", "js/multiplayer.js", "js/app.js", "js/rulebook.js"]) {
+      for (const path of ["js/storage.js", "js/api.js", "js/multiplayer.js", "js/sound.js", "js/app.js", "js/rulebook.js"]) {
         await new Promise((resolve, reject) => {
           const script = document.createElement("script");
           script.src = asset(path);

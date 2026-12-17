@@ -4,6 +4,7 @@
   const $ = id => document.getElementById(id);
   const mp = window.DRMultiplayer;
   const storage = window.DRStorage;
+  const sound = window.DRSound;
   const screenIds = [
     "homeScreen", "createScreen", "joinScreen", "lobbyScreen",
     "playingScreen", "finishedScreen", "transferScreen", "endedScreen"
@@ -20,7 +21,6 @@
   let gameState = mp.getState();
   let localNotice = "";
   let wakeLock = null;
-  let leaderboardExpanded = false;
   let lastLeaderboardGameId = null;
   let lastLeaderboardCycle = null;
   let lastLeaderboardGate = null;
@@ -30,6 +30,9 @@
   let countdownLocalDeadline = 0;
   let displayedCountdown = null;
   let lastPlayingSnapshot = null;
+  let lastFinishedGameId = null;
+  let lastTickKey = null;
+  let lowestTick = Infinity;
   let aboutRequest = 0;
   let wakePending = false;
   let sessionFromUrl = new URLSearchParams(location.search).get("session") || "";
@@ -235,20 +238,11 @@
       else if (player.done) right.append(makeBadge("Done", "good"));
       else if (player.tie) right.append(makeBadge("Tie submitted", "wait"));
       else right.append(makeBadge("Playing"));
-      if (isCreator() && player.id !== gameState.player?.id) {
-        const remove = document.createElement("button");
-        remove.type = "button";
-        remove.className = "remove-player";
-        remove.textContent = "Remove";
-        remove.disabled = gameState.busy;
-        remove.addEventListener("click", () => removePlayer(player));
-        right.append(remove);
-      }
       li.append(right);
       list.append(li);
     }
     $("leaderboardCount").textContent = readyPhase ? `${players.filter(player => player.ready).length} of ${players.length} ready` : `${players.length} players`;
-    $("leaderboardDetails").open = leaderboardExpanded;
+    // Preserve manual choice; only round boundaries close the list.
     list.scrollTop = scrollTop;
   }
 
@@ -330,13 +324,14 @@
     const me = meFromSnapshot();
     if (!me) return;
     const gate = roundGate(session);
-    if (lastLeaderboardGameId !== session.gameId || lastLeaderboardCycle !== session.cycle || lastLeaderboardGate !== gate) {
-      leaderboardExpanded = gate === "ready";
+    if (lastLeaderboardGameId !== session.gameId || lastLeaderboardCycle !== session.cycle ||
+        (gate === "open" && lastLeaderboardGate !== "open")) {
+      $("leaderboardDetails").open = false;
       $("leaderboardList").scrollTop = 0;
       lastLeaderboardGameId = session.gameId;
       lastLeaderboardCycle = session.cycle;
-      lastLeaderboardGate = gate;
     }
+    lastLeaderboardGate = gate;
 
     const players = session.players || [];
     const seconds = countdownSeconds(session);
@@ -356,9 +351,13 @@
     $("myPlayerName").textContent = me.name;
     $("roundProgress").style.width = `${Math.max(0, Math.min(100, (displayRound / 31) * 100))}%`;
     $("doneSummary").hidden = false;
+    const notReady = gate === "ready" ? players.filter(player => !player.ready) : [];
+    $("notReadyYet").hidden = notReady.length === 0;
+    $("notReadyNames").textContent = notReady.map(player => player.name || "Player").join(", ");
     if (gate === "ready") {
       $("myRoundStatus").textContent = session.cycle === 1 ? "Preparing the first round" : "Previous round complete · Prepare your dice";
       $("doneSummary").textContent = `${readyCount} of ${players.length} players ready`;
+      $("doneSummary").hidden = notReady.length > 0;
     } else if (gate === "countdown") {
       $("myRoundStatus").textContent = "Get your dice ready";
       $("doneSummary").textContent = `Round ${session.cycle} starts in ${seconds}`;
@@ -379,15 +378,20 @@
     renderDice(displayDice, displayRound);
     renderLeaderboard(session);
 
-    const next = { gameId: session.gameId, playerId: me.id, cycle: Number(session.cycle), level: displayRound, gate };
+    const next = { gameId: session.gameId, playerId: me.id, cycle: Number(session.cycle), level: displayRound, gate, seconds, ready: Boolean(me.ready), tie: Boolean(me.tie) };
     const previous = lastPlayingSnapshot;
     lastPlayingSnapshot = next;
     if (previous && previous.gameId === next.gameId && previous.playerId === next.playerId) {
-      if (next.level > previous.level) playEffect("level");
+      if (next.level > previous.level) { playEffect("level"); sound.play("level"); }
       if (next.cycle < previous.cycle) $("gameEffects").replaceChildren();
-      if (gate === "open" && (next.cycle > previous.cycle || (next.cycle === previous.cycle && previous.gate !== "open"))) playEffect("round");
+      if (gate === "open" && (next.cycle > previous.cycle || (next.cycle === previous.cycle && previous.gate !== "open"))) { playEffect("round"); sound.play("round"); }
     } else {
       $("gameEffects").replaceChildren();
+    }
+    if (gate === "countdown") {
+      const key = `${session.gameId}:${session.cycle}:${session.roundRevision ?? 0}:${session.countdownEndsAt}`;
+      if (lastTickKey !== key) { lastTickKey = key; lowestTick = Infinity; }
+      if (seconds < lowestTick) { lowestTick = seconds; sound.play("tick"); }
     }
 
     const done = $("doneButton");
@@ -476,6 +480,16 @@
         undo.setAttribute("aria-label", `${undo.textContent} for ${player.name}`);
         undo.addEventListener("click", () => undoDone(player));
         controls.append(undo);
+      }
+      if (isCreator() && player.id !== gameState.player?.id) {
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.className = "remove-player admin-remove-player";
+        remove.textContent = "Remove Player";
+        remove.setAttribute("aria-label", `Remove ${player.name}`);
+        remove.disabled = gameState.busy;
+        remove.addEventListener("click", () => removePlayer(player));
+        controls.append(remove);
       }
       li.append(controls);
       list.append(li);
@@ -603,9 +617,53 @@
     }
   }
 
+  function fitGameplay() {
+    const screen = $("playingScreen");
+    const app = $("app");
+    const compact = !screen.hidden && !$("leaderboardDetails").open;
+    document.body.classList.toggle("fit-gameplay", compact);
+    screen.style.removeProperty("zoom");
+    screen.style.removeProperty("width");
+    const names = $("notReadyYet");
+    names.style.removeProperty("font-size");
+    names.style.removeProperty("height");
+    if (!names.hidden && !screen.hidden) {
+      // Reuse the status space; for unusually long lists reclaim some space
+      // from the flexible game layout rather than hiding names or controls.
+      let font = parseFloat(getComputedStyle(names).fontSize);
+      if (names.scrollHeight > names.clientHeight + 1) {
+        names.style.fontSize = "12px"; font = 12;
+        const maxHeight = Math.min(96, Math.max(40, innerHeight * .19));
+        names.style.height = `${Math.max(40, Math.min(maxHeight, names.scrollHeight))}px`;
+      }
+      while (names.scrollHeight > names.clientHeight + 1 && font > 4) {
+        font -= .5;
+        names.style.fontSize = `${font}px`;
+      }
+    }
+    if (!compact) return;
+    const styles = getComputedStyle(app);
+    const available = Math.max(1, app.clientHeight - parseFloat(styles.paddingTop) - parseFloat(styles.paddingBottom));
+    const width = app.clientWidth - parseFloat(styles.paddingLeft) - parseFloat(styles.paddingRight);
+    const natural = screen.scrollHeight;
+    if (natural > available && width > 0) {
+      screen.style.width = `${width}px`;
+      screen.style.zoom = String(Math.min(1, available / natural));
+    }
+    window.scrollTo(0, 0);
+  }
+
   function render() {
+    const current = gameState.session;
+    if (current?.phase === "finished" && current.gameId !== lastFinishedGameId) {
+      lastFinishedGameId = current.gameId;
+      if (lastPlayingSnapshot?.gameId === current.gameId && current.completionType !== "incomplete") sound.play("winner");
+    }
     if (gameState.session?.phase !== "playing") {
       lastPlayingSnapshot = null;
+      lastTickKey = null;
+      lowestTick = Infinity;
+      $("leaderboardDetails").open = false;
       lastLeaderboardGameId = null;
       lastLeaderboardCycle = null;
       lastLeaderboardGate = null;
@@ -649,6 +707,7 @@
     renderNotice();
     syncWakeLock();
     renderProgressAdjustments();
+    fitGameplay();
   }
 
   async function submitCreate(event) {
@@ -736,7 +795,15 @@
   $("menuReturnButton").addEventListener("click", () => showMenu(false));
   $("menuAdjustProgressButton").addEventListener("click", () => { showMenu(false); openProgressAdjustments(); });
   $("menuHomeButton").addEventListener("click", () => { showMenu(false); showView("home"); });
-  $("leaderboardDetails").addEventListener("toggle", () => { leaderboardExpanded = $("leaderboardDetails").open; });
+  $("leaderboardDetails").addEventListener("toggle", () => { fitGameplay(); });
+  window.addEventListener("resize", fitGameplay);
+  window.visualViewport?.addEventListener("resize", fitGameplay);
+  function updateSoundButton() {
+    $("menuSoundButton").textContent = `Sound: ${sound.enabled ? "On" : "Off"}`;
+    $("menuSoundButton").setAttribute("aria-pressed", String(sound.enabled));
+  }
+  $("menuSoundButton").addEventListener("click", () => { sound.setEnabled(!sound.enabled); updateSoundButton(); if (sound.enabled) sound.play("ready"); });
+  updateSoundButton();
   $("closeAdjustProgressButton").addEventListener("click", closeProgressAdjustments);
   $("adjustProgressOverlay").addEventListener("click", event => { if (event.target === $("adjustProgressOverlay")) closeProgressAdjustments(); });
   $("menuDestroyButton").addEventListener("click", async () => {
@@ -774,7 +841,8 @@
       if ($("doneButton").disabled || gameState.busy) return;
       setLocalNotice("");
       if ($("doneButton").dataset.actionState === "ready") {
-        await mp.markReady();
+        const result = await mp.markReady();
+        if (!result.duplicate) sound.play("ready");
         return;
       }
       if ($("doneButton").dataset.actionState !== "done") return;
@@ -788,6 +856,7 @@
       if ($("tieButton").disabled || gameState.busy || roundGate(gameState.session) !== "open") return;
       setLocalNotice("");
       const result = await mp.markTie();
+      if (!result.duplicate && !result.lateSubmission) sound.play("tie");
       if (result.lateSubmission) setLocalNotice(result.message);
     } catch (error) { setLocalNotice(error.message); }
   });
@@ -802,6 +871,7 @@
     try {
       closeTieConfirmation(); setLocalNotice("");
       const result = await mp.markTie();
+      if (!result.duplicate && !result.lateSubmission) sound.play("tie");
       if (result.lateSubmission) setLocalNotice(result.message);
     } catch (error) { setLocalNotice(error.message); }
   });
