@@ -30,6 +30,7 @@
   let countdownLocalDeadline = 0;
   let displayedCountdown = null;
   let lastPlayingSnapshot = null;
+  let roundOver = null;
   let lastFinishedGameId = null;
   let lastTickKey = null;
   let lowestTick = Infinity;
@@ -334,6 +335,20 @@
     const me = meFromSnapshot();
     if (!me) return;
     const gate = roundGate(session);
+    const previous = lastPlayingSnapshot;
+    const cycle = Number(session.cycle);
+    const samePlayer = previous && previous.gameId === session.gameId && previous.playerId === me.id;
+    if (roundOver && (roundOver.gameId !== session.gameId || roundOver.playerId !== me.id || roundOver.cycle !== cycle)) roundOver = null;
+    if (samePlayer && cycle > previous.cycle) {
+      const result = session.previousRoundResult;
+      const tied = result?.cycle === cycle - 1 ? result.tied : !(session.players || []).some(p => p.outcome === "redo");
+      roundOver = { gameId: session.gameId, playerId: me.id, cycle, previous, until: performance.now() + 3000 };
+      sound.play(tied ? "tieComplete" : "buzzer");
+    }
+    const holding = Boolean(roundOver && performance.now() < roundOver.until);
+    const released = roundOver && !holding ? roundOver : null;
+    if (released) roundOver = null;
+    $("roundOverOverlay").hidden = !holding;
     if (lastLeaderboardGameId !== session.gameId || lastLeaderboardCycle !== session.cycle ||
         (gate === "open" && lastLeaderboardGate !== "open")) {
       $("leaderboardDetails").open = false;
@@ -351,22 +366,25 @@
     const moreNeeded = Math.max(0, requiredDone - doneCount);
     const unfinished = players.filter(player => !player.done);
     const finalRoundPending = unfinished.some(player => Number(player.currentRound) === 31);
-    const tieAvailable = gate === "open" && unfinished.length === 2 && !finalRoundPending && !me.done && !me.tie;
-    const displayRound = Number(me.currentRound);
-    const displayDice = me.diceValues;
+    const tieAvailable = !holding && gate === "open" && unfinished.length === 2 && !finalRoundPending && !me.done && !me.tie;
+    const currentLevel = Number(me.currentRound);
+    const displayRound = holding ? roundOver.previous.level : currentLevel;
+    const displayDice = holding ? roundOver.previous.dice : me.diceValues;
 
     $("levelNumber").textContent = String(displayRound);
-    $("groupRoundNumber").textContent = String(session.cycle);
-    $("groupRoundLabel").textContent = gate === "open" || session.cycle === 1 ? "Round" : "Next round";
-    $("groupRoundLabel").closest("h1").classList.toggle("upcoming-round", gate !== "open");
+    $("groupRoundNumber").textContent = String(holding ? roundOver.previous.cycle : session.cycle);
+    $("groupRoundLabel").textContent = holding || gate === "open" || session.cycle === 1 ? "Round" : "Next round";
+    $("groupRoundLabel").closest("h1").classList.toggle("upcoming-round", !holding && gate !== "open");
     $("playingCount").textContent = `${players.length} players`;
     $("roundProgress").style.width = `${Math.max(0, Math.min(100, (displayRound / 31) * 100))}%`;
-    const notReady = gate === "ready" ? players.filter(player => !player.ready) : [];
+    const notReady = !holding && gate === "ready" ? players.filter(player => !player.ready) : [];
     $("notReadyYet").hidden = notReady.length === 0;
     $("notReadyNames").textContent = notReady.map(player => player.name || "Player").join(", ");
     $("notReadyNames").title = $("notReadyNames").textContent;
     $("doneSummary").hidden = notReady.length > 0;
-    if (gate === "ready") {
+    if (holding) {
+      $("doneSummary").textContent = "Round over";
+    } else if (gate === "ready") {
       $("doneSummary").textContent = "Everyone is ready";
     } else if (gate === "countdown") {
       $("doneSummary").textContent = `Round starts in ${seconds}`;
@@ -379,30 +397,22 @@
     } else {
       $("doneSummary").textContent = `${doneCount}/${players.length} done · ${moreNeeded} more needed`;
     }
-    renderDice(displayDice, displayRound, gate === "open" && me.done);
+    renderDice(displayDice, displayRound, holding ? (roundOver.previous.done || currentLevel > displayRound) : gate === "open" && me.done);
     renderLeaderboard(session);
 
-    const next = { gameId: session.gameId, playerId: me.id, cycle: Number(session.cycle), level: displayRound, gate, seconds, ready: Boolean(me.ready), tie: Boolean(me.tie) };
-    const previous = lastPlayingSnapshot;
+    const next = { gameId: session.gameId, playerId: me.id, cycle, level: currentLevel, dice: [...(me.diceValues || [])], done: Boolean(me.done), gate, seconds, ready: Boolean(me.ready), tie: Boolean(me.tie) };
     lastPlayingSnapshot = next;
-    if (previous && previous.gameId === next.gameId && previous.playerId === next.playerId) {
-      const advancedCycle = next.cycle > previous.cycle;
-      if (advancedCycle) {
-        // A server-resolved round is the only trigger for the stop/tie cue.
-        const result = session.previousRoundResult;
-        const tied = result?.cycle === next.cycle - 1 ? result.tied : !players.some(p => p.outcome === "redo");
-        sound.play(tied ? "tieComplete" : "buzzer");
-      }
-      if (next.level > previous.level) {
+    if (samePlayer) {
+      if (!holding && currentLevel > (released ? released.previous.level : previous.level)) {
         playEffect("level");
-        sound.play("level", advancedCycle ? .72 : 0);
+        sound.play("level");
       }
       if (next.cycle < previous.cycle) $("gameEffects").replaceChildren();
-      if (gate === "open" && (next.cycle > previous.cycle || (next.cycle === previous.cycle && previous.gate !== "open"))) { playEffect("round"); sound.play("round"); }
+      if (!holding && gate === "open" && (released || next.cycle > previous.cycle || (next.cycle === previous.cycle && previous.gate !== "open"))) { playEffect("round"); sound.play("round"); }
     } else {
       $("gameEffects").replaceChildren();
     }
-    if (gate === "countdown") {
+    if (!holding && gate === "countdown") {
       const key = `${session.gameId}:${session.cycle}:${session.roundRevision ?? 0}:${session.countdownEndsAt}`;
       if (lastTickKey !== key) { lastTickKey = key; lowestTick = Infinity; }
       if (seconds < lowestTick) { lowestTick = seconds; sound.play("tick"); }
@@ -410,7 +420,11 @@
 
     const done = $("doneButton");
     let actionState, label, disabled;
-    if (gate === "ready") {
+    if (holding) {
+      actionState = "waiting";
+      label = "ROUND OVER";
+      disabled = true;
+    } else if (gate === "ready") {
       actionState = me.ready || gameState.busy ? "waiting" : "ready";
       label = me.ready ? `WAITING · ${readyCount}/${players.length} READY` : gameState.busy ? "WAITING" : "READY";
       disabled = gameState.busy || me.ready;
@@ -435,7 +449,7 @@
     $("tieButton").setAttribute("aria-hidden", String(!tieAvailable));
     $("tieButton").tabIndex = tieAvailable ? 0 : -1;
     $("roundActionRow").classList.toggle("tie-active", tieAvailable);
-    $("tieHelp").textContent = gate === "ready"
+    $("tieHelp").textContent = holding ? "Stop rolling." : gate === "ready"
       ? "Everyone must be ready."
       : gate === "countdown" ? "Wait for the countdown."
       : tieAvailable ? "Both remaining players must choose Tie."
@@ -443,9 +457,9 @@
       : me.done ? "Wait for the next round."
       : "One player repeats their level.";
     const overlay = $("countdownOverlay");
-    overlay.hidden = gate !== "countdown";
-    overlay.textContent = gate === "countdown" ? String(seconds) : "";
-    displayedCountdown = gate === "countdown" ? seconds : null;
+    overlay.hidden = holding || gate !== "countdown";
+    overlay.textContent = !holding && gate === "countdown" ? String(seconds) : "";
+    displayedCountdown = !holding && gate === "countdown" ? seconds : null;
   }
 
   function renderProgressAdjustments() {
@@ -673,6 +687,8 @@
     }
     if (gameState.session?.phase !== "playing") {
       lastPlayingSnapshot = null;
+      roundOver = null;
+      $("roundOverOverlay").hidden = true;
       lastTickKey = null;
       lowestTick = Infinity;
       $("leaderboardDetails").open = false;
@@ -837,8 +853,7 @@
     $("diceColorNotice").textContent = saved ? "Colors saved." : "Could not save colors on this device.";
     refreshColorControls();
     if (saved && gameState.session?.phase === "playing") {
-      const me = meFromSnapshot();
-      if (me) renderDice(me.diceValues, me.currentRound, roundGate(gameState.session) === "open" && me.done);
+      render();
     }
     return saved;
   }
@@ -977,7 +992,9 @@
   // No extra API requests are made by this UI timer.
   setInterval(() => {
     const session = gameState.session;
-    if (session?.phase !== "playing" || displayedCountdown === null) return;
+    if (session?.phase !== "playing") return;
+    if (roundOver && performance.now() >= roundOver.until) { render(); return; }
+    if (displayedCountdown === null) return;
     if (countdownSeconds(session) !== displayedCountdown) render();
   }, 100);
 

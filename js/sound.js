@@ -45,7 +45,10 @@
         case "tick": bell(880,0,.14,.18); break;
         case "level": [659.25,830.61,987.77,1318.51,1661.22].forEach((f,i)=>ring(f,i*.065,.38,.20)); break;
         case "buzzer":
-          note(145,0,.56,.60,"sawtooth"); note(216,0,.56,.30,"square"); break;
+          for (let i = 0; i < 3; i++) {
+            note(145,i*.22,.16,.60,"sawtooth"); note(216,i*.22,.16,.30,"square");
+          }
+          break;
         case "tieComplete": [659.25,987.77,1318.51].forEach((f,i)=>bell(f,i*.1,.36,.25)); break;
         case "round": [523.25,783.99,1046.5].forEach((f,i)=>bell(f,i*.085,.42,.22)); break;
         case "winner": [523.25,659.25,783.99,1046.5,783.99,1046.5,1318.51,1567.98].forEach((f,i)=>bell(f,i*.12,.65,.24)); [523.25,659.25,783.99,1046.5].forEach(f=>bell(f,1.0,.9,.16)); break;

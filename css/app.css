@@ -341,3 +341,8 @@ body.fit-gameplay #appNotice:empty{padding-top:4px}
 .dice-colors-dialog select{width:100%;min-width:0;background:#172439;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:10px 6px;font:inherit}
 .color-swatch{width:30px;height:30px;border:1px solid #ffffff88;border-radius:7px}
 .dice-colors-dialog .modal-actions{margin-top:14px}
+
+/* Brief stop signal; the previous dice stay visible beneath the banner. */
+.round-over-overlay{position:fixed;inset:0;z-index:27;display:grid;place-items:center;pointer-events:none;padding:12px}
+.round-over-overlay[hidden]{display:none!important}
+.round-over-overlay span{font-size:clamp(26px,9vw,76px);font-weight:950;line-height:1.1;letter-spacing:.025em;white-space:nowrap;color:#fff;background:linear-gradient(145deg,#b73540,#8d2732);border:3px solid #ffb1b1;border-radius:12px;padding:.32em .45em;box-shadow:0 0 28px #e8757b88,0 6px 24px #000b;text-align:center;transform:rotate(-9deg)}
