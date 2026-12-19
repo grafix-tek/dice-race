@@ -1,0 +1,185 @@
+/* Dice Race | Casino Polish — experimental pass 01
+   Baseline: frontend 2.2.5 (css/app.css).
+   Load AFTER app.css. Remove/comment its HTML link to restore the original.
+   Visual overrides only: no external assets, layout changes or new event timing.
+   Existing dice colors, hidden states, responsive rules and actions are retained. */
+
+/* 01 — Palette and atmospheric backdrop */
+:root {
+  --bg: #030b19;
+  --panel: #081a34;
+  --panel-soft: #102b50;
+  --line: #295d99;
+  --text: #f3f8ff;
+  --muted: #b9cee7;
+  --blue: #086bc9;
+  --blue-hi: #32bfff;
+  --green: #177300;
+  --green-hi: #65d819;
+  --red: #ac2338;
+  --gold: #ffd16a;
+  --casino-cyan: #56eaff;
+  --casino-panel: linear-gradient(160deg, #142f54 0%, #0a1c39 38%, #061327 76%, #0a2241 100%);
+  --casino-rim: inset 0 1px 1px #91d9ff45, inset 0 -1px 2px #148bff38, 0 0 13px #0079ff25, 0 8px 24px #0006;
+}
+html { background: #030b19; }
+body {
+  background: radial-gradient(ellipse at 50% 24%, #103a6e77 0%, transparent 45%),
+              radial-gradient(ellipse at 50% 83%, #0b386c66 0%, transparent 48%),
+              linear-gradient(155deg, #081a34 0%, #020813 55%, #071a32 100%);
+}
+/* Fixed decorative frame: consumes no layout space and cannot intercept taps. */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 3px;
+  z-index: 24;
+  border: 1px solid #42dfffbd;
+  border-radius: 17px;
+  box-shadow: inset 0 0 9px #00baff75, inset 0 0 25px #007dff27,
+              0 0 5px #44e5ff8a, 0 0 15px #0088ff65;
+  pointer-events: none;
+}
+/* 02 — Header, branding and polished panels */
+.topbar {
+  background: linear-gradient(180deg, #10294a 0%, #06152d 49%, #040d1c 100%);
+  border-bottom-color: #3b92dc;
+  box-shadow: inset 0 -1px 6px #1b8ffb3d, 0 3px 18px #0009;
+}
+.brand-mini span {
+  color: #ffe3a0;
+  text-shadow: 0 1px #83500d, 0 0 12px #ffae3866;
+}
+.brand-mini img { filter: drop-shadow(0 0 6px #29baff77); }
+.hero-logo { filter: drop-shadow(0 0 14px #199eff65) drop-shadow(0 12px 22px #000b); }
+.eyebrow { color: #91d4ff; text-shadow: 0 0 9px #098cff52; }
+h1, h2 { text-shadow: 0 2px 2px #0009, 0 0 12px #218dff38; }
+.panel, .modal-dialog, .about-dialog, .qr-dialog, .rulebook-cover, .rulebook-page, .rulebook-edition {
+  background: var(--casino-panel);
+  border-color: #397ac0;
+  box-shadow: var(--casino-rim);
+}
+.icon-button, .count-pill, .progress-step {
+  background: linear-gradient(180deg, #285888 0%, #112c50 48%, #071831 100%);
+  border-color: #488bc7;
+  box-shadow: inset 0 1px 2px #b6e7ff4f, 0 2px 7px #0008, 0 0 8px #0085ff2c;
+  color: #e9f5ff;
+}
+/* Scoreboard trim uses inset shadows, so the heading dimensions do not change. */
+#playingScreen .screen-heading > div {
+  background: linear-gradient(160deg, #163961a6, #071a35b8 65%, #092546a6);
+  border-radius: 10px;
+  box-shadow: 0 0 0 1px #397cbb80, inset 0 1px 2px #72c9ff32, 0 0 12px #008bff32;
+}
+#playingScreen .screen-heading h1 { color: #f3f9ff; text-shadow: 0 0 10px #38aaff80, 0 2px 3px #000b; }
+#playingScreen .group-round-heading .upcoming-round,
+#playingScreen .group-round-heading .upcoming-round #groupRoundLabel { color: var(--gold); text-shadow: 0 0 10px #ffad424d; }
+#lobbySessionId, .finished-screen h2 { color: #ffe09b; text-shadow: 0 0 15px #ffab3b65, 0 2px 2px #000; }
+.winner-mark { filter: drop-shadow(0 0 20px #ffc84c9c); }
+.game-status { background: linear-gradient(165deg, #12325b, #071a34 55%, #0a2546); }
+.progress-track { background: #020b19; box-shadow: inset 0 1px 3px #000d, 0 0 0 1px #275482; }
+.progress-track span { background: linear-gradient(180deg, #c0f7ff 0%, #39d7ff 28%, #0783e8 78%, #19a5ff 100%); box-shadow: inset 0 1px 1px #fff9; }
+
+/* 03 — Glossy physical-looking controls. Preserve every existing action color. */
+.button { text-shadow: 0 1px 2px #0008; }
+.button-large { border-radius: 22px; }
+.button-primary, .game-action-row > .done-button[data-action-state="done"] {
+  color: #fff;
+  background: linear-gradient(180deg, #91e83f 0%, #54bb12 10%, #359600 48%, #237d00 50%, #145b00 88%, #3c9e00 100%);
+  border-color: #a9ee67;
+  box-shadow: inset 0 2px 3px #f1ffb9aa, inset 0 -2px 4px #082e00a6, 0 3px 0 #0e3900, 0 0 16px #6bdf1960, 0 7px 15px #0008;
+}
+.button-secondary, .game-action-row > .done-button[data-action-state="ready"] {
+  color: #fff;
+  background: linear-gradient(180deg, #50bbff 0%, #227bdb 12%, #1257b2 48%, #0b4291 50%, #072655 90%, #1469b7 100%);
+  border-color: #7bceff;
+  box-shadow: inset 0 2px 3px #dbf7ff9c, inset 0 -2px 4px #061d56b3, 0 3px 0 #031a3d, 0 0 14px #1599ff60, 0 7px 15px #0007;
+}
+.button-danger, .game-action-row > .done-button[data-action-state="waiting"] {
+  color: #fff;
+  background: linear-gradient(180deg, #fa8594 0%, #d7465b 12%, #b1253a 48%, #981b2e 50%, #60121d 90%, #ac3447 100%);
+  border-color: #ff97a3;
+  box-shadow: inset 0 2px 3px #ffced399, inset 0 -2px 4px #430813a3, 0 3px 0 #420b15, 0 0 12px #ff355943, 0 7px 15px #0007;
+}
+.game-action-row > .done-button[data-action-state="waiting"] {
+  background: linear-gradient(180deg, #b95868, #922c3b 48%, #782331 50%, #581a25);
+  border-color: #d57582;
+  box-shadow: inset 0 1px 2px #ffc7cc66, 0 3px 0 #380b14, 0 5px 12px #0006;
+}
+.game-action-row > .done-button[data-action-state="countdown"] {
+  color: #231504;
+  text-shadow: 0 1px 0 #fff5c0;
+  background: linear-gradient(180deg, #fff7bc 0%, #ffdf79 15%, #efb933 48%, #d99b18 50%, #bc7809 90%, #efbe44 100%);
+  border-color: #ffe89c;
+  box-shadow: inset 0 2px 3px #fffce0, inset 0 -2px 4px #87500066, 0 3px 0 #654006, 0 0 14px #ffb83e6e;
+}
+/* Do not change the hidden tie button's geometry, visibility or pointer rules. */
+.game-action-row:not(.tie-active) > .tie-button { box-shadow: none; }
+.button:not(:disabled):active { filter: brightness(.94); }
+button:focus-visible, input:focus-visible, a:focus-visible, summary:focus-visible, select:focus-visible { outline-color: #b7f6ff; }
+
+/* 04 — Sculpted dice; the original user-selected base colors still drive the faces. */
+.dice-board {
+  background: radial-gradient(ellipse at 50% 60%, #147cc43b, #06122570 66%, transparent 82%);
+  border-radius: 16px;
+  box-shadow: inset 0 0 0 1px #27598d66, inset 0 0 18px #0a367a32;
+}
+.die {
+  background-image: linear-gradient(145deg, #ffffff99 0%, #ffffff25 21%, #ffffff00 42%, #0000000c 65%, #00000045 100%);
+  border-color: #ffffff80;
+  box-shadow: inset 0 2px 3px #fffc, inset 2px 0 3px #ffffff45,
+              inset 0 -5px 6px #0005, inset -2px 0 4px #0003,
+              0 3px 0 #020b19b3, 0 6px 10px #000a, 0 0 9px #229dff38;
+}
+/* The base rules set each die's background shorthand; reapply the gloss after it. */
+.die.primary-die, .die.secondary-die {
+  background-image: linear-gradient(145deg, #ffffff99 0%, #ffffff25 21%, #ffffff00 42%, #0000000c 65%, #00000045 100%);
+}
+.pip {
+  background: radial-gradient(circle at 64% 72%, #19385c 0%, #071830 65%, #020a17 100%);
+  box-shadow: inset 0 1px 3px #000c, 0 1px 0 #ffffff4d;
+}
+
+/* 05 — Leaderboard, menus and forms */
+.leaderboard summary { background: linear-gradient(180deg, #173b66aa, #091d39aa); text-shadow: 0 1px 3px #0009; }
+.player-list li { background: linear-gradient(150deg, #102d51, #06162b 75%, #0b2242); border-color: #2b5c8e; box-shadow: inset 0 1px 1px #8cc9ff26; }
+.player-avatar { background: linear-gradient(145deg, #2867a2, #0a2445); box-shadow: inset 0 1px 1px #b8e6ff70, 0 0 7px #248fff4d; }
+.mini-badge { box-shadow: inset 0 1px 1px #ffffff20; }
+.app-menu { background: linear-gradient(155deg, #122f52, #06152c 55%, #041023); border-right-color: #408ed5; box-shadow: 0 0 25px #007bff49, 20px 0 50px #000a; }
+.menu-item:not(:disabled):hover { background: #133b64; border-color: #468dc2; }
+input, .dice-colors-dialog select { background: #030f22; border-color: #3675ab; box-shadow: inset 0 2px 5px #0008; }
+input::placeholder { color: #94aac5; }
+.app-notice { background: linear-gradient(0deg, #030b19ed, #030b1900); color: #ffde94; }
+
+/* 06 — Cinematic feedback. Keep original overlay placement, lifecycle and timing. */
+.round-glow {
+  border-color: #b4faff;
+  border-radius: 17px;
+  box-shadow: inset 0 0 8px #9ffaff, inset 0 0 23px #16d8ff, inset 0 0 58px #0088ffb3;
+}
+.round-stamp {
+  color: #e8fdff;
+  background: linear-gradient(180deg, #07325deb, #05162fee 50%, #073a68eb);
+  border-color: #6beeff;
+  border-radius: 10px;
+  text-shadow: 0 0 4px #fff8, 0 0 12px #0cd8ff, 0 0 24px #007cff, 0 3px 2px #001c3c;
+  box-shadow: 0 0 4px #bdfaff, 0 0 17px #00d5ffb3, 0 0 38px #007bff99, inset 0 0 18px #0c9bff5c;
+}
+.round-stamp::before, .round-stamp::after {
+  content: ""; position: absolute; left: -8%; right: -8%; height: 2px;
+  background: linear-gradient(90deg, transparent, #13caff 18%, #edffff 50%, #13caff 82%, transparent);
+  box-shadow: 0 0 7px #28dbff, 0 0 18px #008fff;
+  pointer-events: none;
+}
+.round-stamp::before { top: -2px; }
+.round-stamp::after { bottom: -2px; }
+.completed-stamp { color: #e8ffdd; background: linear-gradient(165deg, #245b0eee, #0a2c12f5); border-color: #a4ec75; text-shadow: 0 0 10px #79ef5266, 0 2px 2px #001900; box-shadow: 0 0 17px #54d73c80, 0 6px 18px #000a; }
+.round-over-overlay span {
+  background: linear-gradient(165deg, #b6344b, #720f25 48%, #470b19 85%, #951c36);
+  color: #fff2f4;
+  border-color: #ff9eab;
+  text-shadow: 0 0 11px #ff869d, 0 2px 3px #38000e;
+  box-shadow: 0 0 5px #ffb5bd, 0 0 20px #ff315a99, 0 0 42px #ed004e66, inset 0 0 15px #ff7e9855, 0 6px 24px #000b;
+}
+.countdown-overlay { color: #ffe083; text-shadow: 0 2px 0 #a2630e, 0 0 10px #ffe5a1, 0 0 28px #ffae37a6, 0 5px 16px #000b; }
+/* No new animations; app.css retains its reduced-motion handling. */
