@@ -339,3 +339,40 @@ input::placeholder { color: #94aac5; }
   }
   .countdown-sparkle { opacity: .42; }
 }
+
+/* 09 — Mobile sparkle visibility refinement.
+   Keep the desktop treatment unchanged; make sparkles larger, brighter and easier to see on phones. */
+@media screen and (max-width: 600px) {
+  .countdown-sparkle {
+    width: clamp(30px, 8vmin, 46px);
+    filter: brightness(1.2) contrast(1.1) saturate(1.25)
+            drop-shadow(0 0 4px #ffffff)
+            drop-shadow(0 0 11px #fff0ad)
+            drop-shadow(0 0 21px #22cfff);
+    animation-name: countdown-sparkle-pop-mobile;
+    animation-duration: 1.85s;
+  }
+}
+
+@keyframes countdown-sparkle-pop-mobile {
+  0%, 100% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) scale(.2) rotate(0deg);
+  }
+  12% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1.08) rotate(0deg);
+  }
+  32% {
+    opacity: 1;
+    transform: translate3d(var(--sparkle-mid-x), var(--sparkle-mid-y), 0) scale(1.12) rotate(22deg);
+  }
+  62% {
+    opacity: .9;
+    transform: translate3d(var(--sparkle-end-x), var(--sparkle-end-y), 0) scale(.86) rotate(48deg);
+  }
+  82% {
+    opacity: 0;
+    transform: translate3d(var(--sparkle-end-x), var(--sparkle-end-y), 0) scale(.18) rotate(65deg);
+  }
+}
