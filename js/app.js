@@ -64,6 +64,66 @@
     renderNotice();
   }
 
+  function createActionSparkleBurst(clientX, clientY) {
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    const polishStylesheet = document.querySelector('link[rel="stylesheet"][href*="Casino-polish.css"]');
+    if (!polishStylesheet?.sheet) return;
+
+    const directions = [
+      { x: -25, y: -19, delay: 0 },
+      { x: 24, y: -17, delay: 24 },
+      { x: -18, y: 23, delay: 48 },
+      { x: 27, y: 21, delay: 12 }
+    ];
+    const burst = document.createElement("span");
+    burst.className = "action-sparkle-burst";
+    burst.setAttribute("aria-hidden", "true");
+    burst.style.left = `${clientX}px`;
+    burst.style.top = `${clientY}px`;
+
+    const sparkleUrl = window.DRVersion.asset("assets/images/countdown/countdown-sparkle.png");
+    let remaining = directions.length;
+    for (const direction of directions) {
+      const sparkle = document.createElement("img");
+      sparkle.className = "action-sparkle";
+      sparkle.src = sparkleUrl;
+      sparkle.alt = "";
+      sparkle.draggable = false;
+      sparkle.style.setProperty("--sparkle-x", `${direction.x}px`);
+      sparkle.style.setProperty("--sparkle-y", `${direction.y}px`);
+      sparkle.style.setProperty("--sparkle-delay", `${direction.delay}ms`);
+      sparkle.addEventListener("animationend", () => {
+        remaining -= 1;
+        if (remaining === 0) burst.remove();
+      }, { once: true });
+      burst.append(sparkle);
+    }
+
+    document.body.append(burst);
+    // Fallback cleanup if the optional polish stylesheet is disabled or animation is interrupted.
+    window.setTimeout(() => burst.remove(), 1100);
+  }
+
+  function bindActionSparkles(button, isAvailable = () => true) {
+    const fire = (clientX, clientY) => {
+      if (button.disabled || !isAvailable()) return;
+      createActionSparkleBurst(clientX, clientY);
+    };
+
+    // Pointer coordinates are viewport coordinates, matching the fixed-position effect layer.
+    button.addEventListener("pointerdown", event => {
+      if (event.isPrimary === false || event.button !== 0) return;
+      fire(event.clientX, event.clientY);
+    }, { passive: true });
+
+    // Keyboard and assistive-technology activation has no pointer position; use the button center.
+    button.addEventListener("click", event => {
+      if (event.detail !== 0) return;
+      const rect = button.getBoundingClientRect();
+      fire(rect.left + rect.width / 2, rect.top + rect.height / 2);
+    });
+  }
+
   function renderNotice() {
     // Lobby announcements are not relevant once the game has started.
     // Preserve actual errors and subsequent gameplay notices.
@@ -924,6 +984,9 @@
     if (!confirm("Destroy this game for everyone? This cannot be undone.")) return;
     try { await mp.destroy(); } catch (error) { setLocalNotice(error.message); }
   });
+  bindActionSparkles($("doneButton"), () => ["ready", "done"].includes($("doneButton").dataset.actionState));
+  bindActionSparkles($("tieButton"), () => $("tieButton").getAttribute("aria-hidden") !== "true");
+
   $("doneButton").addEventListener("click", async () => {
     try {
       if ($("doneButton").disabled || gameState.busy) return;

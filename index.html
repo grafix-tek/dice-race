@@ -13,9 +13,44 @@
 <script>
   (() => {
     const version = "2.2.5";
-    const assetRevision = "casino-countdown-2";
-    const asset = path => `${path}?v=${encodeURIComponent(version)}&r=${assetRevision}`;
-    window.DRVersion = Object.freeze({ version, asset });
+
+    /*
+     * FRONTEND CACHE POLICY
+     * Bump only the category whose files changed. These counters are independent.
+     * CSS -> css/*.css; JS -> js/*.js; images -> general image assets;
+     * countdown -> assets/images/countdown/*; audio -> sound files;
+     * manifest -> manifest.webmanifest; other -> unclassified asset types.
+     * Never toggle or reuse an older value. The game version above is display-only
+     * and is deliberately NOT part of asset URLs.
+     */
+    const cacheRevisions = Object.freeze({
+      css: "1",
+      js: "1",
+      images: "1",
+      countdown: "1",
+      audio: "1",
+      manifest: "1",
+      other: "1"
+    });
+
+    const assetCategory = path => {
+      const cleanPath = path.split("?")[0].toLowerCase();
+      if (cleanPath.endsWith(".css")) return "css";
+      if (cleanPath.endsWith(".js")) return "js";
+      if (cleanPath.startsWith("assets/images/countdown/")) return "countdown";
+      if (/\.(png|jpe?g|webp|gif|svg|avif|ico)$/i.test(cleanPath)) return "images";
+      if (/\.(ogg|mp3|wav|m4a|aac)$/i.test(cleanPath)) return "audio";
+      if (cleanPath.endsWith(".webmanifest")) return "manifest";
+      return "other";
+    };
+
+    const asset = path => {
+      const category = assetCategory(path);
+      const separator = path.includes("?") ? "&" : "?";
+      return `${path}${separator}${category}=${encodeURIComponent(cacheRevisions[category])}`;
+    };
+
+    window.DRVersion = Object.freeze({ version, asset, cacheRevisions });
     for (const [rel, path, attributes] of [
       ["icon", "assets/images/favicon-32.png", { type: "image/png", sizes: "32x32" }],
       ["apple-touch-icon", "assets/images/apple-touch-icon.png", { sizes: "180x180" }],

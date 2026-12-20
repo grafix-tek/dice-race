@@ -69,8 +69,8 @@ dice-race/
 |---|---|
 | `index.html` | Multiplayer application shell and screens |
 | `css/app.css` | Responsive multiplayer styling |
-| `css/Casino-polish.css` | Optional experimental casino styling and animated countdown presentation |
-| `js/app.js` | Screen rendering, forms, menu, confirmations and browser interactions |
+| `css/Casino-polish.css` | Optional experimental casino styling, animated countdown and action-button sparkle effects |
+| `js/app.js` | Screen rendering, forms, menu, confirmations, browser interactions and point-of-contact action sparkles |
 | `js/api.js` | HTTP client for the Cloudflare Worker API |
 | `js/multiplayer.js` | Session credentials, snapshots, actions, polling, reconnect and replay transfer recovery |
 | `js/rulebook.js` | Dormant data-driven extension point for future themed Rules & Consent to Play editions |
@@ -89,6 +89,29 @@ dice-race/
 | `standalone/js/storage.js` | Standalone progress and color persistence, with shared-key safeguards |
 | `standalone/assets/share-qr.png` | Generic website QR code used by the standalone scorecard |
 | `CNAME` | GitHub Pages custom domain |
+
+
+### Frontend asset cache revisions
+
+`index.html` owns the frontend asset URL helper (`DRVersion.asset(path)`) and the independent `cacheRevisions` counters. The helper identifies each resource category from its file path and adds only that category's revision to the URL. The frontend version (`DRVersion.version`) is displayed in the interface; it is deliberately not used as a global cache-busting value.
+
+| Revision key | Automatically selected for | Bump this key when |
+|---|---|---|
+| `css` | `.css` files | Any frontend stylesheet changes |
+| `js` | `.js` files | Any frontend JavaScript changes |
+| `images` | General image files such as logos and icons | A general image asset changes |
+| `countdown` | Files under `assets/images/countdown/` | Countdown artwork changes |
+| `audio` | `.ogg`, `.mp3`, `.wav`, `.m4a` and `.aac` files | Sound assets change |
+| `manifest` | `manifest.webmanifest` | The web app manifest changes |
+| `other` | Any unclassified resource path | A resource type not covered above changes |
+
+**Update procedure:** In `index.html`, increment only the relevant value in `cacheRevisions` (for example, change `css: "1"` to `css: "2"` after editing CSS). Leave every other category unchanged. Each category has its own counter; never alternate between old values or reuse a previous value. If a new asset type is introduced, add its extension/path detection and its own revision key. Load frontend files through `DRVersion.asset(path)` so the correct category is applied automatically.
+
+A revision change takes effect when a device loads the updated `index.html`. Already-open pages do not update themselves; they must reload or reopen. The new category-specific URL makes the browser fetch that category again without needlessly invalidating unrelated categories.
+
+### Gameplay action-button sparkle effect
+
+`js/app.js` attaches the point-of-contact sparkle effect only to `#doneButton` (when its active action is READY or DONE) and `#tieButton`. A pointer press uses the actual viewport coordinates from the mouse/touch event, so the sparkles originate where the player pressed. Keyboard or assistive-technology activation uses the center of the button. The brief four-sparkle burst reuses `assets/images/countdown/countdown-sparkle.png`; its animation is styled in `css/Casino-polish.css`. It does not change button actions, multiplayer requests, or gameplay timing. Do not attach this effect to unrelated buttons unless explicitly requested.
 
 Do not add `node_modules`, a Node/package-manager manifest (`package.json`), a build system, test harnesses, Wrangler configuration, Cloudflare credentials, or local-development scaffolding to this frontend repository. The static `manifest.webmanifest` is required for browser installation icons and is not a package-manager manifest.
 

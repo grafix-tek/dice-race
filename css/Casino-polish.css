@@ -376,3 +376,41 @@ input::placeholder { color: #94aac5; }
     transform: translate3d(var(--sparkle-end-x), var(--sparkle-end-y), 0) scale(.18) rotate(65deg);
   }
 }
+
+/* 10 — Small point-of-contact sparkles for READY, DONE and TIE. */
+.action-sparkle-burst {
+  position: fixed;
+  z-index: 10000;
+  display: block;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  contain: layout style;
+}
+.action-sparkle {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  width: 17px;
+  height: 17px;
+  margin: -8.5px 0 0 -8.5px;
+  object-fit: contain;
+  opacity: 0;
+  filter: brightness(1.28) saturate(1.12)
+          drop-shadow(0 0 3px #fff)
+          drop-shadow(0 0 7px #ffd36a);
+  animation: action-sparkle-burst 620ms cubic-bezier(.16,.72,.25,1) var(--sparkle-delay, 0ms) both;
+  will-change: transform, opacity;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+@keyframes action-sparkle-burst {
+  0% { opacity: 0; transform: translate3d(0, 0, 0) scale(.15) rotate(0deg); }
+  22% { opacity: 1; transform: translate3d(0, 0, 0) scale(1) rotate(0deg); }
+  100% { opacity: 0; transform: translate3d(var(--sparkle-x), var(--sparkle-y), 0) scale(.22) rotate(70deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .action-sparkle-burst { display: none !important; }
+}
