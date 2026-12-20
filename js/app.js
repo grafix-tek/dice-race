@@ -64,17 +64,74 @@
     renderNotice();
   }
 
+  const sparkleInteractionSelector = [
+    "button",
+    "a[href]",
+    '[role="button"]',
+    '[role="link"]',
+    "summary",
+    "select",
+    'input[type="button"]',
+    'input[type="submit"]',
+    'input[type="reset"]',
+    'input[type="checkbox"]',
+    'input[type="radio"]'
+  ].join(",");
+
+  const activeActionSparkleBursts = new Set();
+  let lastPointerSparkleTarget = null;
+  let lastPointerSparkleAt = 0;
+
+  function findSparkleInteraction(target) {
+    if (!(target instanceof Element)) return null;
+
+    let control = target.closest(sparkleInteractionSelector);
+
+    // Clicking a checkbox/radio label is the same interaction as clicking its control.
+    if (!control) {
+      const label = target.closest("label");
+      const labelledControl = label?.control;
+      if (labelledControl && ["checkbox", "radio"].includes(labelledControl.type)) {
+        control = labelledControl;
+      }
+    }
+
+    if (!control || control.matches(":disabled")) return null;
+    if (control.getAttribute("aria-disabled") === "true") return null;
+    if (control.getAttribute("aria-hidden") === "true") return null;
+    if (control.closest("[hidden], [inert], [aria-hidden='true']")) return null;
+    if (!control.getClientRects().length) return null;
+
+    return control;
+  }
+
   function createActionSparkleBurst(clientX, clientY) {
     if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
-    const polishStylesheet = document.querySelector('link[rel="stylesheet"][href*="Casino-polish.css"]');
+
+    const polishStylesheet = document.querySelector(
+      'link[rel="stylesheet"][href*="Casino-polish.css"]'
+    );
     if (!polishStylesheet?.sheet) return;
 
-    const directions = [
-      { x: -25, y: -19, delay: 0 },
-      { x: 24, y: -17, delay: 24 },
-      { x: -18, y: 23, delay: 48 },
-      { x: 27, y: 21, delay: 12 }
+    // Keep rapid tapping from stacking an unlimited number of particle groups.
+    if (activeActionSparkleBursts.size >= 4) {
+      const oldestBurst = activeActionSparkleBursts.values().next().value;
+      oldestBurst?.remove();
+      if (oldestBurst) activeActionSparkleBursts.delete(oldestBurst);
+    }
+
+    // Eight large particles travel well beyond the fingertip/click point.
+    const particles = [
+      { x: -84, y: -62, size: 64, delay: 0 },
+      { x: -24, y: -122, size: 72, delay: 34 },
+      { x: 72, y: -96, size: 78, delay: 62 },
+      { x: 122, y: -18, size: 66, delay: 14 },
+      { x: 92, y: 82, size: 76, delay: 48 },
+      { x: 12, y: 126, size: 70, delay: 78 },
+      { x: -90, y: 92, size: 80, delay: 24 },
+      { x: -126, y: 12, size: 68, delay: 58 }
     ];
+
     const burst = document.createElement("span");
     burst.className = "action-sparkle-burst";
     burst.setAttribute("aria-hidden", "true");
@@ -82,47 +139,71 @@
     burst.style.top = `${clientY}px`;
 
     const sparkleUrl = window.DRVersion.asset("assets/images/countdown/countdown-sparkle.png");
-    let remaining = directions.length;
-    for (const direction of directions) {
+    let remaining = particles.length;
+
+    for (const particle of particles) {
       const sparkle = document.createElement("img");
       sparkle.className = "action-sparkle";
       sparkle.src = sparkleUrl;
       sparkle.alt = "";
       sparkle.draggable = false;
-      sparkle.style.setProperty("--sparkle-x", `${direction.x}px`);
-      sparkle.style.setProperty("--sparkle-y", `${direction.y}px`);
-      sparkle.style.setProperty("--sparkle-delay", `${direction.delay}ms`);
+      sparkle.style.setProperty("--sparkle-x", `${particle.x}px`);
+      sparkle.style.setProperty("--sparkle-y", `${particle.y}px`);
+      sparkle.style.setProperty("--sparkle-mid-x", `${Math.round(particle.x * 0.42)}px`);
+      sparkle.style.setProperty("--sparkle-mid-y", `${Math.round(particle.y * 0.42)}px`);
+      sparkle.style.setProperty("--sparkle-size", `${particle.size}px`);
+      sparkle.style.setProperty("--sparkle-delay", `${particle.delay}ms`);
       sparkle.addEventListener("animationend", () => {
         remaining -= 1;
-        if (remaining === 0) burst.remove();
+        if (remaining === 0) {
+          burst.remove();
+          activeActionSparkleBursts.delete(burst);
+        }
       }, { once: true });
       burst.append(sparkle);
     }
 
     document.body.append(burst);
-    // Fallback cleanup if the optional polish stylesheet is disabled or animation is interrupted.
-    window.setTimeout(() => burst.remove(), 1100);
+    activeActionSparkleBursts.add(burst);
+
+    // Fallback cleanup if the optional polish stylesheet is disabled or an animation is interrupted.
+    window.setTimeout(() => {
+      burst.remove();
+      activeActionSparkleBursts.delete(burst);
+    }, 1400);
   }
 
-  function bindActionSparkles(button, isAvailable = () => true) {
-    const fire = (clientX, clientY) => {
-      if (button.disabled || !isAvailable()) return;
-      createActionSparkleBurst(clientX, clientY);
-    };
+  function handleSparklePointerDown(event) {
+    if (!event.isTrusted || event.isPrimary === false || event.button !== 0) return;
 
-    // Pointer coordinates are viewport coordinates, matching the fixed-position effect layer.
-    button.addEventListener("pointerdown", event => {
-      if (event.isPrimary === false || event.button !== 0) return;
-      fire(event.clientX, event.clientY);
-    }, { passive: true });
+    const control = findSparkleInteraction(event.target);
+    if (!control) return;
 
-    // Keyboard and assistive-technology activation has no pointer position; use the button center.
-    button.addEventListener("click", event => {
-      if (event.detail !== 0) return;
-      const rect = button.getBoundingClientRect();
-      fire(rect.left + rect.width / 2, rect.top + rect.height / 2);
-    });
+    lastPointerSparkleTarget = control;
+    lastPointerSparkleAt = performance.now();
+    createActionSparkleBurst(event.clientX, event.clientY);
   }
+
+  function handleSparkleKeyboardClick(event) {
+    // Pointer-generated clicks already produced their burst on pointerdown.
+    // detail === 0 covers keyboard and assistive-technology activation.
+    if (!event.isTrusted || event.detail !== 0) return;
+
+    const control = findSparkleInteraction(event.target);
+    if (!control) return;
+    if (control === lastPointerSparkleTarget && performance.now() - lastPointerSparkleAt < 900) return;
+
+    const rect = control.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    createActionSparkleBurst(rect.left + rect.width / 2, rect.top + rect.height / 2);
+  }
+
+  // One delegated interaction system covers existing and future controls without per-button wiring.
+  document.addEventListener("pointerdown", handleSparklePointerDown, {
+    capture: true,
+    passive: true
+  });
+  document.addEventListener("click", handleSparkleKeyboardClick, true);
 
   function renderNotice() {
     // Lobby announcements are not relevant once the game has started.
@@ -984,9 +1065,6 @@
     if (!confirm("Destroy this game for everyone? This cannot be undone.")) return;
     try { await mp.destroy(); } catch (error) { setLocalNotice(error.message); }
   });
-  bindActionSparkles($("doneButton"), () => ["ready", "done"].includes($("doneButton").dataset.actionState));
-  bindActionSparkles($("tieButton"), () => $("tieButton").getAttribute("aria-hidden") !== "true");
-
   $("doneButton").addEventListener("click", async () => {
     try {
       if ($("doneButton").disabled || gameState.busy) return;

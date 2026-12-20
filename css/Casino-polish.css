@@ -377,40 +377,71 @@ input::placeholder { color: #94aac5; }
   }
 }
 
-/* 10 — Small point-of-contact sparkles for READY, DONE and TIE. */
+/* 10 — Universal point-of-interaction sparkle burst.
+   A single delegated JS handler creates these particles at the exact pointer position. */
 .action-sparkle-burst {
   position: fixed;
   z-index: 10000;
   display: block;
   width: 0;
   height: 0;
+  overflow: visible;
   pointer-events: none;
   contain: layout style;
 }
+
 .action-sparkle {
   position: absolute;
   top: 0;
   left: 0;
   display: block;
-  width: 17px;
-  height: 17px;
-  margin: -8.5px 0 0 -8.5px;
+  width: var(--sparkle-size, 70px);
+  height: var(--sparkle-size, 70px);
   object-fit: contain;
   opacity: 0;
-  filter: brightness(1.28) saturate(1.12)
-          drop-shadow(0 0 3px #fff)
-          drop-shadow(0 0 7px #ffd36a);
-  animation: action-sparkle-burst 620ms cubic-bezier(.16,.72,.25,1) var(--sparkle-delay, 0ms) both;
+  filter: brightness(2.25) contrast(1.28) saturate(1.5)
+          drop-shadow(0 0 6px #ffffff)
+          drop-shadow(0 0 15px #fff0a6)
+          drop-shadow(0 0 25px #ffc24a);
+  animation: action-sparkle-burst 820ms cubic-bezier(.12,.76,.2,1)
+             var(--sparkle-delay, 0ms) both;
   will-change: transform, opacity;
   pointer-events: none;
   user-select: none;
   -webkit-user-drag: none;
 }
+
 @keyframes action-sparkle-burst {
-  0% { opacity: 0; transform: translate3d(0, 0, 0) scale(.15) rotate(0deg); }
-  22% { opacity: 1; transform: translate3d(0, 0, 0) scale(1) rotate(0deg); }
-  100% { opacity: 0; transform: translate3d(var(--sparkle-x), var(--sparkle-y), 0) scale(.22) rotate(70deg); }
+  0% {
+    opacity: 0;
+    transform: translate3d(-50%, -50%, 0) scale(.08) rotate(0deg);
+  }
+  12% {
+    opacity: 1;
+    transform: translate3d(
+      calc(-50% + var(--sparkle-mid-x)),
+      calc(-50% + var(--sparkle-mid-y)),
+      0
+    ) scale(1.12) rotate(18deg);
+  }
+  48% {
+    opacity: 1;
+    transform: translate3d(
+      calc(-50% + var(--sparkle-x)),
+      calc(-50% + var(--sparkle-y)),
+      0
+    ) scale(.92) rotate(48deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(
+      calc(-50% + var(--sparkle-x)),
+      calc(-50% + var(--sparkle-y)),
+      0
+    ) scale(.28) rotate(82deg);
+  }
 }
+
 @media (prefers-reduced-motion: reduce) {
   .action-sparkle-burst { display: none !important; }
 }
