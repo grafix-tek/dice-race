@@ -1,7 +1,7 @@
-/* Dice Race | Casino Polish — experimental pass 01
+/* Dice Race | Casino Polish — experimental visual layer
    Baseline: frontend 2.2.5 (css/app.css).
    Load AFTER app.css. Remove/comment its HTML link to restore the original.
-   Visual overrides only: no external assets, layout changes or new event timing.
+   Visual overrides and local countdown artwork only; gameplay timing and API behavior are unchanged.
    Existing dice colors, hidden states, responsive rules and actions are retained. */
 
 /* 01 — Palette and atmospheric backdrop */
@@ -183,3 +183,159 @@ input::placeholder { color: #94aac5; }
 }
 .countdown-overlay { color: #ffe083; text-shadow: 0 2px 0 #a2630e, 0 0 10px #ffe5a1, 0 0 28px #ffae37a6, 0 5px 16px #000b; }
 /* No new animations; app.css retains its reduced-motion handling. */
+
+
+/* 07 — Layered, responsive countdown animation.
+   The server still owns the countdown deadline. These effects are local-only. */
+.countdown-overlay {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  z-index: 26;
+  pointer-events: none;
+  line-height: 1;
+  font-size: 0;
+  color: transparent;
+  -webkit-text-stroke: 0;
+  text-shadow: none;
+  background: radial-gradient(ellipse at center, #061a3826 0%, #061a380d 38%, transparent 68%);
+}
+.countdown-overlay[hidden] { display: none !important; }
+.countdown-fallback { display: none; }
+.countdown-art { display: grid !important; }
+
+.countdown-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: clamp(210px, 46vmin, 390px);
+  max-width: 76vw;
+  aspect-ratio: 1;
+  isolation: isolate;
+}
+.countdown-stage::before {
+  content: "";
+  position: absolute;
+  inset: 17%;
+  z-index: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle, #168dff65 0%, #08c9ff25 43%, transparent 72%);
+  filter: blur(15px);
+  opacity: .72;
+  animation: countdown-aura-pulse 2.1s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+.countdown-orbit {
+  position: absolute;
+  z-index: 1;
+  inset: -10%;
+  width: 120%;
+  height: 120%;
+  object-fit: contain;
+  transform-origin: 50% 50%;
+  animation: countdown-orbit-spin 7.2s linear infinite;
+  will-change: transform;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.countdown-number {
+  position: relative;
+  z-index: 2;
+  display: block;
+  width: 76%;
+  height: 76%;
+  object-fit: contain;
+  filter: drop-shadow(0 7px 10px #0009) drop-shadow(0 0 16px #ffc84b55);
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.countdown-number.is-entering {
+  animation: countdown-number-arrive 520ms cubic-bezier(.18,.82,.22,1) both;
+}
+.countdown-sparkle-field {
+  position: absolute;
+  z-index: 3;
+  inset: -12%;
+  pointer-events: none;
+}
+.countdown-sparkle {
+  position: absolute;
+  display: block;
+  width: clamp(18px, 4.2vmin, 34px);
+  height: auto;
+  opacity: 0;
+  object-fit: contain;
+  filter: drop-shadow(0 0 5px #fff7a8) drop-shadow(0 0 12px #ffb52eaa);
+  animation: countdown-sparkle-pop 2.15s ease-in-out infinite;
+  will-change: transform, opacity;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.countdown-sparkle--a {
+  left: 12%; top: 25%;
+  --sparkle-mid-x: -10px; --sparkle-mid-y: -15px;
+  --sparkle-end-x: -19px; --sparkle-end-y: -25px;
+  animation-delay: -.2s; animation-duration: 2.05s;
+}
+.countdown-sparkle--b {
+  right: 10%; top: 30%;
+  --sparkle-mid-x: 12px; --sparkle-mid-y: -17px;
+  --sparkle-end-x: 23px; --sparkle-end-y: -27px;
+  animation-delay: -.85s; animation-duration: 2.35s;
+}
+.countdown-sparkle--c {
+  left: 18%; bottom: 13%;
+  --sparkle-mid-x: -13px; --sparkle-mid-y: 12px;
+  --sparkle-end-x: -23px; --sparkle-end-y: 22px;
+  animation-delay: -1.25s; animation-duration: 2.2s;
+}
+.countdown-sparkle--d {
+  right: 18%; bottom: 12%;
+  --sparkle-mid-x: 14px; --sparkle-mid-y: 10px;
+  --sparkle-end-x: 25px; --sparkle-end-y: 19px;
+  animation-delay: -.55s; animation-duration: 1.95s;
+}
+.countdown-sparkle--e {
+  left: 43%; top: 3%;
+  --sparkle-mid-x: -4px; --sparkle-mid-y: -16px;
+  --sparkle-end-x: -8px; --sparkle-end-y: -28px;
+  animation-delay: -1.55s; animation-duration: 2.4s;
+}
+.countdown-sparkle--f {
+  right: 39%; bottom: 1%;
+  --sparkle-mid-x: 5px; --sparkle-mid-y: 15px;
+  --sparkle-end-x: 10px; --sparkle-end-y: 27px;
+  animation-delay: -.95s; animation-duration: 2.1s;
+}
+
+@keyframes countdown-orbit-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+@keyframes countdown-aura-pulse {
+  0%, 100% { opacity: .52; transform: scale(.92); }
+  50% { opacity: .9; transform: scale(1.08); }
+}
+@keyframes countdown-number-arrive {
+  0% { opacity: 0; transform: scale(.58) rotate(-7deg); }
+  58% { opacity: 1; transform: scale(1.08) rotate(1deg); }
+  80% { opacity: 1; transform: scale(.97) rotate(0deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0deg); }
+}
+@keyframes countdown-sparkle-pop {
+  0%, 100% { opacity: 0; transform: translate3d(0, 0, 0) scale(.12) rotate(0deg); }
+  16% { opacity: 1; transform: translate3d(0, 0, 0) scale(1) rotate(0deg); }
+  43% { opacity: .92; transform: translate3d(var(--sparkle-mid-x), var(--sparkle-mid-y), 0) scale(.72) rotate(28deg); }
+  74% { opacity: 0; transform: translate3d(var(--sparkle-end-x), var(--sparkle-end-y), 0) scale(.16) rotate(60deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .countdown-orbit,
+  .countdown-stage::before,
+  .countdown-sparkle,
+  .countdown-number.is-entering {
+    animation: none !important;
+  }
+  .countdown-sparkle { opacity: .42; }
+}

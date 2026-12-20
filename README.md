@@ -26,7 +26,8 @@ dice-race/
 ├── README.md
 │
 ├── css/
-│   └── app.css
+│   ├── app.css
+│   └── Casino-polish.css   # Experimental visual layer; optional HTML resource entry
 │
 ├── js/
 │   ├── app.js
@@ -42,7 +43,11 @@ dice-race/
 │       ├── apple-touch-icon.png
 │       ├── icon-192.png
 │       ├── icon-512.png
-│       └── icon-maskable-512.png
+│       ├── icon-maskable-512.png
+│       └── countdown/
+│           ├── countdown-1.png through countdown-5.png
+│           ├── countdown-orbit.png
+│           └── countdown-sparkle.png
 ├── manifest.webmanifest
 │
 └── standalone/
@@ -64,6 +69,7 @@ dice-race/
 |---|---|
 | `index.html` | Multiplayer application shell and screens |
 | `css/app.css` | Responsive multiplayer styling |
+| `css/Casino-polish.css` | Optional experimental casino styling and animated countdown presentation |
 | `js/app.js` | Screen rendering, forms, menu, confirmations and browser interactions |
 | `js/api.js` | HTTP client for the Cloudflare Worker API |
 | `js/multiplayer.js` | Session credentials, snapshots, actions, polling, reconnect and replay transfer recovery |
@@ -74,6 +80,7 @@ dice-race/
 | `assets/images/apple-touch-icon.png` | iOS home-screen icon |
 | `assets/images/icon-192.png`, `icon-512.png` | Android/Chrome install icons |
 | `assets/images/icon-maskable-512.png` | Android adaptive/maskable install icon |
+| `assets/images/countdown/` | Gold countdown numerals, rotating blue orbit and sparkle overlay assets |
 | `manifest.webmanifest` | Web app identity, launch behavior, and install icons |
 | `standalone/index.html` | Original standalone scorecard page |
 | `standalone/css/style.css` | Standalone scorecard styling |

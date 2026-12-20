@@ -29,6 +29,7 @@
   let countdownSnapshot = null;
   let countdownLocalDeadline = 0;
   let displayedCountdown = null;
+  let lastCountdownVisualKey = null;
   let lastPlayingSnapshot = null;
   let roundOver = null;
   let lastFinishedGameId = null;
@@ -457,9 +458,24 @@
       : me.done ? "Wait for the next round."
       : "One player repeats their level.";
     const overlay = $("countdownOverlay");
-    overlay.hidden = holding || gate !== "countdown";
-    overlay.textContent = !holding && gate === "countdown" ? String(seconds) : "";
-    displayedCountdown = !holding && gate === "countdown" ? seconds : null;
+    const countdownActive = !holding && gate === "countdown";
+    overlay.hidden = !countdownActive;
+    $("countdownFallback").textContent = countdownActive ? String(seconds) : "";
+    if (countdownActive) {
+      const visualKey = `${session.gameId}:${session.cycle}:${session.roundRevision ?? 0}:${session.countdownEndsAt}:${seconds}`;
+      if (visualKey !== lastCountdownVisualKey) {
+        lastCountdownVisualKey = visualKey;
+        const number = $("countdownNumber");
+        number.src = window.DRVersion.asset(`assets/images/countdown/countdown-${seconds}.png`);
+        number.classList.remove("is-entering");
+        void number.offsetWidth;
+        number.classList.add("is-entering");
+      }
+      displayedCountdown = seconds;
+    } else {
+      lastCountdownVisualKey = null;
+      displayedCountdown = null;
+    }
   }
 
   function renderProgressAdjustments() {
@@ -699,6 +715,7 @@
       $("countdownOverlay").hidden = true;
       displayedCountdown = null;
       countdownSnapshot = null;
+      lastCountdownVisualKey = null;
     }
     if (!$("tieConfirmOverlay").hidden && (gameState.session?.phase !== "playing" || gameState.session?.cycle !== tieConfirmationCycle ||
         (gameState.session?.roundRevision ?? 0) !== tieConfirmationRevision || roundGate(gameState.session) !== "open")) closeTieConfirmation();
