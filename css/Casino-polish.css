@@ -378,11 +378,21 @@ input::placeholder { color: #94aac5; }
 }
 
 /* 10 — Universal point-of-interaction sparkle burst.
-   A single delegated JS handler creates these particles at the exact pointer position. */
-.action-sparkle-burst {
+   The fixed viewport layer is attached to <html>, not the moving application UI.
+   Particles scatter irregularly from the original pointer coordinate. */
+.action-sparkle-layer {
   position: fixed;
+  inset: 0;
   z-index: 10000;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.action-sparkle-burst {
+  position: absolute;
   display: block;
+  left: 0;
+  top: 0;
   width: 0;
   height: 0;
   overflow: visible;
@@ -399,12 +409,12 @@ input::placeholder { color: #94aac5; }
   height: var(--sparkle-size, 70px);
   object-fit: contain;
   opacity: 0;
-  filter: brightness(2.25) contrast(1.28) saturate(1.5)
+  filter: brightness(var(--sparkle-brightness, 2.25)) contrast(1.28) saturate(1.5)
           drop-shadow(0 0 6px #ffffff)
           drop-shadow(0 0 15px #fff0a6)
           drop-shadow(0 0 25px #ffc24a);
-  animation: action-sparkle-burst 820ms cubic-bezier(.12,.76,.2,1)
-             var(--sparkle-delay, 0ms) both;
+  animation: action-sparkle-burst var(--sparkle-duration, 820ms)
+             cubic-bezier(.12,.76,.2,1) var(--sparkle-delay, 0ms) both;
   will-change: transform, opacity;
   pointer-events: none;
   user-select: none;
@@ -417,20 +427,28 @@ input::placeholder { color: #94aac5; }
     transform: translate3d(-50%, -50%, 0) scale(.08) rotate(0deg);
   }
   12% {
-    opacity: 1;
+    opacity: var(--sparkle-opacity, .96);
     transform: translate3d(
       calc(-50% + var(--sparkle-mid-x)),
       calc(-50% + var(--sparkle-mid-y)),
       0
-    ) scale(1.12) rotate(18deg);
+    ) scale(1.12) rotate(var(--sparkle-rotation-mid, 18deg));
   }
-  48% {
-    opacity: 1;
+  44% {
+    opacity: var(--sparkle-opacity, .96);
     transform: translate3d(
       calc(-50% + var(--sparkle-x)),
       calc(-50% + var(--sparkle-y)),
       0
-    ) scale(.92) rotate(48deg);
+    ) scale(.96) rotate(var(--sparkle-rotation-end, 65deg));
+  }
+  70% {
+    opacity: var(--sparkle-dim-opacity, .72);
+    transform: translate3d(
+      calc(-50% + var(--sparkle-x)),
+      calc(-50% + var(--sparkle-y)),
+      0
+    ) scale(.78) rotate(var(--sparkle-rotation-end, 65deg));
   }
   100% {
     opacity: 0;
@@ -438,10 +456,10 @@ input::placeholder { color: #94aac5; }
       calc(-50% + var(--sparkle-x)),
       calc(-50% + var(--sparkle-y)),
       0
-    ) scale(.28) rotate(82deg);
+    ) scale(.24) rotate(var(--sparkle-rotation-end, 65deg));
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .action-sparkle-burst { display: none !important; }
+  .action-sparkle-layer { display: none !important; }
 }

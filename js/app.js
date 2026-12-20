@@ -79,6 +79,7 @@
   ].join(",");
 
   const activeActionSparkleBursts = new Set();
+  let actionSparkleLayer = null;
   let lastPointerSparkleTarget = null;
   let lastPointerSparkleAt = 0;
 
@@ -105,6 +106,76 @@
     return control;
   }
 
+  function getActionSparkleLayer() {
+    // Keep the visual layer outside the application/body tree. If a screen or
+    // button moves during its own transition, this fixed viewport layer stays put.
+    if (actionSparkleLayer?.isConnected) return actionSparkleLayer;
+
+    actionSparkleLayer = document.createElement("div");
+    actionSparkleLayer.className = "action-sparkle-layer";
+    actionSparkleLayer.setAttribute("aria-hidden", "true");
+    document.documentElement.append(actionSparkleLayer);
+    return actionSparkleLayer;
+  }
+
+  function randomBetween(min, max) {
+    return min + Math.random() * (max - min);
+  }
+
+  function makeActionSparkleParticles() {
+    const particles = [];
+    const particleCount = 8;
+
+    // Scatter particles through an irregular cloud, not evenly spaced around a ring.
+    for (let index = 0; index < particleCount; index += 1) {
+      let point = null;
+
+      for (let attempt = 0; attempt < 40; attempt += 1) {
+        const x = Math.round(randomBetween(-132, 132));
+        const y = Math.round(randomBetween(-112, 112));
+        const distance = Math.hypot(x, y);
+
+        if (distance < 34 || distance > 154) continue;
+
+        // Avoid stacking every large sparkle in exactly the same spot.
+        const overlaps = particles.some(existing =>
+          Math.hypot(existing.x - x, existing.y - y) < 27
+        );
+        if (overlaps) continue;
+
+        point = { x, y };
+        break;
+      }
+
+      // A fallback keeps the burst complete even in an unusually unlucky random draw.
+      if (!point) {
+        point = {
+          x: Math.round(randomBetween(-120, 120)),
+          y: Math.round(randomBetween(-105, 105))
+        };
+      }
+
+      const midFactorX = randomBetween(0.24, 0.58);
+      const midFactorY = randomBetween(0.24, 0.58);
+
+      particles.push({
+        ...point,
+        midX: Math.round(point.x * midFactorX),
+        midY: Math.round(point.y * midFactorY),
+        size: Math.round(randomBetween(64, 80)),
+        delay: Math.round(randomBetween(0, 145)),
+        duration: Math.round(randomBetween(690, 960)),
+        brightness: randomBetween(2.05, 2.5).toFixed(2),
+        opacity: randomBetween(0.88, 1).toFixed(2),
+        dimOpacity: randomBetween(0.64, 0.82).toFixed(2),
+        rotationMid: `${Math.round(randomBetween(-38, 38))}deg`,
+        rotationEnd: `${Math.round(randomBetween(-125, 125))}deg`
+      });
+    }
+
+    return particles;
+  }
+
   function createActionSparkleBurst(clientX, clientY) {
     if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
 
@@ -120,25 +191,18 @@
       if (oldestBurst) activeActionSparkleBursts.delete(oldestBurst);
     }
 
-    // Eight large particles travel well beyond the fingertip/click point.
-    const particles = [
-      { x: -84, y: -62, size: 64, delay: 0 },
-      { x: -24, y: -122, size: 72, delay: 34 },
-      { x: 72, y: -96, size: 78, delay: 62 },
-      { x: 122, y: -18, size: 66, delay: 14 },
-      { x: 92, y: 82, size: 76, delay: 48 },
-      { x: 12, y: 126, size: 70, delay: 78 },
-      { x: -90, y: 92, size: 80, delay: 24 },
-      { x: -126, y: 12, size: 68, delay: 58 }
-    ];
-
+    const layer = getActionSparkleLayer();
     const burst = document.createElement("span");
     burst.className = "action-sparkle-burst";
     burst.setAttribute("aria-hidden", "true");
+
+    // clientX/clientY are viewport coordinates. The burst is placed in a
+    // separate fixed layer at that exact point and never references the control.
     burst.style.left = `${clientX}px`;
     burst.style.top = `${clientY}px`;
 
     const sparkleUrl = window.DRVersion.asset("assets/images/countdown/countdown-sparkle.png");
+    const particles = makeActionSparkleParticles();
     let remaining = particles.length;
 
     for (const particle of particles) {
@@ -149,10 +213,16 @@
       sparkle.draggable = false;
       sparkle.style.setProperty("--sparkle-x", `${particle.x}px`);
       sparkle.style.setProperty("--sparkle-y", `${particle.y}px`);
-      sparkle.style.setProperty("--sparkle-mid-x", `${Math.round(particle.x * 0.42)}px`);
-      sparkle.style.setProperty("--sparkle-mid-y", `${Math.round(particle.y * 0.42)}px`);
+      sparkle.style.setProperty("--sparkle-mid-x", `${particle.midX}px`);
+      sparkle.style.setProperty("--sparkle-mid-y", `${particle.midY}px`);
       sparkle.style.setProperty("--sparkle-size", `${particle.size}px`);
       sparkle.style.setProperty("--sparkle-delay", `${particle.delay}ms`);
+      sparkle.style.setProperty("--sparkle-duration", `${particle.duration}ms`);
+      sparkle.style.setProperty("--sparkle-brightness", particle.brightness);
+      sparkle.style.setProperty("--sparkle-opacity", particle.opacity);
+      sparkle.style.setProperty("--sparkle-dim-opacity", particle.dimOpacity);
+      sparkle.style.setProperty("--sparkle-rotation-mid", particle.rotationMid);
+      sparkle.style.setProperty("--sparkle-rotation-end", particle.rotationEnd);
       sparkle.addEventListener("animationend", () => {
         remaining -= 1;
         if (remaining === 0) {
@@ -163,10 +233,10 @@
       burst.append(sparkle);
     }
 
-    document.body.append(burst);
+    layer.append(burst);
     activeActionSparkleBursts.add(burst);
 
-    // Fallback cleanup if the optional polish stylesheet is disabled or an animation is interrupted.
+    // Fallback cleanup if an animation is interrupted or CSS is disabled mid-burst.
     window.setTimeout(() => {
       burst.remove();
       activeActionSparkleBursts.delete(burst);
