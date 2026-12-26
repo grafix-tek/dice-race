@@ -37,7 +37,8 @@
   let lowestTick = Infinity;
   let aboutRequest = 0;
   let wakePending = false;
-  let sessionFromUrl = new URLSearchParams(location.search).get("session") || "";
+  const liveBackendAllowed = window.DREnvironment?.canUseProductionBackend === true;
+  let sessionFromUrl = liveBackendAllowed ? (new URLSearchParams(location.search).get("session") || "") : "";
   let returnToJoinAfterEnd = /^\d{6}$/.test(sessionFromUrl);
 
   function activeSession() {
@@ -1025,8 +1026,9 @@
     showMenu(false);
     const dialog = $("aboutDialog");
     const request = ++aboutRequest;
-    $("backendVersion").textContent = "Checking…";
+    $("backendVersion").textContent = liveBackendAllowed ? "Checking…" : "Isolated (development)";
     dialog.showModal();
+    if (!liveBackendAllowed) return;
     try {
       const result = await window.DRApi.health();
       if (request === aboutRequest && dialog.open) {
@@ -1249,10 +1251,19 @@
   }
 
   render();
-  const saved = storage.load();
-  if (saved.warning) setLocalNotice(saved.warning);
-  mp.resumeSaved().then(resumed => {
-    if (!resumed && /^\d{6}$/.test(sessionFromUrl)) showView("join");
-    else if (!resumed) render();
-  }).catch(error => setLocalNotice(error.message));
+  if (liveBackendAllowed) {
+    const saved = storage.load();
+    if (saved.warning) setLocalNotice(saved.warning);
+    mp.resumeSaved().then(resumed => {
+      if (!resumed && /^\d{6}$/.test(sessionFromUrl)) showView("join");
+      else if (!resumed) render();
+    }).catch(error => setLocalNotice(error.message));
+  } else {
+    // Isolation-only phase: no real invitations, auto-reconnect or multiplayer
+    // entry until a local simulator is explicitly wired into the shared engine.
+    $("developmentNotice").textContent = window.DREnvironment?.blockedMessage || "Production backend access is blocked on this origin.";
+    $("developmentNotice").hidden = false;
+    $("createGameButton").disabled = true;
+    $("joinGameButton").disabled = true;
+  }
 })();

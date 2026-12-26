@@ -23,6 +23,7 @@ dice-race/
 │
 ├── index.html
 ├── CNAME
+├── _headers             # Cloudflare development-only network policy
 ├── README.md
 │
 ├── css/
@@ -32,6 +33,7 @@ dice-race/
 ├── js/
 │   ├── app.js
 │   ├── api.js
+│   ├── environment.js  # Live-backend origin allowlist
 │   ├── multiplayer.js
 │   ├── rulebook.js       # Dormant data-driven themed rulebook extension point
 │   └── storage.js
@@ -71,7 +73,9 @@ dice-race/
 | `css/app.css` | Responsive multiplayer styling |
 | `css/Casino-polish.css` | Optional experimental casino styling, animated countdown and universal interaction sparkle effects |
 | `js/app.js` | Screen rendering, forms, menu, confirmations, browser interactions and centralized delegated interaction sparkles |
-| `js/api.js` | HTTP client for the Cloudflare Worker API |
+| `js/api.js` | HTTP client for the Cloudflare Worker API; live origin only |
+| `js/environment.js` | Shared fail-closed production origin policy, used by both entry pages |
+| `_headers` | Cloudflare Pages response-header policy blocking external network requests in development |
 | `js/multiplayer.js` | Session credentials, snapshots, actions, polling, reconnect and replay transfer recovery |
 | `js/rulebook.js` | Dormant data-driven extension point for future themed Rules & Consent to Play editions |
 | `js/storage.js` | Shared local browser storage and legacy migration |
@@ -105,7 +109,7 @@ dice-race/
 | `manifest` | `manifest.webmanifest` | The web app manifest changes |
 | `other` | Any unclassified resource path | A resource type not covered above changes |
 
-**Current revisions:** `css: "4"`, `js: "3"`, `images: "1"`, `countdown: "1"`, `audio: "1"`, `manifest: "1"`, `other: "1"`.
+**Current revisions:** `css: "4"`, `js: "4"`, `images: "1"`, `countdown: "1"`, `audio: "1"`, `manifest: "1"`, `other: "1"`.
 
 **Update procedure:** In `index.html`, increment only the relevant value in `cacheRevisions` (for example, change `css: "4"` to `css: "5"` after the next stylesheet edit). Leave every other category unchanged. Each category has its own counter; never alternate between old values or reuse a previous value. If a new asset type is introduced, add its extension/path detection and its own revision key. Load frontend files through `DRVersion.asset(path)` so the correct category is applied automatically.
 
@@ -406,7 +410,7 @@ Departure/removal records include the player's status and round at departure. Do
 
 ## 8. Deployment
 
-The frontend is static and deploys through the existing GitHub Pages repository.
+The frontend is static. The live site deploys through GitHub Pages from `main`; the separate development site deploys through Cloudflare Pages from `development`. Both use the same repository and frontend source files.
 
 - Repository: `grafix-tek/dice-race`
 - Branch: `main`
@@ -417,6 +421,19 @@ The frontend is static and deploys through the existing GitHub Pages repository.
 - No Cloudflare Worker deployment is triggered by this frontend repository.
 
 The backend is deployed separately from `grafix-tek/dice-race-api`.
+
+### Development environment and isolation (2026-12-26)
+
+- Recovery checkpoint: tag `v2.2.5-2026-12-25-pre-casino-redesign`, commit `81982a4` (both branches started here).
+- Cloudflare Pages project `dice-race-dev`: https://dice-race-dev.pages.dev/; primary branch `development`, automatic deployment enabled, other branch previews disabled. No build command, output at repository root, no additional DNS record.
+- Commit development changes only to `development`; merge approved changes into `main` to release. GitHub Pages continues to serve the existing production CNAME. No backend deployment is required for this work.
+- `js/environment.js` permits real backend requests only from the exact origin `https://dicerace.grafixtek.com`. Other origins (including all Pages deployment URLs, localhost, file URLs and unknown hosts) fail closed. `js/api.js`, `js/storage.js` and `standalone/js/storage.js` all enforce this before any real API request. Both HTML entry pages load the shared policy. Production's existing API endpoints and storage keys are unchanged.
+- The Cloudflare Pages root `_headers` file adds a restrictive Content-Security-Policy to every static route: same-origin connections and assets, inline scripts/styles required by the existing frontend, no external forms, frames or objects. This independently blocks cross-origin backend requests even if a future caller forgets the JavaScript check. The external QR image service is also blocked in development; the simulator must not use real invitation URLs. GitHub Pages does not interpret `_headers` as response headers. If production hosting ever moves to Cloudflare Pages, review the hosting-specific policy before moving it.
+- Browser storage is separated by origin, so development and live sessions/preferences cannot share localStorage. Multiplayer and standalone still share their existing key within each individual origin. A development host must never read/copy production credentials.
+- Isolation-only phase: the development landing page visibly indicates isolation, disables Create/Join, ignores invitation session parameters, skips auto-reconnect and labels About's backend version as isolated. Standalone remains usable locally. Simulator is not installed yet. Future simulator must use the real frontend and an explicitly selected local adapter; never fall back to the production backend if it is absent or fails.
+- After first isolated deployment, remove the initial pre-isolation Cloudflare deployment (`d5591e29`, commit `81982a4`) and any other non-isolated deployment from this Pages project, since old immutable deployment URLs can remain reachable. Verify current response CSP, development About, disabled controls and zero production requests before enabling simulator. A public Pages URL is not private; access restrictions are separate from request isolation. Browser-side restrictions prevent accidental calls from our frontend, not arbitrary third-party requests to a public API.
+- `standalone/index.html` also uses the shared JS revision for `environment.js` and its changed storage script. When changing either, keep these explicit standalone script revisions in sync with the relevant root JS revision. Existing other standalone resources keep their historical URLs.
+- No artwork, CSS, game rules, backend API contract, countdown, sparkle behavior, or displayed game version changed in the isolation-only phase.
 
 ### Before replacing the repository
 

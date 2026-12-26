@@ -25,7 +25,7 @@
      */
     const cacheRevisions = Object.freeze({
       css: "4",
-      js: "3",
+      js: "4",
       images: "1",
       countdown: "1",
       audio: "1",
@@ -88,6 +88,7 @@
     <p class="eyebrow">MULTIPLAYER DICE GAME</p>
     <h1>Race through 31 levels.</h1>
     <p class="intro">Create a game and invite your friends, or join a game already in progress.</p>
+    <p id="developmentNotice" class="home-note" role="status" hidden></p>
     <div class="home-actions">
       <button id="createGameButton" class="button button-primary button-large" type="button">Create Game</button>
       <button id="joinGameButton" class="button button-secondary button-large" type="button">Join Game</button>
@@ -287,7 +288,7 @@
     <div><dt>Frontend version</dt><dd data-frontend-version></dd></div>
     <div><dt>Backend version</dt><dd id="backendVersion" role="status">Checking…</dd></div>
   </dl>
-  <p class="muted">The backend version is retrieved directly from the game service.</p>
+  <p class="muted">On the live website, the backend version is retrieved directly from the game service.</p>
 </dialog>
 
 <dialog id="diceColorsDialog" class="about-dialog dice-colors-dialog" aria-labelledby="diceColorsTitle">
@@ -324,7 +325,7 @@
     for (const label of document.querySelectorAll("[data-frontend-version]")) label.textContent = `v${version}`;
     // Load classic scripts in dependency order after the DOM exists.
     async function boot() {
-      for (const path of ["js/storage.js", "js/api.js", "js/multiplayer.js", "js/sound.js", "js/app.js", "js/rulebook.js"]) {
+      for (const path of ["js/environment.js", "js/storage.js", "js/api.js", "js/multiplayer.js", "js/sound.js", "js/app.js", "js/rulebook.js"]) {
         await new Promise((resolve, reject) => {
           const script = document.createElement("script");
           script.src = asset(path);

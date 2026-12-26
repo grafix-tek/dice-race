@@ -175,6 +175,8 @@
   }
 
   async function bestEffortLeave() {
+    // Local cleanup is allowed everywhere; real session cleanup is live-only.
+    if (window.DREnvironment?.canUseProductionBackend !== true) return;
     const state = load();
     const managed = state.managed;
     if (!managed) return;

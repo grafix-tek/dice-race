@@ -82,7 +82,7 @@ window.DiceStorage = (() => {
       try{
         const saved=decode(localStorage.getItem(key));
         const managed=saved&&saved.managed;
-        if(managed&&/^\\d{6}$/.test(String(managed.sessionId||''))&&/^[a-f0-9]{64}$/i.test(String(managed.playerToken||''))){
+        if(window.DREnvironment?.canUseProductionBackend===true&&managed&&/^\\d{6}$/.test(String(managed.sessionId||''))&&/^[a-f0-9]{64}$/i.test(String(managed.playerToken||''))){
           const controller=new AbortController();
           const timer=setTimeout(()=>controller.abort(),1500);
           try{
