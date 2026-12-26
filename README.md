@@ -80,7 +80,7 @@ dice-race/
 | `assets/images/apple-touch-icon.png` | iOS home-screen icon |
 | `assets/images/icon-192.png`, `icon-512.png` | Android/Chrome install icons |
 | `assets/images/icon-maskable-512.png` | Android adaptive/maskable install icon |
-| `assets/images/countdown/` | Gold countdown numerals, rotating blue orbit and sparkle overlay assets |
+| `assets/images/countdown/` | Gold countdown numerals, blue orbital energy texture and sparkle overlay assets |
 | `manifest.webmanifest` | Web app identity, launch behavior, and install icons |
 | `standalone/index.html` | Original standalone scorecard page |
 | `standalone/css/style.css` | Standalone scorecard styling |
@@ -105,11 +105,17 @@ dice-race/
 | `manifest` | `manifest.webmanifest` | The web app manifest changes |
 | `other` | Any unclassified resource path | A resource type not covered above changes |
 
-**Current revisions:** `css: "3"`, `js: "3"`, `images: "1"`, `countdown: "1"`, `audio: "1"`, `manifest: "1"`, `other: "1"`.
+**Current revisions:** `css: "4"`, `js: "3"`, `images: "1"`, `countdown: "1"`, `audio: "1"`, `manifest: "1"`, `other: "1"`.
 
-**Update procedure:** In `index.html`, increment only the relevant value in `cacheRevisions` (for example, change `css: "3"` to `css: "4"` after the next stylesheet edit). Leave every other category unchanged. Each category has its own counter; never alternate between old values or reuse a previous value. If a new asset type is introduced, add its extension/path detection and its own revision key. Load frontend files through `DRVersion.asset(path)` so the correct category is applied automatically.
+**Update procedure:** In `index.html`, increment only the relevant value in `cacheRevisions` (for example, change `css: "4"` to `css: "5"` after the next stylesheet edit). Leave every other category unchanged. Each category has its own counter; never alternate between old values or reuse a previous value. If a new asset type is introduced, add its extension/path detection and its own revision key. Load frontend files through `DRVersion.asset(path)` so the correct category is applied automatically.
 
 A revision change takes effect when a device loads the updated `index.html`. Already-open pages do not update themselves; they must reload or reopen. The new category-specific URL makes the browser fetch that category again without needlessly invalidating unrelated categories.
+
+### Three-dimensional countdown orbit
+
+The approved Dec 25, 2026 visual reference is a glossy gold number with a steep electric-blue ellipse wrapping around its lower portion. Keep the orbit fixed across all five numerals, with its left side lower and its right side higher. The foreground crosses the gold where it naturally intersects; part of each wider numeral should extend below the arc. A narrow 1 may have little overlap; do not reposition the orbit for individual digits.
+
+The countdown stage in `index.html` contains two copies of the existing blue energy texture (each with two concentric strands) in separate rear and front layers. `css/Casino-polish.css` projects the shared plane into an ellipse at −34 degrees and clips each copy in its own orbital coordinate space, with the number sandwiched between the two halves. Only the energy texture rotates; the plane stays fixed, and both halves retain identical animation phases throughout the countdown. Independent cyan-white glints and the original gold sparkles provide depth and brightness. The original number artwork and number entry animation are retained. All artwork is reused; only the CSS cache revision changes. Reduced-motion preferences stop the energy and glint animations. The plain text fallback still appears if Casino-polish.css is disabled. No server timing, gameplay, JavaScript, or universal interaction sparkle behavior changes.
 
 ### Universal interaction sparkle effect
 

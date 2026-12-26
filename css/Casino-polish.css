@@ -217,27 +217,95 @@ input::placeholder { color: #94aac5; }
 .countdown-stage::before {
   content: "";
   position: absolute;
-  inset: 17%;
+  inset: 10% 1% 0;
   z-index: 0;
   border-radius: 50%;
-  background: radial-gradient(circle, #168dff65 0%, #08c9ff25 43%, transparent 72%);
+  background: radial-gradient(ellipse at 54% 61%, #116dff80 0%, #004de94a 35%, #08c9ff18 56%, transparent 76%);
   filter: blur(15px);
   opacity: .72;
   animation: countdown-aura-pulse 2.1s ease-in-out infinite;
   will-change: transform, opacity;
 }
+/* Fixed tilted orbital plane. The two clipped copies share precisely the
+   same geometry and animation phase; only their stacking depth differs.
+   Rotate the energy texture INSIDE the plane, never the plane itself. */
 .countdown-orbit {
   position: absolute;
-  z-index: 1;
-  inset: -10%;
-  width: 120%;
-  height: 120%;
+  inset: 0;
+  pointer-events: none;
+  filter: drop-shadow(0 0 5px #006fff90);
+}
+.countdown-orbit--rear { z-index: 1; }
+.countdown-orbit--front { z-index: 3; }
+.countdown-orbit-plane {
+  position: absolute;
+  left: 54%;
+  top: 57%;
+  width: 124%;
+  height: 124%;
+  transform: translate(-50%, -50%) rotate(-34deg) scaleY(.29);
+  transform-origin: center;
+}
+/* Clip in the orbit's own coordinate space, before perspective projection. */
+.countdown-orbit--rear .countdown-orbit-plane {
+  clip-path: inset(0 0 50% 0);
+}
+.countdown-orbit--front .countdown-orbit-plane {
+  clip-path: inset(50% 0 0 0);
+}
+.countdown-orbit-energy {
+  position: absolute;
+  display: block;
   object-fit: contain;
-  transform-origin: 50% 50%;
-  animation: countdown-orbit-spin 7.2s linear infinite;
+  transform-origin: center;
+  animation: countdown-orbit-spin 3.4s linear infinite;
   will-change: transform;
   user-select: none;
   -webkit-user-drag: none;
+}
+.countdown-orbit-energy--outer {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  filter: brightness(1.9) saturate(1.22) drop-shadow(0 0 9px #0088ff);
+}
+.countdown-orbit-energy--inner {
+  inset: 3.5%;
+  width: 93%;
+  height: 93%;
+  opacity: .85;
+  filter: brightness(2.15) saturate(1.12) drop-shadow(0 0 5px #25dfff);
+  animation-duration: 2.7s;
+  animation-delay: -1.1s;
+}
+/* White/cyan glints at the orbital arc; keep these unprojected so their
+   star shapes stay crisp and upright rather than being flattened. */
+.countdown-orbit-glints {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+}
+.countdown-orbit-glint {
+  position: absolute;
+  display: block;
+  width: clamp(56px, 13vmin, 100px);
+  height: auto;
+  transform: translate(-50%, -50%);
+  filter: grayscale(1) brightness(2.6) drop-shadow(0 0 4px #eaffff)
+          drop-shadow(0 0 9px #32dfff) drop-shadow(0 0 16px #008cff);
+  animation: countdown-orbit-glint 1.8s ease-in-out infinite;
+  will-change: transform, opacity;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.countdown-orbit-glint--left { left: 23%; top: 84%; animation-delay: -.35s; }
+.countdown-orbit-glint--middle { left: 68%; top: 65%; animation-delay: -.95s; animation-duration: 1.45s; }
+.countdown-orbit-glint--right { left: 90%; top: 34%; animation-delay: -1.25s; animation-duration: 2.15s; }
+@keyframes countdown-orbit-glint {
+  0%, 100% { opacity: .28; transform: translate(-50%, -50%) scale(.55); }
+  32% { opacity: 1; transform: translate(-50%, -50%) scale(1.2); }
+  62% { opacity: .7; transform: translate(-50%, -50%) scale(.85); }
 }
 .countdown-number {
   position: relative;
@@ -255,7 +323,7 @@ input::placeholder { color: #94aac5; }
 }
 .countdown-sparkle-field {
   position: absolute;
-  z-index: 3;
+  z-index: 5;
   inset: -12%;
   pointer-events: none;
 }
@@ -331,13 +399,15 @@ input::placeholder { color: #94aac5; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .countdown-orbit,
+  .countdown-orbit-energy,
+  .countdown-orbit-glint,
   .countdown-stage::before,
   .countdown-sparkle,
   .countdown-number.is-entering {
     animation: none !important;
   }
   .countdown-sparkle { opacity: .42; }
+  .countdown-orbit-glint { opacity: .75; }
 }
 
 /* 09 — Mobile sparkle visibility refinement.

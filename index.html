@@ -24,7 +24,7 @@
      * and is deliberately NOT part of asset URLs.
      */
     const cacheRevisions = Object.freeze({
-      css: "3",
+      css: "4",
       js: "3",
       images: "1",
       countdown: "1",
@@ -252,7 +252,12 @@
 <div id="countdownOverlay" class="countdown-overlay" aria-hidden="true" hidden>
   <span id="countdownFallback" class="countdown-fallback"></span>
   <div class="countdown-stage countdown-art" style="display:none">
-    <img class="countdown-orbit" data-version-src="assets/images/countdown/countdown-orbit.png" alt="" draggable="false">
+    <div class="countdown-orbit countdown-orbit--rear" aria-hidden="true">
+      <div class="countdown-orbit-plane">
+        <img class="countdown-orbit-energy countdown-orbit-energy--outer" data-version-src="assets/images/countdown/countdown-orbit.png" alt="" draggable="false">
+        <img class="countdown-orbit-energy countdown-orbit-energy--inner" data-version-src="assets/images/countdown/countdown-orbit.png" alt="" draggable="false">
+      </div>
+    </div>
     <div class="countdown-sparkle-field" aria-hidden="true">
       <img class="countdown-sparkle countdown-sparkle--a" data-version-src="assets/images/countdown/countdown-sparkle.png" alt="" draggable="false">
       <img class="countdown-sparkle countdown-sparkle--b" data-version-src="assets/images/countdown/countdown-sparkle.png" alt="" draggable="false">
@@ -262,6 +267,17 @@
       <img class="countdown-sparkle countdown-sparkle--f" data-version-src="assets/images/countdown/countdown-sparkle.png" alt="" draggable="false">
     </div>
     <img id="countdownNumber" class="countdown-number" alt="" draggable="false">
+    <div class="countdown-orbit countdown-orbit--front" aria-hidden="true">
+      <div class="countdown-orbit-plane">
+        <img class="countdown-orbit-energy countdown-orbit-energy--outer" data-version-src="assets/images/countdown/countdown-orbit.png" alt="" draggable="false">
+        <img class="countdown-orbit-energy countdown-orbit-energy--inner" data-version-src="assets/images/countdown/countdown-orbit.png" alt="" draggable="false">
+      </div>
+    </div>
+    <div class="countdown-orbit-glints" aria-hidden="true">
+      <img class="countdown-orbit-glint countdown-orbit-glint--left" data-version-src="assets/images/countdown/countdown-sparkle.png" alt="" draggable="false">
+      <img class="countdown-orbit-glint countdown-orbit-glint--middle" data-version-src="assets/images/countdown/countdown-sparkle.png" alt="" draggable="false">
+      <img class="countdown-orbit-glint countdown-orbit-glint--right" data-version-src="assets/images/countdown/countdown-sparkle.png" alt="" draggable="false">
+    </div>
   </div>
 </div>
 
