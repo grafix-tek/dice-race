@@ -35,7 +35,7 @@ dice-race/
 │   ├── api.js
 │   ├── environment.js  # Live-backend origin allowlist
 │   ├── multiplayer.js
-│   ├── simulator.js   # Development-only local multiplayer adapter
+│   ├── simulator.js   # Isolated Development Environment game engine
 │   ├── rulebook.js       # Dormant data-driven themed rulebook extension point
 │   └── storage.js
 │
@@ -78,7 +78,7 @@ dice-race/
 | `js/environment.js` | Shared fail-closed production origin policy, used by both entry pages |
 | `_headers` | Cloudflare Pages response-header policy blocking external network requests in development |
 | `js/multiplayer.js` | Session credentials, snapshots, actions, polling, reconnect and replay transfer recovery |
-| `js/simulator.js` | Development-only local multiplayer adapter; never calls the Worker or Durable Objects |
+| `js/simulator.js` | Isolated Development Environment game engine; never calls the Worker or Durable Objects |
 | `js/rulebook.js` | Dormant data-driven extension point for future themed Rules & Consent to Play editions |
 | `js/storage.js` | Shared local browser storage and legacy migration |
 | `assets/images/dice-race-logo.webp` | Optimized 640 px logo used in the multiplayer interface |
@@ -424,19 +424,19 @@ The frontend is static. The live site deploys through GitHub Pages from `main`; 
 
 The backend is deployed separately from `grafix-tek/dice-race-api`.
 
-### Development environment and isolation (2026-12-26)
+### Development environment and isolation (2026-12-27)
 
 - Recovery checkpoint: tag `v2.2.5-2026-12-25-pre-casino-redesign`, commit `81982a4` (both branches started here).
 - Cloudflare Pages project `dice-race-dev`: https://dice-race-dev.pages.dev/; primary branch `development`, automatic deployment enabled, other branch previews disabled. No build command, output at repository root, no additional DNS record.
 - Commit development changes only to `development`; merge approved changes into `main` to release. GitHub Pages continues to serve the existing production CNAME. No backend deployment is required for this work.
 - `js/environment.js` permits real backend requests only from the exact origin `https://dicerace.grafixtek.com`. Other origins (including all Pages deployment URLs, localhost, file URLs and unknown hosts) fail closed. `js/api.js`, `js/storage.js` and `standalone/js/storage.js` all enforce this before any real API request. Both HTML entry pages load the shared policy. Production's existing API endpoints and storage keys are unchanged.
-- The Cloudflare Pages root `_headers` file adds a restrictive Content-Security-Policy to every static route: same-origin connections and assets, inline scripts/styles required by the existing frontend, no external forms, frames or objects. This independently blocks cross-origin backend requests even if a future caller forgets the JavaScript check. The external QR image service is also blocked in development; simulated lobbies hide invitation UI and never generate real invitation URLs. GitHub Pages does not interpret `_headers` as response headers. If production hosting ever moves to Cloudflare Pages, review the hosting-specific policy before moving it.
+- The Cloudflare Pages root `_headers` file adds a restrictive Content-Security-Policy to every static route: same-origin connections and assets, inline scripts/styles required by the existing frontend, no external forms, frames or objects. This independently blocks cross-origin backend requests even if a future caller forgets the JavaScript check. The external QR image service is also blocked in development; development lobbies hide invitation UI and never generate real invitation URLs. GitHub Pages does not interpret `_headers` as response headers. If production hosting ever moves to Cloudflare Pages, review the hosting-specific policy before moving it.
 - Browser storage is separated by origin, so development and live sessions/preferences cannot share localStorage. Multiplayer and standalone still share their existing key within each individual origin. A development host must never read/copy production credentials.
-- The development landing page visibly indicates isolation and provides the local simulator instead of real Create/Join. It ignores invitation session parameters, skips auto-reconnect and labels About's backend version as isolated. Standalone remains usable locally.
-- `js/simulator.js` is loaded only when the current origin is not the exact production origin. The shared `js/app.js` and existing gameplay screens render its local session snapshots; the real `js/multiplayer.js` adapter remains selected only on production. Choose 2–20 total players (including the local player); the remaining players receive unique fictional names and automatically submit Done, with occasional Tie behavior. Simulated players can be paused/resumed from the game menu. The simulator does not call `fetch`, the Worker, Durable Objects, or persistent game-history endpoints, and it does not create real invitations or history records. If the simulator fails to load, the app fails visibly rather than falling back to the production backend.
+- The development landing page visibly identifies the Development Environment and provides local test-game setup instead of real Create/Join. It ignores invitation session parameters, skips auto-reconnect and labels About's backend version as isolated. Standalone remains usable locally.
+- `js/simulator.js` is loaded only when the current origin is not the exact production origin. The shared `js/app.js` and existing gameplay screens render its local session snapshots; the real `js/multiplayer.js` adapter remains selected only in Production. Choose 2–20 total players (including the local player); the remaining players receive unique fictional names and automatically Ready Up and play. Development players can be paused/resumed from the game menu. This engine does not call `fetch`, the Worker, Durable Objects, or persistent game-history endpoints, and it does not create real invitations or history records. If the Development Environment engine fails to load, the app fails visibly rather than falling back to the production backend.
 - The initial pre-isolation Cloudflare deployment (`d5591e29`, commit `81982a4`) was deleted from this Pages project. A public Pages URL is not private; access restrictions are separate from request isolation. Browser-side restrictions prevent accidental calls from our frontend, not arbitrary third-party requests to a public API.
 - `standalone/index.html` explicitly versions the shared `environment.js` script. When that file changes, increment its `?js=` revision there too. Other standalone resources keep their historical URLs unless they change.
-- No production gameplay rules, backend API contract, countdown artwork, sparkle behavior, or displayed game version changed. The development landing page and its local simulator controls are new.
+- No production gameplay rules, backend API contract, countdown artwork, sparkle behavior, or displayed game version changed. The Development Environment uses the same gameplay state transitions as backend version 2.2.2: the initial round and every later round require every active player to Ready Up; only after all players are ready does the five-second countdown begin. Normal rounds resolve when N−1 players submit Done. Tie is available only to the final two unfinished players before Level 31; if both submit Tie, every player advances. A player at Level 31 wins immediately on Done. Pending Done does not advance a player's stored level until the round resolves, and creator corrections follow the backend's current/previous-round undo and progress-adjustment rules. Development opponents Ready Up automatically and then act automatically; the local player must still press Ready. The Development Environment is isolated from Production and keeps all game state in memory.
 
 ### Before replacing the repository
 

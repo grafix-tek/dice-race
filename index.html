@@ -25,7 +25,7 @@
      */
     const cacheRevisions = Object.freeze({
       css: "5",
-      js: "5",
+      js: "6",
       images: "1",
       countdown: "1",
       audio: "1",
@@ -95,8 +95,8 @@
     </div>
     <section id="simulatorPanel" class="simulator-panel panel" hidden aria-labelledby="simulatorTitle">
       <div class="simulator-panel-heading">
-        <p class="eyebrow">DEVELOPMENT SIMULATOR</p>
-        <h2 id="simulatorTitle">Build a test game</h2>
+        <p class="eyebrow">DEVELOPMENT ENVIRONMENT</p>
+        <h2 id="simulatorTitle">Build a development game</h2>
       </div>
       <p class="muted">Choose the total number of players, including you. The other players will have fictional names and play automatically.</p>
       <div class="simulator-fields">
@@ -129,8 +129,8 @@
           <input id="simPlayerName" type="text" maxlength="20" autocomplete="given-name" placeholder="Your name">
         </div>
       </div>
-      <button id="startSimulatorButton" class="button button-primary button-large" type="button">Create Simulated Game</button>
-      <p class="simulator-footnote">LOCAL ONLY · No real game, history record, Worker, or Durable Object is created.</p>
+      <button id="startSimulatorButton" class="button button-primary button-large" type="button">Create Development Game</button>
+      <p class="simulator-footnote">DEVELOPMENT ONLY · No production game, history, Worker, or Durable Object is used.</p>
     </section>
     <p class="home-note">2–20 players · Each player uses their own device</p>
     <small class="home-note" data-frontend-version></small>
@@ -188,7 +188,7 @@
         <button id="copyLinkButton" class="button button-small button-secondary" type="button">Copy link</button>
       </div>
     </div>
-    <div id="simulationLobbyNotice" class="simulator-inline-note" hidden>LOCAL SIMULATION · No invitation or backend session exists.</div>
+    <div id="simulationLobbyNotice" class="simulator-inline-note" hidden>DEVELOPMENT ENVIRONMENT · No invitation or backend session exists.</div>
     <div class="panel roster-panel">
       <div class="section-title"><h2>Players</h2><span class="muted" id="lobbyHint">At least 2 players to start</span></div>
       <ul id="lobbyRoster" class="player-list"></ul>
@@ -201,7 +201,7 @@
 
 
   <section id="playingScreen" class="screen game-screen" hidden>
-    <p id="simulationGameNotice" class="simulator-inline-note" hidden>LOCAL SIMULATION · No production backend connection</p>
+    <p id="simulationGameNotice" class="simulator-inline-note" hidden>DEVELOPMENT ENVIRONMENT · No production backend connection</p>
     <div class="screen-heading">
       <div><p class="eyebrow">DICE RACE</p><h1 id="roundHeading">Level <span id="levelNumber">1</span> / 31</h1></div>
       <div class="group-round-heading"><p class="eyebrow" id="playingCount">2 players</p><h1><span id="groupRoundLabel">Round</span> <span id="groupRoundNumber">1</span></h1></div>
@@ -346,7 +346,7 @@
   <div class="menu-header"><strong>GAME MENU</strong><button id="closeMenuButton" class="icon-button" type="button" aria-label="Close menu">×</button></div>
   <button id="menuReturnButton" class="menu-item" type="button">Return to Game</button>
   <button id="menuAdjustProgressButton" class="menu-item" type="button" hidden>Player Administration</button>
-  <button id="menuSimulatorPauseButton" class="menu-item" type="button" hidden>Pause simulated players</button>
+  <button id="menuSimulatorPauseButton" class="menu-item" type="button" hidden>Pause development players</button>
   <a class="menu-item" href="standalone/index.html">Play Standalone Game</a>
   <button id="menuHomeButton" class="menu-item" type="button">Main Menu</button>
   <button id="menuDestroyButton" class="menu-item menu-danger" type="button" hidden>Destroy Game</button>
@@ -380,7 +380,7 @@
       if (window.DREnvironment?.canUseProductionBackend !== true) {
         await load("standalone/js/rounds.js");
         await load("js/simulator.js");
-        if (!window.DRSimulator) throw new Error("The local multiplayer simulator did not initialize.");
+        if (!window.DRSimulator) throw new Error("The Development Environment engine did not initialize.");
       }
       await load("js/app.js");
       await load("js/rulebook.js");

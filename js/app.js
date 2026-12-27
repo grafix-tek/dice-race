@@ -395,9 +395,9 @@
     renderPlayerList($("lobbyRoster"), players, true);
     $("startGameButton").hidden = !creator;
     $("startGameButton").disabled = gameState.busy || players.length < 2;
-    $("startGameButton").textContent = gameState.busy ? "Starting…" : (simulated ? "Start Simulated Game" : "Start Game");
+    $("startGameButton").textContent = gameState.busy ? "Starting…" : (simulated ? "Start Development Game" : "Start Game");
     $("lobbyHint").textContent = simulated
-      ? "Your opponents are fictional players controlled by the simulator."
+      ? "Your opponents are fictional players managed by the Development Environment."
       : creator
         ? (players.length < 2 ? "At least 2 players to start" : "You're the creator. Start when everyone has joined.")
         : "Waiting for the creator to start";
@@ -822,7 +822,7 @@
       ? `The game ended at level ${winner.round || "?"}.`
       : "First player to complete all 31 levels.";
     $("historyStatus").textContent = session.simulated
-      ? "Local simulation only. No permanent game history was created."
+      ? "Development Environment only. No permanent game history was created."
       : session.historyPending
         ? "Saving the permanent game history…"
         : "Permanent game history saved.";
@@ -868,7 +868,7 @@
     $("menuSimulatorPauseButton").hidden = !simulatedGame;
     if (simulatedGame) {
       const paused = mp.getSimulatorStatus().paused;
-      $("menuSimulatorPauseButton").textContent = paused ? "Resume simulated players" : "Pause simulated players";
+      $("menuSimulatorPauseButton").textContent = paused ? "Resume development players" : "Pause development players";
     }
   }
 
@@ -1075,7 +1075,7 @@
   $("menuAdjustProgressButton").addEventListener("click", () => { showMenu(false); openProgressAdjustments(); });
   $("menuSimulatorPauseButton").addEventListener("click", () => {
     const paused = mp.setBotsPaused(!mp.getSimulatorStatus().paused);
-    setLocalNotice(paused ? "Simulated players paused." : "Simulated players resumed.");
+    setLocalNotice(paused ? "Development players paused." : "Development players resumed.");
     showMenu(false);
   });
   $("menuHomeButton").addEventListener("click", () => { showMenu(false); showView("home"); });
@@ -1297,7 +1297,7 @@
       else if (!resumed) render();
     }).catch(error => setLocalNotice(error.message));
   } else {
-    // The same application UI is driven by a local-only simulator on development.
+    // The same application UI is driven by the isolated Development Environment.
     // Real Create/Join and saved-session reconnect remain unavailable here.
     $("developmentNotice").textContent = window.DREnvironment?.blockedMessage || "Production backend access is blocked on this origin.";
     $("developmentNotice").hidden = false;
