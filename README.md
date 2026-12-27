@@ -583,3 +583,8 @@ Portrait-first arena artwork, gold-trimmed score and action controls, official t
 ### Golden Raceway — artwork pass 03 (Development Environment)
 
 Pass 02 was not deployed; this update replaces Pass 01 directly. The arena uses high-resolution raster artwork (an optimized WebP embedded inside the existing `golden-raceway-arena.svg` filename to avoid orphaned assets). The live controls and dice remain independent of the scene. A single portrait stage is used on phones, tablets, desktops and rotated screens, with blurred decorative side fill on wider displays. Smaller screens scroll instead of shrinking fonts. Fullscreen portrait lock is attempted only where supported by the browser; gameplay remains available if unsupported. Round announcements are anchored to the dice field and completion/round-over/countdown banners do not compete. Existing color settings, countdown timing, production backend selection, standalone and game rules are unchanged. CSS/JS/images cache revisions: 7/8/3.
+
+
+### Golden Raceway — artwork pass 05 (Development Environment)
+
+Supersedes deployed Pass 03 directly; no Pass 04 deployment. The approved raster scene is split into an upper arena and a separately anchored lower foreground strip (original dice, ribbons, sparkles and floor reflections). Both preserve their native aspect ratios. The foreground follows the stage bottom, with dynamic viewport minimum height and space reserved below controls; short viewports can scroll. Existing arena filename retained; one new foreground WebP is required. No gameplay, JavaScript, backend or standalone changes. CSS/images cache revisions: 8/4.

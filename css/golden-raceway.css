@@ -6,7 +6,7 @@
 .topbar .icon-button, #leaveGameButton { border-color:#efbe51; box-shadow: inset 0 1px 2px #fff5b363,0 0 0 1px #70400c,0 3px 8px #0009; }
 .topbar-actions {gap:6px}
 #leaveGameButton { font-size: 11px; line-height:1.15; min-width:0; padding: 6px 8px; max-width:78px; }
-body:has(#playingScreen:not([hidden])) { background: #06112b url('../assets/images/golden-raceway-arena.svg?images=3') center center / cover no-repeat fixed; }
+body:has(#playingScreen:not([hidden])) { background: #06112b url('../assets/images/golden-raceway-arena.svg?images=4') center center / cover no-repeat fixed; }
 body:has(#playingScreen:not([hidden]))::after { border-color:#d9a74377; box-shadow:inset 0 0 14px #e4ac2d25; }
 #playingScreen { max-width:680px; margin-inline:auto; gap:clamp(10px,1.8dvh,19px); }
 body.fit-gameplay #playingScreen { gap:clamp(9px,1.5dvh,17px); }
@@ -44,7 +44,7 @@ body.fit-gameplay #playingScreen { gap:clamp(9px,1.5dvh,17px); }
 /* Pass 03: raster scene, one portrait stage on every viewport. */
 :root {
   --race-stage-width: 480px;
-  --race-art: url('../assets/images/golden-raceway-arena.svg?images=3');
+  --race-art: url('../assets/images/golden-raceway-arena.svg?images=4');
   --race-metal: 0 0 0 1px #774006, 0 0 0 2px #f7b62f, 0 0 0 3px #fff0a2, 0 0 0 4px #b87512, inset 0 1px 3px #fff4b8a0, 0 4px 8px #000a, 0 0 13px #ffad2938;
 }
 html { background:#030b1c; }
@@ -127,4 +127,43 @@ body:has(#roundOverOverlay:not([hidden])) .round-stamp,body:has(#countdownOverla
   .topbar .icon-button { width:38px; }
   .brand-mini img { max-width:77px; }
   #leaveGameButton { font-size:12px; max-width:66px; }
+}
+
+
+/* Pass 05: preserve the raster's proportions; keep the decorative floor at the
+   bottom of the live stage, independent of browser chrome and gameplay height. */
+:root {
+  --race-footer: url('../assets/images/golden-raceway-foreground.webp?images=4');
+  --race-footer-reserve: clamp(82px, 29vw, 139px);
+}
+body, body:has(#playingScreen:not([hidden])) {
+  min-height:100vh;
+  min-height:100dvh;
+  background:#04132c;
+  isolation:isolate;
+}
+body::before {
+  content:""; position:absolute; inset:0; z-index:-1; pointer-events:none;
+  background-image:var(--race-footer), var(--race-art);
+  background-repeat:no-repeat;
+  background-position:center bottom, center top;
+  background-size:100% auto, 100% auto;
+}
+/* The original floor fades into the footer artwork if the stage becomes tall. */
+html::before { background-image:var(--race-footer),var(--race-art); background-size:cover,cover; }
+#app,body.fit-gameplay #app {
+  padding-bottom:calc(var(--race-footer-reserve) + env(safe-area-inset-bottom,0px));
+}
+/* Compact the blank gaps, not the type, when browser toolbars are visible. */
+@media (max-height:780px) {
+  #app,body.fit-gameplay #app { padding-top:9px; }
+  #playingScreen,body.fit-gameplay #playingScreen { gap:10px; }
+  #playingScreen .game-status,body.fit-gameplay #playingScreen>.game-status { margin-top:3px; }
+  #playingScreen .dice-board,body.fit-gameplay #playingScreen>.dice-board { padding-bottom:29px; }
+  .topbar { min-height:64px; }
+  .brand-mini img { height:53px; }
+}
+@media (max-height:650px) {
+  #playingScreen,body.fit-gameplay #playingScreen { gap:9px; }
+  #app,body.fit-gameplay #app { padding-top:7px; }
 }
