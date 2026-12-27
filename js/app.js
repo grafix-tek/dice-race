@@ -405,14 +405,19 @@
     $("destroyGameButton").disabled = gameState.busy;
   }
 
+  let diceVisualKey = null;
+
   function renderDice(values, round, completed = false) {
     const board = $("diceBoard");
-    board.replaceChildren();
     board.classList.toggle("is-completed", completed);
     board.setAttribute("aria-label", completed ? "Completed dice combination" : "Your dice for this level");
     const saved = storage.load();
     const primary = saved.primaryColor || storage.defaultPrimary;
     const secondary = saved.secondaryColor || storage.defaultSecondary;
+    const visualKey = JSON.stringify([values, round, completed, primary, secondary]);
+    if (visualKey === diceVisualKey) return;
+    diceVisualKey = visualKey;
+    board.replaceChildren();
     board.style.setProperty("--die-primary", primary);
     board.style.setProperty("--die-secondary", secondary);
     for (const value of values || []) {
@@ -540,6 +545,22 @@
     setTimeout(() => effect.remove(), 2400);
   }
 
+  // Cosmetic only: authoritative dice values and round timing remain unchanged.
+  function animateRoundDice() {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    $("diceBoard").querySelectorAll(".die").forEach((die, index) => {
+      if (!die.animate) return;
+      const direction = index % 2 ? -1 : 1;
+      die.animate([
+        { transform: "translate(0,0) rotate(0deg)" },
+        { transform: `translate(${direction * 2}px,-5px) rotate(${direction * 7}deg)` },
+        { transform: `translate(${-direction * 2}px,2px) rotate(${-direction * 5}deg)` },
+        { transform: `translate(0,-2px) rotate(${direction * 2}deg)` },
+        { transform: "translate(0,0) rotate(0deg)" }
+      ], { duration: 410, delay: index % 5 * 22, easing: "ease-out" });
+    });
+  }
+
   function countdownSeconds(session) {
     if (session.roundGate !== "countdown" || !Number.isFinite(session.countdownEndsAt) || !Number.isFinite(session.serverTime)) return 0;
     if (countdownSnapshot !== session) {
@@ -634,7 +655,7 @@
         sound.play("level");
       }
       if (next.cycle < previous.cycle) $("gameEffects").replaceChildren();
-      if (!holding && gate === "open" && (released || next.cycle > previous.cycle || (next.cycle === previous.cycle && previous.gate !== "open"))) { playEffect("round"); sound.play("round"); }
+      if (!holding && gate === "open" && (released || next.cycle > previous.cycle || (next.cycle === previous.cycle && previous.gate !== "open"))) { playEffect("round"); sound.play("round"); animateRoundDice(); }
     } else {
       $("gameEffects").replaceChildren();
     }
@@ -681,7 +702,7 @@
       : tieAvailable ? "Both remaining players must choose Tie."
       : unfinished.length === 2 && finalRoundPending ? "Final level: first Done wins."
       : me.done ? "Wait for the next round."
-      : "One player repeats their level.";
+      : "";
     const overlay = $("countdownOverlay");
     const countdownActive = !holding && gate === "countdown";
     overlay.hidden = !countdownActive;
@@ -936,6 +957,7 @@
     }
     if (gameState.session?.phase !== "playing") {
       lastPlayingSnapshot = null;
+      diceVisualKey = null;
       roundOver = null;
       $("roundOverOverlay").hidden = true;
       lastTickKey = null;

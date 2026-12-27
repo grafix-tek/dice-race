@@ -574,3 +574,7 @@ If the backend API changes, update this README and `js/multiplayer.js` together.
 ### Gameplay status refinement
 
 - Leave the personal status line blank during normal play while reserving one line of space. Retain advancement preview and pending-Tie messages at the same font size as the advancement count and leaderboard player text.
+
+### Golden Raceway — artwork pass 01 (Development Environment)
+
+Portrait-first arena artwork, gold-trimmed score and action controls, official transparent logo, and a decorative dice platform. The primary/secondary dice settings and existing countdown, overlays and game rules are retained. The brief round-opening dice movement is cosmetic only. Development indicators remain environment-controlled. CSS/JS/images cache revisions: 6/7/2. The prior commit is the full rollback point.
