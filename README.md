@@ -35,6 +35,7 @@ dice-race/
 │   ├── api.js
 │   ├── environment.js  # Live-backend origin allowlist
 │   ├── multiplayer.js
+│   ├── simulator.js   # Development-only local multiplayer adapter
 │   ├── rulebook.js       # Dormant data-driven themed rulebook extension point
 │   └── storage.js
 │
@@ -77,6 +78,7 @@ dice-race/
 | `js/environment.js` | Shared fail-closed production origin policy, used by both entry pages |
 | `_headers` | Cloudflare Pages response-header policy blocking external network requests in development |
 | `js/multiplayer.js` | Session credentials, snapshots, actions, polling, reconnect and replay transfer recovery |
+| `js/simulator.js` | Development-only local multiplayer adapter; never calls the Worker or Durable Objects |
 | `js/rulebook.js` | Dormant data-driven extension point for future themed Rules & Consent to Play editions |
 | `js/storage.js` | Shared local browser storage and legacy migration |
 | `assets/images/dice-race-logo.webp` | Optimized 640 px logo used in the multiplayer interface |
@@ -109,7 +111,7 @@ dice-race/
 | `manifest` | `manifest.webmanifest` | The web app manifest changes |
 | `other` | Any unclassified resource path | A resource type not covered above changes |
 
-**Current revisions:** `css: "4"`, `js: "4"`, `images: "1"`, `countdown: "1"`, `audio: "1"`, `manifest: "1"`, `other: "1"`.
+**Current revisions:** `css: "5"`, `js: "5"`, `images: "1"`, `countdown: "1"`, `audio: "1"`, `manifest: "1"`, `other: "1"`.
 
 **Update procedure:** In `index.html`, increment only the relevant value in `cacheRevisions` (for example, change `css: "4"` to `css: "5"` after the next stylesheet edit). Leave every other category unchanged. Each category has its own counter; never alternate between old values or reuse a previous value. If a new asset type is introduced, add its extension/path detection and its own revision key. Load frontend files through `DRVersion.asset(path)` so the correct category is applied automatically.
 
@@ -428,12 +430,13 @@ The backend is deployed separately from `grafix-tek/dice-race-api`.
 - Cloudflare Pages project `dice-race-dev`: https://dice-race-dev.pages.dev/; primary branch `development`, automatic deployment enabled, other branch previews disabled. No build command, output at repository root, no additional DNS record.
 - Commit development changes only to `development`; merge approved changes into `main` to release. GitHub Pages continues to serve the existing production CNAME. No backend deployment is required for this work.
 - `js/environment.js` permits real backend requests only from the exact origin `https://dicerace.grafixtek.com`. Other origins (including all Pages deployment URLs, localhost, file URLs and unknown hosts) fail closed. `js/api.js`, `js/storage.js` and `standalone/js/storage.js` all enforce this before any real API request. Both HTML entry pages load the shared policy. Production's existing API endpoints and storage keys are unchanged.
-- The Cloudflare Pages root `_headers` file adds a restrictive Content-Security-Policy to every static route: same-origin connections and assets, inline scripts/styles required by the existing frontend, no external forms, frames or objects. This independently blocks cross-origin backend requests even if a future caller forgets the JavaScript check. The external QR image service is also blocked in development; the simulator must not use real invitation URLs. GitHub Pages does not interpret `_headers` as response headers. If production hosting ever moves to Cloudflare Pages, review the hosting-specific policy before moving it.
+- The Cloudflare Pages root `_headers` file adds a restrictive Content-Security-Policy to every static route: same-origin connections and assets, inline scripts/styles required by the existing frontend, no external forms, frames or objects. This independently blocks cross-origin backend requests even if a future caller forgets the JavaScript check. The external QR image service is also blocked in development; simulated lobbies hide invitation UI and never generate real invitation URLs. GitHub Pages does not interpret `_headers` as response headers. If production hosting ever moves to Cloudflare Pages, review the hosting-specific policy before moving it.
 - Browser storage is separated by origin, so development and live sessions/preferences cannot share localStorage. Multiplayer and standalone still share their existing key within each individual origin. A development host must never read/copy production credentials.
-- Isolation-only phase: the development landing page visibly indicates isolation, disables Create/Join, ignores invitation session parameters, skips auto-reconnect and labels About's backend version as isolated. Standalone remains usable locally. Simulator is not installed yet. Future simulator must use the real frontend and an explicitly selected local adapter; never fall back to the production backend if it is absent or fails.
-- After first isolated deployment, remove the initial pre-isolation Cloudflare deployment (`d5591e29`, commit `81982a4`) and any other non-isolated deployment from this Pages project, since old immutable deployment URLs can remain reachable. Verify current response CSP, development About, disabled controls and zero production requests before enabling simulator. A public Pages URL is not private; access restrictions are separate from request isolation. Browser-side restrictions prevent accidental calls from our frontend, not arbitrary third-party requests to a public API.
-- `standalone/index.html` also uses the shared JS revision for `environment.js` and its changed storage script. When changing either, keep these explicit standalone script revisions in sync with the relevant root JS revision. Existing other standalone resources keep their historical URLs.
-- No artwork, CSS, game rules, backend API contract, countdown, sparkle behavior, or displayed game version changed in the isolation-only phase.
+- The development landing page visibly indicates isolation and provides the local simulator instead of real Create/Join. It ignores invitation session parameters, skips auto-reconnect and labels About's backend version as isolated. Standalone remains usable locally.
+- `js/simulator.js` is loaded only when the current origin is not the exact production origin. The shared `js/app.js` and existing gameplay screens render its local session snapshots; the real `js/multiplayer.js` adapter remains selected only on production. Choose 2–20 total players (including the local player); the remaining players receive unique fictional names and automatically submit Done, with occasional Tie behavior. Simulated players can be paused/resumed from the game menu. The simulator does not call `fetch`, the Worker, Durable Objects, or persistent game-history endpoints, and it does not create real invitations or history records. If the simulator fails to load, the app fails visibly rather than falling back to the production backend.
+- The initial pre-isolation Cloudflare deployment (`d5591e29`, commit `81982a4`) was deleted from this Pages project. A public Pages URL is not private; access restrictions are separate from request isolation. Browser-side restrictions prevent accidental calls from our frontend, not arbitrary third-party requests to a public API.
+- `standalone/index.html` explicitly versions the shared `environment.js` script. When that file changes, increment its `?js=` revision there too. Other standalone resources keep their historical URLs unless they change.
+- No production gameplay rules, backend API contract, countdown artwork, sparkle behavior, or displayed game version changed. The development landing page and its local simulator controls are new.
 
 ### Before replacing the repository
 

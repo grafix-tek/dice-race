@@ -2,7 +2,9 @@
   "use strict";
 
   const $ = id => document.getElementById(id);
-  const mp = window.DRMultiplayer;
+  const liveBackendAllowed = window.DREnvironment?.canUseProductionBackend === true;
+  const mp = liveBackendAllowed ? window.DRMultiplayer : window.DRSimulator;
+  if (!mp) throw new Error("The required Dice Race multiplayer engine did not load.");
   const storage = window.DRStorage;
   const sound = window.DRSound;
   const screenIds = [
@@ -37,7 +39,6 @@
   let lowestTick = Infinity;
   let aboutRequest = 0;
   let wakePending = false;
-  const liveBackendAllowed = window.DREnvironment?.canUseProductionBackend === true;
   let sessionFromUrl = liveBackendAllowed ? (new URLSearchParams(location.search).get("session") || "") : "";
   let returnToJoinAfterEnd = /^\d{6}$/.test(sessionFromUrl);
 
@@ -372,23 +373,34 @@
   function renderLobby(session) {
     const players = session.players || [];
     const creator = isCreator();
+    const simulated = session.simulated === true;
     $("lobbyCount").textContent = `${players.length} / ${session.maxPlayers || 20} players`;
-    $("lobbySessionId").textContent = session.sessionId || gameState.sessionId;
-    const inviteUrl = `${location.origin}${location.pathname}?session=${encodeURIComponent(session.sessionId || gameState.sessionId)}`;
-    $("inviteLink").value = inviteUrl;
+    $("lobbySessionId").textContent = simulated ? "LOCAL" : (session.sessionId || gameState.sessionId);
+    $("sessionShare").hidden = simulated;
+    $("simulationLobbyNotice").hidden = !simulated;
     const qr = $("inviteQr");
-    qr.hidden = false;
-    qr.referrerPolicy = "no-referrer";
-    qr.alt = `QR code invitation for Dice Race game ${session.sessionId || gameState.sessionId}`;
-    qr.src = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=2&data=${encodeURIComponent(inviteUrl)}`;
-    qr.onerror = () => { qr.hidden = true; };
+    if (simulated) {
+      $("inviteLink").value = "";
+      qr.hidden = true;
+      qr.removeAttribute("src");
+    } else {
+      const inviteUrl = `${location.origin}${location.pathname}?session=${encodeURIComponent(session.sessionId || gameState.sessionId)}`;
+      $("inviteLink").value = inviteUrl;
+      qr.hidden = false;
+      qr.referrerPolicy = "no-referrer";
+      qr.alt = `QR code invitation for Dice Race game ${session.sessionId || gameState.sessionId}`;
+      qr.src = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=2&data=${encodeURIComponent(inviteUrl)}`;
+      qr.onerror = () => { qr.hidden = true; };
+    }
     renderPlayerList($("lobbyRoster"), players, true);
     $("startGameButton").hidden = !creator;
     $("startGameButton").disabled = gameState.busy || players.length < 2;
-    $("startGameButton").textContent = gameState.busy ? "Starting…" : "Start Game";
-    $("lobbyHint").textContent = creator
-      ? (players.length < 2 ? "At least 2 players to start" : "You're the creator. Start when everyone has joined.")
-      : "Waiting for the creator to start";
+    $("startGameButton").textContent = gameState.busy ? "Starting…" : (simulated ? "Start Simulated Game" : "Start Game");
+    $("lobbyHint").textContent = simulated
+      ? "Your opponents are fictional players controlled by the simulator."
+      : creator
+        ? (players.length < 2 ? "At least 2 players to start" : "You're the creator. Start when everyone has joined.")
+        : "Waiting for the creator to start";
     $("destroyGameButton").hidden = !creator;
     $("destroyGameButton").disabled = gameState.busy;
   }
@@ -547,6 +559,7 @@
   function renderPlaying(session) {
     const me = meFromSnapshot();
     if (!me) return;
+    $("simulationGameNotice").hidden = session.simulated !== true;
     const gate = roundGate(session);
     const previous = lastPlayingSnapshot;
     const cycle = Number(session.cycle);
@@ -808,9 +821,11 @@
     $("winnerDetail").textContent = incomplete
       ? `The game ended at level ${winner.round || "?"}.`
       : "First player to complete all 31 levels.";
-    $("historyStatus").textContent = session.historyPending
-      ? "Saving the permanent game history…"
-      : "Permanent game history saved.";
+    $("historyStatus").textContent = session.simulated
+      ? "Local simulation only. No permanent game history was created."
+      : session.historyPending
+        ? "Saving the permanent game history…"
+        : "Permanent game history saved.";
 
     $("replayChoices").hidden = incomplete;
     $("incompleteActions").hidden = !incomplete;
@@ -849,6 +864,12 @@
     $("menuDestroyButton").disabled = gameState.busy;
     $("menuAdjustProgressButton").hidden = !(activeSession() && isCreator() && phase === "playing");
     $("menuAdjustProgressButton").disabled = gameState.busy;
+    const simulatedGame = gameState.session?.simulated === true && phase === "playing";
+    $("menuSimulatorPauseButton").hidden = !simulatedGame;
+    if (simulatedGame) {
+      const paused = mp.getSimulatorStatus().paused;
+      $("menuSimulatorPauseButton").textContent = paused ? "Resume simulated players" : "Pause simulated players";
+    }
   }
 
   async function syncWakeLock() {
@@ -1052,6 +1073,11 @@
   $("menuBackdrop").addEventListener("click", () => showMenu(false));
   $("menuReturnButton").addEventListener("click", () => showMenu(false));
   $("menuAdjustProgressButton").addEventListener("click", () => { showMenu(false); openProgressAdjustments(); });
+  $("menuSimulatorPauseButton").addEventListener("click", () => {
+    const paused = mp.setBotsPaused(!mp.getSimulatorStatus().paused);
+    setLocalNotice(paused ? "Simulated players paused." : "Simulated players resumed.");
+    showMenu(false);
+  });
   $("menuHomeButton").addEventListener("click", () => { showMenu(false); showView("home"); });
   $("leaderboardDetails").addEventListener("toggle", () => { fitGameplay(); });
   window.addEventListener("resize", fitGameplay);
@@ -1115,6 +1141,18 @@
 
   $("createGameButton").addEventListener("click", () => { setLocalNotice(""); showView("create"); $("createName").focus(); });
   $("joinGameButton").addEventListener("click", () => { setLocalNotice(""); showView("join"); $("joinName").focus(); });
+  $("startSimulatorButton").addEventListener("click", async () => {
+    const totalPlayers = Number($("simPlayerCount").value);
+    const playerName = $("simPlayerName").value.trim() || "You";
+    try {
+      setLocalNotice("");
+      await mp.createSimulation(playerName, totalPlayers);
+      view = "home";
+      render();
+    } catch (error) {
+      setLocalNotice(error.message);
+    }
+  });
   document.querySelectorAll("[data-go-home]").forEach(button => button.addEventListener("click", () => showView("home")));
   $("createForm").addEventListener("submit", submitCreate);
   $("joinForm").addEventListener("submit", submitJoin);
@@ -1259,10 +1297,12 @@
       else if (!resumed) render();
     }).catch(error => setLocalNotice(error.message));
   } else {
-    // Isolation-only phase: no real invitations, auto-reconnect or multiplayer
-    // entry until a local simulator is explicitly wired into the shared engine.
+    // The same application UI is driven by a local-only simulator on development.
+    // Real Create/Join and saved-session reconnect remain unavailable here.
     $("developmentNotice").textContent = window.DREnvironment?.blockedMessage || "Production backend access is blocked on this origin.";
     $("developmentNotice").hidden = false;
+    $("homeActions").hidden = true;
+    $("simulatorPanel").hidden = false;
     $("createGameButton").disabled = true;
     $("joinGameButton").disabled = true;
   }
