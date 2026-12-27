@@ -578,3 +578,8 @@ If the backend API changes, update this README and `js/multiplayer.js` together.
 ### Golden Raceway — artwork pass 01 (Development Environment)
 
 Portrait-first arena artwork, gold-trimmed score and action controls, official transparent logo, and a decorative dice platform. The primary/secondary dice settings and existing countdown, overlays and game rules are retained. The brief round-opening dice movement is cosmetic only. Development indicators remain environment-controlled. CSS/JS/images cache revisions: 6/7/2. The prior commit is the full rollback point.
+
+
+### Golden Raceway — artwork pass 03 (Development Environment)
+
+Pass 02 was not deployed; this update replaces Pass 01 directly. The arena uses high-resolution raster artwork (an optimized WebP embedded inside the existing `golden-raceway-arena.svg` filename to avoid orphaned assets). The live controls and dice remain independent of the scene. A single portrait stage is used on phones, tablets, desktops and rotated screens, with blurred decorative side fill on wider displays. Smaller screens scroll instead of shrinking fonts. Fullscreen portrait lock is attempted only where supported by the browser; gameplay remains available if unsupported. Round announcements are anchored to the dice field and completion/round-over/countdown banners do not compete. Existing color settings, countdown timing, production backend selection, standalone and game rules are unchanged. CSS/JS/images cache revisions: 7/8/3.

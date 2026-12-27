@@ -1,4 +1,4 @@
-/* Golden Raceway, portrait artwork pass 01. Loaded after Casino-polish.css. */
+/* Golden Raceway, portrait artwork pass 03. Loaded after Casino-polish.css. */
 :root { --race-metal: 0 0 0 1px #6b3308, 0 0 0 3px #f5bd44, 0 0 0 4px #fff0ad, inset 0 1px 2px #fff1ae9c, 0 5px 12px #000b; }
 .topbar { border-bottom: 2px solid #dca239; box-shadow: 0 2px 10px #0009, 0 0 12px #f4af3940; grid-template-columns: minmax(44px,1fr) auto minmax(44px,1fr); gap: 6px; padding-inline: max(10px,env(safe-area-inset-left)) max(10px,env(safe-area-inset-right)); }
 .brand-mini img { width: auto; height: clamp(46px,8dvh,72px); max-width: 105px; object-fit: contain; border-radius: 0; filter: drop-shadow(0 2px 3px #000); }
@@ -6,7 +6,7 @@
 .topbar .icon-button, #leaveGameButton { border-color:#efbe51; box-shadow: inset 0 1px 2px #fff5b363,0 0 0 1px #70400c,0 3px 8px #0009; }
 .topbar-actions {gap:6px}
 #leaveGameButton { font-size: 11px; line-height:1.15; min-width:0; padding: 6px 8px; max-width:78px; }
-body:has(#playingScreen:not([hidden])) { background: #06112b url('../assets/images/golden-raceway-arena.svg?images=2') center center / cover no-repeat fixed; }
+body:has(#playingScreen:not([hidden])) { background: #06112b url('../assets/images/golden-raceway-arena.svg?images=3') center center / cover no-repeat fixed; }
 body:has(#playingScreen:not([hidden]))::after { border-color:#d9a74377; box-shadow:inset 0 0 14px #e4ac2d25; }
 #playingScreen { max-width:680px; margin-inline:auto; gap:clamp(10px,1.8dvh,19px); }
 body.fit-gameplay #playingScreen { gap:clamp(9px,1.5dvh,17px); }
@@ -22,7 +22,7 @@ body.fit-gameplay #playingScreen { gap:clamp(9px,1.5dvh,17px); }
 #playingScreen .progress-track {height:6px; box-shadow:0 0 0 1px #98703b;}
 #playingScreen .progress-track span { background:linear-gradient(180deg,#fff5b0,#ffca4e 45%,#c77a0a); }
 #playingScreen .dice-board { isolation:isolate; background:none; border-radius:0; box-shadow:none; padding:5px 5px 28px; gap:clamp(7px,1.7vw,12px); margin-block:0; }
-#playingScreen .dice-board::before { content:""; position:absolute; z-index:-1; left:-3%; right:-3%; bottom:0; height:45%; background:url('../assets/images/golden-raceway-platform.svg?images=2') center bottom / 100% 100% no-repeat; filter:drop-shadow(0 6px 8px #0009); pointer-events:none; }
+#playingScreen .dice-board::before { content:""; position:absolute; z-index:-1; left:-3%; right:-3%; bottom:0; height:45%; background:url('../assets/images/golden-raceway-platform.svg?images=3') center bottom / 100% 100% no-repeat; filter:drop-shadow(0 6px 8px #0009); pointer-events:none; }
 #playingScreen .die { border-radius:19%; border-color:#e6f9ff; background-image:linear-gradient(145deg,#fff9 0%,#fff3 19%,transparent 38%,#0001 62%,#0005 100%); box-shadow:inset 0 2px 3px #ffffffe0,inset 2px 0 3px #fff6,inset 0 -4px 5px #0006,0 0 0 1px #1b93df,0 0 0 3px #4fe2ff,0 0 9px #00aaffbd,0 7px 10px #000a; }
 #playingScreen .pip { background:radial-gradient(circle at 65% 65%,#253448,#080d17 70%,#000); box-shadow:inset 0 1px 2px #000c,0 1px 0 #ffffff60; }
 #playingScreen .leaderboard { border:1px solid #f2bd51; box-shadow:var(--race-metal); border-radius:20px; background:#081a35f5; margin:0 3px; width:calc(100% - 6px); }
@@ -40,4 +40,91 @@ body.fit-gameplay #playingScreen { gap:clamp(9px,1.5dvh,17px); }
 .round-stamp::before,.round-stamp::after { background:linear-gradient(90deg,transparent,#ffcf66,#fff6d1,#ffcf66,transparent);box-shadow:0 0 8px #f9bf53; }
 @media (max-width:600px) { #app { padding-inline:13px; } .topbar .icon-button {width:38px;height:42px;} .topbar {min-height:60px;} }
 @media (max-width:350px) { #playingScreen .screen-heading {gap:9px;} #playingScreen .screen-heading h1 {font-size:17px;} #playingScreen .dice-board {gap:6px;} .brand-mini img {max-width:80px;} }
-@media (orientation:landscape) and (max-height:560px) { #playingScreen {max-width:none;} #playingScreen .game-status {margin-top:0;} #playingScreen .dice-board {padding-bottom:17px;} .brand-mini img {height:40px;} body.fit-gameplay #playingScreen .simulator-inline-note {grid-column:1/-1;} }
+
+/* Pass 03: raster scene, one portrait stage on every viewport. */
+:root {
+  --race-stage-width: 480px;
+  --race-art: url('../assets/images/golden-raceway-arena.svg?images=3');
+  --race-metal: 0 0 0 1px #774006, 0 0 0 2px #f7b62f, 0 0 0 3px #fff0a2, 0 0 0 4px #b87512, inset 0 1px 3px #fff4b8a0, 0 4px 8px #000a, 0 0 13px #ffad2938;
+}
+html { background:#030b1c; }
+html::before { content:""; position:fixed; inset:-28px; z-index:-1; background:var(--race-art) center 55% / cover no-repeat; filter:blur(30px) brightness(.46) saturate(1.15); pointer-events:none; }
+body, body:has(#playingScreen:not([hidden])) {
+  position:relative; z-index:0; width:100%; max-width:var(--race-stage-width); margin-inline:auto;
+  min-height:100vh; min-height:100dvh; height:auto; overflow:visible;
+  background:#04132c var(--race-art) center / 100% 100% no-repeat;
+  box-shadow:0 0 40px 12px #0008;
+}
+body.fit-gameplay { height:auto; min-height:100vh; min-height:100dvh; overflow:visible; }
+body::after, body:has(#playingScreen:not([hidden]))::after { inset:3px max(3px,calc((100vw - var(--race-stage-width))/2 + 3px)); border:1px solid #f8c24b80; border-radius:15px; box-shadow:inset 0 0 9px #ffd36b44; }
+#app,body.fit-gameplay #app { width:100%; max-width:var(--race-stage-width); flex:1 0 auto; min-height:0; padding:12px 16px max(80px,12dvh); align-items:stretch; }
+#playingScreen,body.fit-gameplay #playingScreen { width:100%; max-width:none; flex:0 0 auto; display:flex; flex-direction:column; align-items:stretch; gap:12px; margin:0 auto; }
+.topbar { min-height:70px; padding:7px 12px; gap:5px; grid-template-columns:minmax(42px,1fr) auto minmax(42px,1fr); background:linear-gradient(180deg,#09254ce8,#030d22f5 68%,#08224bf5); border-bottom:2px solid #ffcf60; box-shadow:0 2px 9px #ffb63170,0 0 12px #008bff70; }
+.brand-mini img { height:59px; max-width:90px; }
+.topbar .icon-button { width:42px; height:44px; box-shadow:0 0 0 1px #ffce66,inset 0 1px 2px #fff5b36b,0 3px 7px #000a; }
+#leaveGameButton { font-size:13px; line-height:1.12; min-height:43px; max-width:77px; padding:6px 8px; box-shadow:0 0 0 1px #ffc75b,inset 0 1px 2px #ffe4a58a,0 3px 8px #000a; }
+#playingScreen .simulator-inline-note { font-size:12px; padding:3px 10px; line-height:1.2; margin:0 auto; }
+#playingScreen .screen-heading { margin:2px 3px 0; gap:12px; align-items:stretch; }
+#playingScreen .screen-heading > div { padding:7px 3px; border-radius:11px; min-height:52px; background:linear-gradient(155deg,#1c4581,#04132d 58%,#0a2452); }
+#playingScreen .screen-heading h1 { font-size:clamp(19px,5.8vw,28px); line-height:1.12; white-space:normal; }
+#playingScreen .screen-heading .eyebrow { font-size:14px; line-height:1.1; margin:0 0 3px; }
+#playingScreen .screen-heading .upcoming-round #groupRoundLabel { font-size:.78em; }
+/* A compact central status card: the gold columns remain visible on either side. */
+#playingScreen .game-status,body.fit-gameplay #playingScreen>.game-status { align-self:center; width:86%; margin:8px auto 0; padding:8px 11px; display:grid; grid-template-rows:auto 7px; gap:7px; background:linear-gradient(170deg,#06162de8,#041228ed); border:1px solid #f5c4649c; border-radius:12px; }
+#playingScreen .game-status>.game-message-slot { height:auto; min-height:2.5em; display:grid; grid-template:1fr/minmax(0,1fr); }
+#playingScreen .game-status #doneSummary { height:auto; min-height:2.5em; font-size:16px; line-height:1.23; font-weight:650; }
+#playingScreen .not-ready-yet { font-size:16px; line-height:1.2; }
+#playingScreen .not-ready-yet strong { font-size:16px; }
+#playingScreen .progress-track {height:7px; box-shadow:0 0 0 1px #b68a42;}
+/* Keep the two-by-five grid separate from the lighting artwork. */
+#playingScreen .dice-board,body.fit-gameplay #playingScreen>.dice-board { width:100%; max-width:none; margin:0 auto; padding:5px 4px 36px; gap:10px; flex:none; }
+#playingScreen .dice-board::before { left:-3%; right:-3%; height:47%; bottom:0; filter:drop-shadow(0 5px 7px #000b) drop-shadow(0 0 6px #f5b53c90); }
+#playingScreen .die,body.fit-gameplay #playingScreen .die { max-width:none; min-width:0; box-shadow:inset 0 2px 3px #ffffffe0,inset 2px 0 3px #fff6,inset 0 -5px 6px #0006,0 0 0 1px #0062c9,0 0 0 3px #42d9ff,0 0 10px #00b7ffdd,0 7px 12px #000b; }
+#playingScreen .leaderboard { margin:0 3px; }
+#playingScreen .leaderboard summary,body.fit-gameplay #playingScreen .leaderboard summary { padding:11px 12px; min-height:44px; gap:7px; font-size:19px; }
+#playingScreen .leaderboard summary .muted { font-size:15px; }
+#playingScreen .leaderboard .player-name { font-size:16px; }
+#playingScreen .leaderboard .player-meta { font-size:15px; }
+#playingScreen .leaderboard .mini-badge { font-size:13px; }
+#playingScreen .leaderboard[open] summary { position:static; }
+#playingScreen .game-action-row { gap:0; }
+#playingScreen .game-action-row.tie-active { gap:12px; }
+#playingScreen .game-action-row>.button,body.fit-gameplay #playingScreen .game-action-row>.button { min-height:54px; font-size:clamp(18px,4.8vw,24px); padding-block:9px; }
+#playingScreen .game-action-row>.done-button[data-action-state="waiting"] { font-size:17px; }
+#playingScreen .game-action-row>.done-button[data-action-state="countdown"] { font-size:19px; }
+#playingScreen .game-action-row>.done-button[data-action-state="done"] { background:linear-gradient(180deg,#a4ff3b,#58cf05 17%,#159200 48%,#075700 84%,#258700); box-shadow:var(--race-metal),0 0 18px #ffba4180,inset 0 2px 3px #e5ffc8; }
+#playingScreen .game-action-row.tie-active>.tie-button { font-size:18px; padding-inline:4px; }
+#playingScreen .game-footnote,body.fit-gameplay #playingScreen .game-footnote { min-height:0; height:auto; font-size:15px; line-height:1.35; padding:2px 9px; text-shadow:0 2px 4px #000,0 0 7px #000; }
+#playingScreen .game-footnote:empty { display:none; }
+body.fit-gameplay #appNotice,.app-notice { height:auto; min-height:0; max-height:none; font-size:14px; padding:6px 12px; background:#06152de8; }
+body.fit-gameplay #appNotice:empty,#appNotice:empty { display:none; }
+/* One announcement at a time. All primary overlays share the board center. */
+.round-over-overlay,.countdown-overlay { inset:auto 0 auto; top:var(--race-overlay-y,50%); transform:translateY(-50%); width:min(100%,var(--race-stage-width)); height:clamp(205px,54vw,290px); margin-inline:auto; padding:0; display:grid; place-items:center; overflow:visible; }
+.round-over-overlay span { font-size:clamp(23px,7vw,33px); max-width:94%; }
+.countdown-stage { width:clamp(205px,54vw,290px); max-width:80%; }
+.round-stamp { font-size:var(--stamp-size,26px); max-width:min(88vw,410px); transform:translate(-50%,-50%) rotate(-9deg); }
+.round-glow { inset:3px max(3px,calc((100vw - var(--race-stage-width))/2 + 3px)); }
+body:has(#roundOverOverlay:not([hidden])) .completed-stamp,body:has(#countdownOverlay:not([hidden])) .completed-stamp { visibility:hidden; }
+body:has(#roundOverOverlay:not([hidden])) .round-stamp,body:has(#countdownOverlay:not([hidden])) .round-stamp,body:has(#diceBoard.is-completed) .round-stamp { visibility:hidden; }
+/* Retain portrait composition even when the physical device rotates. */
+@media (orientation:landscape) and (max-height:560px) {
+  .home-screen { display:flex; flex-direction:column; align-items:center; gap:15px; }
+  .hero-logo { width:min(64vw,260px); max-height:none; }
+  .home-actions { display:grid; grid-template-columns:1fr; }
+  #app,body.fit-gameplay #app { padding-bottom:85px; }
+  #playingScreen,body.fit-gameplay #playingScreen { display:flex; flex-direction:column; }
+}
+@media (max-width:360px) {
+  #app,body.fit-gameplay #app { padding-inline:12px; }
+  #playingScreen .screen-heading { gap:10px; }
+  #playingScreen .screen-heading h1 { font-size:19px; }
+  #playingScreen .screen-heading .eyebrow { font-size:13px; }
+  #playingScreen .game-status,body.fit-gameplay #playingScreen>.game-status { width:89%; }
+  #playingScreen .dice-board,body.fit-gameplay #playingScreen>.dice-board { gap:8px; padding-bottom:30px; }
+  #playingScreen .leaderboard summary,body.fit-gameplay #playingScreen .leaderboard summary { font-size:17px; }
+  #playingScreen .leaderboard summary .muted { font-size:14px; }
+  .topbar { padding-inline:9px; }
+  .topbar .icon-button { width:38px; }
+  .brand-mini img { max-width:77px; }
+  #leaveGameButton { font-size:12px; max-width:66px; }
+}

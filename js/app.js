@@ -498,19 +498,9 @@
       const stamp = document.createElement("div");
       stamp.className = "round-stamp";
       stamp.textContent = `NEW ROUND ${gameState.session.cycle}`;
-      // Keep the gold announcement in the status area above the dice, even
-      // on a short screen. Only the blue perimeter glow spans the viewport.
-      const status = $("playingScreen").querySelector(".game-status").getBoundingClientRect();
-      const board = $("diceBoard").getBoundingClientRect();
-      const top = Math.max(0, status.top);
-      const bottom = Math.min(innerHeight, status.bottom, board.top - 4);
-      if (bottom - top >= 42) {
-        stamp.style.setProperty("--stamp-y", `${(top + bottom) / 2}px`);
-        stamp.style.setProperty("--stamp-size", `${Math.min(36, (bottom - top) / 3.4, status.width / 10)}px`);
-        effect.append(outline, stamp);
-      } else {
-        effect.append(outline);
-      }
+      // One visual stage for round announcements, separate from readable status text.
+      stamp.style.setProperty("--stamp-size", "26px");
+      effect.append(outline, stamp);
     } else {
       const rect = $("levelNumber").getBoundingClientRect();
       const x = rect.left + rect.width / 2;
@@ -596,6 +586,7 @@
     const released = roundOver && !holding ? roundOver : null;
     if (released) roundOver = null;
     $("roundOverOverlay").hidden = !holding;
+    if (holding) $("gameEffects").querySelector(".effect-round")?.remove();
     if (lastLeaderboardGameId !== session.gameId || lastLeaderboardCycle !== session.cycle ||
         (gate === "open" && lastLeaderboardGate !== "open")) {
       $("leaderboardDetails").open = false;
@@ -921,32 +912,27 @@
     }
   }
 
+  function positionGameOverlays() {
+    if ($("playingScreen").hidden) return;
+    const board = $("diceBoard").getBoundingClientRect();
+    const center = board.top + Math.max(0, board.height - 30) / 2;
+    document.body.style.setProperty("--race-overlay-y", `${center}px`);
+    const stamp = $("gameEffects").querySelector(".round-stamp");
+    if (stamp) {
+      stamp.style.setProperty("--stamp-y", `${center}px`);
+      stamp.style.setProperty("--stamp-size", `${Math.min(30, board.width / 13)}px`);
+    }
+  }
+
   function fitGameplay() {
     const screen = $("playingScreen");
-    const app = $("app");
-    const compact = !screen.hidden && !$("leaderboardDetails").open;
-    document.body.classList.toggle("fit-gameplay", compact);
+    // Do not shrink the game or small text to fit a short/rotated display.
+    // A single portrait layout can scroll naturally on every device.
+    document.body.classList.toggle("fit-gameplay", !screen.hidden && !$("leaderboardDetails").open);
     screen.style.removeProperty("zoom");
     screen.style.removeProperty("width");
-    const message = $("doneSummary");
-    message.style.removeProperty("font-size");
-    if (!message.hidden && !screen.hidden) {
-      let font = parseFloat(getComputedStyle(message).fontSize);
-      while (message.scrollHeight > message.clientHeight + 1 && font > 9) {
-        font -= .5;
-        message.style.fontSize = `${font}px`;
-      }
-    }
-    if (!compact) return;
-    const styles = getComputedStyle(app);
-    const available = Math.max(1, app.clientHeight - parseFloat(styles.paddingTop) - parseFloat(styles.paddingBottom));
-    const width = app.clientWidth - parseFloat(styles.paddingLeft) - parseFloat(styles.paddingRight);
-    const natural = screen.scrollHeight;
-    if (natural > available && width > 0) {
-      screen.style.width = `${width}px`;
-      screen.style.zoom = String(Math.min(1, available / natural));
-    }
-    window.scrollTo(0, 0);
+    $("doneSummary").style.removeProperty("font-size");
+    positionGameOverlays();
   }
 
   function render() {
@@ -1103,6 +1089,7 @@
   $("menuHomeButton").addEventListener("click", () => { showMenu(false); showView("home"); });
   $("leaderboardDetails").addEventListener("toggle", () => { fitGameplay(); });
   window.addEventListener("resize", fitGameplay);
+  window.addEventListener("scroll", positionGameOverlays, { passive: true });
   window.visualViewport?.addEventListener("resize", fitGameplay);
   function updateSoundButton() {
     $("menuSoundButton").textContent = `Sound: ${sound.enabled ? "On" : "Off"}`;
@@ -1263,8 +1250,14 @@
 
   $("fullscreenButton").addEventListener("click", async () => {
     try {
-      if (document.fullscreenElement) await document.exitFullscreen();
-      else await document.documentElement.requestFullscreen();
+      if (document.fullscreenElement) {
+        try { screen.orientation?.unlock?.(); } catch {}
+        await document.exitFullscreen();
+      } else {
+        await document.documentElement.requestFullscreen();
+        // Supported mobile browsers can lock portrait in full screen; others keep the portrait column.
+        try { await screen.orientation?.lock?.("portrait"); } catch {}
+      }
     } catch {
       setLocalNotice("Full screen is not supported by this browser. You can still play normally.");
     }
