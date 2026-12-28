@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 480" fill="none">
+  <defs>
+    <filter id="beamBlur" x="-45%" y="-45%" width="190%" height="190%"><feGaussianBlur stdDeviation="7"/></filter>
+    <filter id="streakBlur" x="-45%" y="-45%" width="190%" height="190%"><feGaussianBlur stdDeviation="2.4"/></filter>
+  </defs>
+
+  <!-- Broad, asymmetrical light fans. Each beam has a different origin,
+       reach and width so the effect is not a rotating or evenly spaced wheel. -->
+  <g filter="url(#beamBlur)">
+    <path d="M226 220 C181 176 106 84 20 8 C108 82 190 172 236 218 Z" fill="#ffd66e" opacity=".30"/>
+    <path d="M239 212 C224 150 205 72 178 0 C217 72 247 151 246 215 Z" fill="#ffe5a0" opacity=".24"/>
+    <path d="M250 219 C291 165 365 89 454 28 C374 112 300 184 256 228 Z" fill="#ffd36a" opacity=".25"/>
+    <path d="M260 237 C325 218 401 207 480 202 C400 223 329 242 261 246 Z" fill="#ffe7a3" opacity=".25"/>
+    <path d="M257 252 C320 293 397 359 470 450 C386 379 306 314 250 259 Z" fill="#ffd36a" opacity=".29"/>
+    <path d="M245 261 C269 326 298 403 321 480 C288 407 252 327 239 262 Z" fill="#ffe7a3" opacity=".23"/>
+    <path d="M230 258 C190 319 164 401 139 480 C163 399 198 319 236 253 Z" fill="#ffd36a" opacity=".27"/>
+    <path d="M219 248 C160 279 83 342 10 418 C88 333 162 270 222 241 Z" fill="#ffe7a3" opacity=".24"/>
+    <path d="M216 239 C145 243 67 255 0 266 C76 247 151 229 217 233 Z" fill="#ffd36a" opacity=".25"/>
+    <path d="M219 226 C165 187 92 129 18 66 C101 124 174 184 225 222 Z" fill="#ffe7a3" opacity=".22"/>
+    <path d="M252 211 C278 149 309 75 354 8 C321 83 282 157 248 216 Z" fill="#ffd36a" opacity=".20"/>
+    <path d="M233 265 C209 327 196 398 186 470 C189 390 205 322 239 261 Z" fill="#ffe7a3" opacity=".18"/>
+  </g>
+
+  <!-- Uneven fine rays add definition without creating a circular rim. -->
+  <g stroke-linecap="round" filter="url(#streakBlur)">
+    <path d="M229 221 C180 171 111 92 42 28" stroke="#fff0b0" stroke-width="5" opacity=".44"/>
+    <path d="M240 211 C225 148 214 76 198 16" stroke="#ffe3a0" stroke-width="3" opacity=".48"/>
+    <path d="M252 220 C306 161 370 101 431 50" stroke="#fff0b0" stroke-width="4" opacity=".38"/>
+    <path d="M263 238 C335 221 404 218 475 219" stroke="#ffe5a2" stroke-width="3" opacity=".48"/>
+    <path d="M258 253 C320 302 382 357 443 425" stroke="#fff0b0" stroke-width="5" opacity=".40"/>
+    <path d="M245 264 C269 335 286 402 301 465" stroke="#ffe5a2" stroke-width="3" opacity=".44"/>
+    <path d="M228 260 C187 329 169 392 150 453" stroke="#fff0b0" stroke-width="4" opacity=".40"/>
+    <path d="M218 248 C150 286 91 335 32 394" stroke="#ffe5a2" stroke-width="3" opacity=".46"/>
+    <path d="M215 238 C144 239 76 246 8 256" stroke="#fff0b0" stroke-width="4" opacity=".36"/>
+    <path d="M220 225 C166 188 100 140 35 88" stroke="#ffe5a2" stroke-width="2.6" opacity=".43"/>
+    <path d="M250 212 C287 145 317 82 338 28" stroke="#fff0b0" stroke-width="3" opacity=".38"/>
+    <path d="M235 266 C215 334 208 402 201 458" stroke="#ffe5a2" stroke-width="2.4" opacity=".36"/>
+  </g>
+
+  <!-- Small glints are deliberately scattered, not arranged on a circle. -->
+  <g fill="#fff0b4">
+    <circle cx="73" cy="96" r="2.4" opacity=".72"/>
+    <circle cx="411" cy="132" r="2.8" opacity=".68"/>
+    <circle cx="423" cy="363" r="2.1" opacity=".74"/>
+    <circle cx="105" cy="385" r="2.5" opacity=".62"/>
+    <circle cx="306" cy="31" r="1.9" opacity=".7"/>
+    <circle cx="25" cy="256" r="1.8" opacity=".6"/>
+    <circle cx="350" cy="445" r="1.7" opacity=".58"/>
+  </g>
+</svg>

@@ -44,6 +44,9 @@ dice-race/
 │       ├── dice-race-logo.webp
 │       ├── favicon-32.png
 │       ├── apple-touch-icon.png
+│       ├── golden-raceway-foreground.webp  # Approved bottom foreground artwork
+│       ├── golden-raceway-foreground-glow-mask.png  # Pass 08 mask for the real ribbon lighting
+│       ├── golden-raceway-winner-rays.svg  # Pass 08 winner celebration rays
 │       ├── icon-192.png
 │       ├── icon-512.png
 │       ├── icon-maskable-512.png
@@ -86,6 +89,9 @@ dice-race/
 | `assets/images/apple-touch-icon.png` | iOS home-screen icon |
 | `assets/images/icon-192.png`, `icon-512.png` | Android/Chrome install icons |
 | `assets/images/icon-maskable-512.png` | Android adaptive/maskable install icon |
+| `assets/images/golden-raceway-foreground.webp` | Approved lower foreground scene, including the original dice and illuminated floor ribbons |
+| `assets/images/golden-raceway-foreground-glow-mask.png` | Pass 08 transparent mask that confines animated light to the original foreground ribbons |
+| `assets/images/golden-raceway-winner-rays.svg` | Pass 08 irregular gold beams used behind the winner trophy |
 | `assets/images/countdown/` | Gold countdown numerals, blue orbital energy texture and sparkle overlay assets |
 | `manifest.webmanifest` | Web app identity, launch behavior, and install icons |
 | `standalone/index.html` | Original standalone scorecard page |
@@ -111,7 +117,7 @@ dice-race/
 | `manifest` | `manifest.webmanifest` | The web app manifest changes |
 | `other` | Any unclassified resource path | A resource type not covered above changes |
 
-**Current revisions:** `css: "5"`, `js: "5"`, `images: "1"`, `countdown: "1"`, `audio: "1"`, `manifest: "1"`, `other: "1"`.
+**Current revisions:** `css: "12"`, `js: "9"`, `images: "5"`, `countdown: "1"`, `audio: "1"`, `manifest: "1"`, `other: "1"`.
 
 **Update procedure:** In `index.html`, increment only the relevant value in `cacheRevisions` (for example, change `css: "4"` to `css: "5"` after the next stylesheet edit). Leave every other category unchanged. Each category has its own counter; never alternate between old values or reuse a previous value. If a new asset type is introduced, add its extension/path detection and its own revision key. Load frontend files through `DRVersion.asset(path)` so the correct category is applied automatically.
 
@@ -601,3 +607,13 @@ Pass 06 revised adds subtle gold pulse/glint effects and a redesigned Golden Rac
 ## Golden Raceway Pass 07
 
 Pass 07 builds on the revised Pass 06 visual package. It adds a trophy-only winner mark with continuously rotating gold rays, a traveling glow that follows the lower foreground swooshes, a continuous header-line gleam, stronger ongoing gold trim pulses, and alternating bright/soft marquee lighting across the existing dice platform bulbs. These are decorative-only changes; game rules, player state, backend behavior, layout structure, and sound are unchanged. The CSS cache revision is incremented to 11.
+
+
+## Golden Raceway Pass 08
+
+- Stabilizes mobile menus and dialogs by preventing gameplay viewport fitting while a modal, dialog, or menu is open, then recalculating after it closes.
+- Clips interaction sparkles to the visible viewport and keeps their scatter inside the screen edges so they cannot create horizontal page overflow.
+- Replaces the approximate footer light strokes with a glow layer masked to the actual gold and blue ribbon pixels in the approved foreground artwork. The existing foreground image remains unchanged and keeps its filename.
+- Replaces the rotating circular winner fan with irregular, varied gold beams and a soft central glow. The trophy remains visible and gently brightens without fading out.
+- No game rules, backend behavior, player progress, or sound behavior changed.
+- New assets are `assets/images/golden-raceway-foreground-glow-mask.png` and `assets/images/golden-raceway-winner-rays.svg`; the existing foreground image and its filename are unchanged.

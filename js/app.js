@@ -124,7 +124,7 @@
     return min + Math.random() * (max - min);
   }
 
-  function makeActionSparkleParticles() {
+  function makeActionSparkleParticles(clientX, clientY) {
     const particles = [];
     const particleCount = 8;
 
@@ -133,8 +133,15 @@
       let point = null;
 
       for (let attempt = 0; attempt < 40; attempt += 1) {
-        const x = Math.round(randomBetween(-132, 132));
-        const y = Math.round(randomBetween(-112, 112));
+        const size = Math.round(randomBetween(64, 80));
+        const inset = size / 2 + 12;
+        const minX = Math.max(-132, inset - clientX);
+        const maxX = Math.min(132, window.innerWidth - inset - clientX);
+        const minY = Math.max(-112, inset - clientY);
+        const maxY = Math.min(112, window.innerHeight - inset - clientY);
+        if (minX > maxX || minY > maxY) continue;
+        const x = Math.round(randomBetween(minX, maxX));
+        const y = Math.round(randomBetween(minY, maxY));
         const distance = Math.hypot(x, y);
 
         if (distance < 34 || distance > 154) continue;
@@ -145,15 +152,22 @@
         );
         if (overlaps) continue;
 
-        point = { x, y };
+        point = { x, y, size };
         break;
       }
 
       // A fallback keeps the burst complete even in an unusually unlucky random draw.
       if (!point) {
+        const size = 64;
+        const inset = size / 2 + 12;
+        const minX = Math.max(-132, inset - clientX);
+        const maxX = Math.min(132, window.innerWidth - inset - clientX);
+        const minY = Math.max(-112, inset - clientY);
+        const maxY = Math.min(112, window.innerHeight - inset - clientY);
         point = {
-          x: Math.round(randomBetween(-120, 120)),
-          y: Math.round(randomBetween(-105, 105))
+          x: Math.round((minX <= maxX ? randomBetween(minX, maxX) : window.innerWidth / 2 - clientX)),
+          y: Math.round((minY <= maxY ? randomBetween(minY, maxY) : window.innerHeight / 2 - clientY)),
+          size
         };
       }
 
@@ -164,7 +178,7 @@
         ...point,
         midX: Math.round(point.x * midFactorX),
         midY: Math.round(point.y * midFactorY),
-        size: Math.round(randomBetween(64, 80)),
+        size: point.size || 64,
         delay: Math.round(randomBetween(0, 145)),
         duration: Math.round(randomBetween(690, 960)),
         brightness: randomBetween(2.05, 2.5).toFixed(2),
@@ -204,7 +218,7 @@
     burst.style.top = `${clientY}px`;
 
     const sparkleUrl = window.DRVersion.asset("assets/images/countdown/countdown-sparkle.png");
-    const particles = makeActionSparkleParticles();
+    const particles = makeActionSparkleParticles(clientX, clientY);
     let remaining = particles.length;
 
     for (const particle of particles) {
@@ -295,7 +309,10 @@
     $("appMenu").setAttribute("aria-hidden", String(!open));
     $("appMenu").inert = !open;
     if (open) $("closeMenuButton").focus();
-    else $("menuButton").focus();
+    else {
+      $("menuButton").focus();
+      window.requestAnimationFrame(fitGameplay);
+    }
   }
 
   function openQrOverlay() {
@@ -311,6 +328,7 @@
   function closeQrOverlay() {
     $("qrOverlay").hidden = true;
     $("enlargeQrButton").focus();
+    window.requestAnimationFrame(fitGameplay);
   }
 
   function renderPlayerList(container, players, allowRemove) {
@@ -405,19 +423,14 @@
     $("destroyGameButton").disabled = gameState.busy;
   }
 
-  let diceVisualKey = null;
-
   function renderDice(values, round, completed = false) {
     const board = $("diceBoard");
+    board.replaceChildren();
     board.classList.toggle("is-completed", completed);
     board.setAttribute("aria-label", completed ? "Completed dice combination" : "Your dice for this level");
     const saved = storage.load();
     const primary = saved.primaryColor || storage.defaultPrimary;
     const secondary = saved.secondaryColor || storage.defaultSecondary;
-    const visualKey = JSON.stringify([values, round, completed, primary, secondary]);
-    if (visualKey === diceVisualKey) return;
-    diceVisualKey = visualKey;
-    board.replaceChildren();
     board.style.setProperty("--die-primary", primary);
     board.style.setProperty("--die-secondary", secondary);
     for (const value of values || []) {
@@ -498,9 +511,19 @@
       const stamp = document.createElement("div");
       stamp.className = "round-stamp";
       stamp.textContent = `NEW ROUND ${gameState.session.cycle}`;
-      // One visual stage for round announcements, separate from readable status text.
-      stamp.style.setProperty("--stamp-size", "26px");
-      effect.append(outline, stamp);
+      // Keep the gold announcement in the status area above the dice, even
+      // on a short screen. Only the blue perimeter glow spans the viewport.
+      const status = $("playingScreen").querySelector(".game-status").getBoundingClientRect();
+      const board = $("diceBoard").getBoundingClientRect();
+      const top = Math.max(0, status.top);
+      const bottom = Math.min(innerHeight, status.bottom, board.top - 4);
+      if (bottom - top >= 42) {
+        stamp.style.setProperty("--stamp-y", `${(top + bottom) / 2}px`);
+        stamp.style.setProperty("--stamp-size", `${Math.min(36, (bottom - top) / 3.4, status.width / 10)}px`);
+        effect.append(outline, stamp);
+      } else {
+        effect.append(outline);
+      }
     } else {
       const rect = $("levelNumber").getBoundingClientRect();
       const x = rect.left + rect.width / 2;
@@ -533,22 +556,6 @@
     }
     layer.append(effect);
     setTimeout(() => effect.remove(), 2400);
-  }
-
-  // Cosmetic only: authoritative dice values and round timing remain unchanged.
-  function animateRoundDice() {
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    $("diceBoard").querySelectorAll(".die").forEach((die, index) => {
-      if (!die.animate) return;
-      const direction = index % 2 ? -1 : 1;
-      die.animate([
-        { transform: "translate(0,0) rotate(0deg)" },
-        { transform: `translate(${direction * 2}px,-5px) rotate(${direction * 7}deg)` },
-        { transform: `translate(${-direction * 2}px,2px) rotate(${-direction * 5}deg)` },
-        { transform: `translate(0,-2px) rotate(${direction * 2}deg)` },
-        { transform: "translate(0,0) rotate(0deg)" }
-      ], { duration: 410, delay: index % 5 * 22, easing: "ease-out" });
-    });
   }
 
   function countdownSeconds(session) {
@@ -586,7 +593,6 @@
     const released = roundOver && !holding ? roundOver : null;
     if (released) roundOver = null;
     $("roundOverOverlay").hidden = !holding;
-    if (holding) $("gameEffects").querySelector(".effect-round")?.remove();
     if (lastLeaderboardGameId !== session.gameId || lastLeaderboardCycle !== session.cycle ||
         (gate === "open" && lastLeaderboardGate !== "open")) {
       $("leaderboardDetails").open = false;
@@ -646,7 +652,7 @@
         sound.play("level");
       }
       if (next.cycle < previous.cycle) $("gameEffects").replaceChildren();
-      if (!holding && gate === "open" && (released || next.cycle > previous.cycle || (next.cycle === previous.cycle && previous.gate !== "open"))) { playEffect("round"); sound.play("round"); animateRoundDice(); }
+      if (!holding && gate === "open" && (released || next.cycle > previous.cycle || (next.cycle === previous.cycle && previous.gate !== "open"))) { playEffect("round"); sound.play("round"); }
     } else {
       $("gameEffects").replaceChildren();
     }
@@ -693,7 +699,7 @@
       : tieAvailable ? "Both remaining players must choose Tie."
       : unfinished.length === 2 && finalRoundPending ? "Final level: first Done wins."
       : me.done ? "Wait for the next round."
-      : "";
+      : "One player repeats their level.";
     const overlay = $("countdownOverlay");
     const countdownActive = !holding && gate === "countdown";
     overlay.hidden = !countdownActive;
@@ -809,6 +815,7 @@
     $("tieConfirmOverlay").hidden = true;
     tieConfirmationCycle = null;
     tieConfirmationRevision = null;
+    window.requestAnimationFrame(fitGameplay);
   }
 
   function openProgressAdjustments() {
@@ -819,6 +826,7 @@
 
   function closeProgressAdjustments() {
     $("adjustProgressOverlay").hidden = true;
+    window.requestAnimationFrame(fitGameplay);
   }
 
   function renderFinished(session) {
@@ -912,27 +920,42 @@
     }
   }
 
-  function positionGameOverlays() {
-    if ($("playingScreen").hidden) return;
-    const board = $("diceBoard").getBoundingClientRect();
-    const center = board.top + Math.max(0, board.height - 30) / 2;
-    document.body.style.setProperty("--race-overlay-y", `${center}px`);
-    const stamp = $("gameEffects").querySelector(".round-stamp");
-    if (stamp) {
-      stamp.style.setProperty("--stamp-y", `${center}px`);
-      stamp.style.setProperty("--stamp-size", `${Math.min(30, board.width / 13)}px`);
-    }
+  function hasOpenInterfaceOverlay() {
+    return Boolean(
+      document.querySelector("dialog[open], .modal-overlay:not([hidden]), .qr-overlay:not([hidden]), .rulebook-overlay:not([hidden])") ||
+      $("appMenu").classList.contains("open")
+    );
   }
 
   function fitGameplay() {
+    // A dialog, drawer or modal may change the visual viewport on mobile.
+    // Do not resize/zoom the game underneath an active interface surface.
+    if (hasOpenInterfaceOverlay()) return;
     const screen = $("playingScreen");
-    // Do not shrink the game or small text to fit a short/rotated display.
-    // A single portrait layout can scroll naturally on every device.
-    document.body.classList.toggle("fit-gameplay", !screen.hidden && !$("leaderboardDetails").open);
+    const app = $("app");
+    const compact = !screen.hidden && !$("leaderboardDetails").open;
+    document.body.classList.toggle("fit-gameplay", compact);
     screen.style.removeProperty("zoom");
     screen.style.removeProperty("width");
-    $("doneSummary").style.removeProperty("font-size");
-    positionGameOverlays();
+    const message = $("doneSummary");
+    message.style.removeProperty("font-size");
+    if (!message.hidden && !screen.hidden) {
+      let font = parseFloat(getComputedStyle(message).fontSize);
+      while (message.scrollHeight > message.clientHeight + 1 && font > 9) {
+        font -= .5;
+        message.style.fontSize = `${font}px`;
+      }
+    }
+    if (!compact) return;
+    const styles = getComputedStyle(app);
+    const available = Math.max(1, app.clientHeight - parseFloat(styles.paddingTop) - parseFloat(styles.paddingBottom));
+    const width = app.clientWidth - parseFloat(styles.paddingLeft) - parseFloat(styles.paddingRight);
+    const natural = screen.scrollHeight;
+    if (natural > available && width > 0) {
+      screen.style.width = `${width}px`;
+      screen.style.zoom = String(Math.min(1, available / natural));
+    }
+    window.scrollTo(0, 0);
   }
 
   function render() {
@@ -943,7 +966,6 @@
     }
     if (gameState.session?.phase !== "playing") {
       lastPlayingSnapshot = null;
-      diceVisualKey = null;
       roundOver = null;
       $("roundOverOverlay").hidden = true;
       lastTickKey = null;
@@ -1071,7 +1093,7 @@
 
   $("menuAboutButton").addEventListener("click", openAbout);
   $("closeAboutButton").addEventListener("click", () => $("aboutDialog").close());
-  $("aboutDialog").addEventListener("close", () => { ++aboutRequest; $("menuButton").focus(); });
+  $("aboutDialog").addEventListener("close", () => { ++aboutRequest; $("menuButton").focus(); window.requestAnimationFrame(fitGameplay); });
   $("menuButton").addEventListener("click", () => showMenu(true));
   document.addEventListener("keydown", event => {
     if (event.key === "Escape" && $("appMenu").classList.contains("open")) showMenu(false);
@@ -1089,7 +1111,6 @@
   $("menuHomeButton").addEventListener("click", () => { showMenu(false); showView("home"); });
   $("leaderboardDetails").addEventListener("toggle", () => { fitGameplay(); });
   window.addEventListener("resize", fitGameplay);
-  window.addEventListener("scroll", positionGameOverlays, { passive: true });
   window.visualViewport?.addEventListener("resize", fitGameplay);
   function updateSoundButton() {
     $("menuSoundButton").textContent = `Sound: ${sound.enabled ? "On" : "Off"}`;
@@ -1135,7 +1156,7 @@
   });
   $("saveDiceColorsButton").addEventListener("click", () => { if (saveDiceColors()) $("diceColorsDialog").close(); });
   $("closeDiceColorsButton").addEventListener("click", () => $("diceColorsDialog").close());
-  $("diceColorsDialog").addEventListener("close", () => $("menuButton").focus());
+  $("diceColorsDialog").addEventListener("close", () => { $("menuButton").focus(); window.requestAnimationFrame(fitGameplay); });
   $("menuLeaveButton").addEventListener("click", () => { showMenu(false); $("leaveGameButton").click(); });
   $("menuFullscreenButton").addEventListener("click", () => { showMenu(false); $("fullscreenButton").click(); });
   $("closeAdjustProgressButton").addEventListener("click", closeProgressAdjustments);
@@ -1250,14 +1271,8 @@
 
   $("fullscreenButton").addEventListener("click", async () => {
     try {
-      if (document.fullscreenElement) {
-        try { screen.orientation?.unlock?.(); } catch {}
-        await document.exitFullscreen();
-      } else {
-        await document.documentElement.requestFullscreen();
-        // Supported mobile browsers can lock portrait in full screen; others keep the portrait column.
-        try { await screen.orientation?.lock?.("portrait"); } catch {}
-      }
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else await document.documentElement.requestFullscreen();
     } catch {
       setLocalNotice("Full screen is not supported by this browser. You can still play normally.");
     }

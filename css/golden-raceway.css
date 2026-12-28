@@ -620,3 +620,258 @@ body:has(#playingScreen:not([hidden])) #app::after {
   }
   #finishedScreen .winner-mark { opacity:1 !important; filter:drop-shadow(0 0 10px #ffca52); }
 }
+
+/* Golden Raceway Pass 08 — mobile interface stability and true-artwork lighting. */
+html, body { overflow-x:clip; }
+#app { position:relative; z-index:1; min-width:0; }
+
+/* The glow layer is body-anchored and uses a mask sampled from the approved
+   foreground artwork, so the light follows the real blue/gold ribbons exactly. */
+.race-footer-glow {
+  position:absolute;
+  z-index:0;
+  left:0;
+  bottom:0;
+  width:100%;
+  height:auto;
+  aspect-ratio:941 / 482;
+  pointer-events:none;
+  background:url('../assets/images/golden-raceway-foreground.webp?images=4') center / 100% 100% no-repeat;
+  -webkit-mask-image:url('../assets/images/golden-raceway-foreground-glow-mask.png?images=5');
+  mask-image:url('../assets/images/golden-raceway-foreground-glow-mask.png?images=5');
+  -webkit-mask-size:100% 100%;
+  mask-size:100% 100%;
+  -webkit-mask-repeat:no-repeat;
+  mask-repeat:no-repeat;
+  mix-blend-mode:screen;
+  opacity:.42;
+  filter:brightness(1.24) saturate(1.12);
+  animation:race-footer-glow-breathe 6.4s ease-in-out infinite;
+}
+.race-footer-glow::after {
+  content:"";
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  background:linear-gradient(108deg,transparent 0 37%,#fff0b5 46%,#fff 50%,#ffe3a0 55%,transparent 66%);
+  background-size:260% 100%;
+  background-position:-160% 0;
+  -webkit-mask-image:url('../assets/images/golden-raceway-foreground-glow-mask.png?images=5');
+  mask-image:url('../assets/images/golden-raceway-foreground-glow-mask.png?images=5');
+  -webkit-mask-size:100% 100%;
+  mask-size:100% 100%;
+  -webkit-mask-repeat:no-repeat;
+  mask-repeat:no-repeat;
+  opacity:.34;
+  filter:blur(2px);
+  animation:race-footer-glint-travel 8.6s ease-in-out infinite;
+}
+@keyframes race-footer-glow-breathe {
+  0%,100% { opacity:.34; filter:brightness(1.14) saturate(1.08); }
+  50% { opacity:.68; filter:brightness(1.48) saturate(1.22); }
+}
+@keyframes race-footer-glint-travel {
+  0%,8% { background-position:-160% 0; opacity:0; }
+  18%,70% { opacity:.46; }
+  92%,100% { background-position:160% 0; opacity:0; }
+}
+
+/* Keep sparkle bursts visually inside the viewport. Their particles still
+   scatter from the exact tap point, but cannot enlarge the document canvas. */
+.action-sparkle-layer {
+  inset:0;
+  width:auto;
+  height:auto;
+  overflow:hidden;
+  contain:strict;
+  clip-path:inset(0);
+  isolation:isolate;
+}
+.action-sparkle-burst,
+.action-sparkle { pointer-events:none; }
+
+/* Fixed dialog geometry prevents native controls and progress rows from
+   contributing intrinsic width to the phone viewport. */
+.modal-overlay,
+.qr-overlay {
+  box-sizing:border-box;
+  width:100%;
+  max-width:100vw;
+  overflow:hidden;
+}
+.modal-dialog,
+.qr-dialog {
+  box-sizing:border-box;
+  min-width:0;
+  max-width:calc(100vw - 32px);
+  overflow-x:hidden;
+}
+.progress-dialog {
+  width:min(100%,560px);
+  max-width:calc(100vw - 32px);
+}
+.progress-dialog .player-list,
+.progress-dialog .player-list li {
+  width:100%;
+  min-width:0;
+  max-width:100%;
+}
+.progress-dialog .player-list li {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  align-items:center;
+  gap:8px;
+}
+.progress-dialog .player-identity {
+  min-width:0;
+  max-width:100%;
+  flex:1 1 auto;
+}
+.progress-dialog .player-identity > div {
+  min-width:0;
+  max-width:100%;
+  flex:1 1 auto;
+}
+.progress-dialog .player-name,
+.progress-dialog .player-meta {
+  min-width:0;
+  overflow-wrap:anywhere;
+}
+.progress-dialog .progress-controls {
+  min-width:0;
+  max-width:100%;
+  grid-template-columns:repeat(2,38px);
+  gap:6px;
+}
+.progress-dialog .progress-step {
+  width:38px;
+  min-width:38px;
+  flex:0 0 38px;
+}
+.progress-dialog .undo-done-button {
+  width:100%;
+  min-width:0;
+  max-width:100%;
+  white-space:normal;
+  overflow-wrap:anywhere;
+}
+.about-dialog {
+  position:fixed;
+  inset:0;
+  margin:auto;
+  box-sizing:border-box;
+  width:min(440px,calc(100vw - 32px));
+  max-width:calc(100vw - 32px);
+  min-width:0;
+  max-height:min(85dvh,720px);
+  overflow-x:hidden;
+}
+.about-dialog .section-title {
+  position:relative;
+  display:block;
+  width:100%;
+  min-width:0;
+  min-height:44px;
+  padding:0 56px 0 0;
+}
+.about-dialog .section-title h2 {
+  min-width:0;
+  max-width:100%;
+  overflow-wrap:anywhere;
+  line-height:44px;
+}
+.about-dialog .section-title .icon-button {
+  position:absolute;
+  top:0;
+  right:0;
+  width:44px;
+  min-width:44px;
+  height:44px;
+  flex:0 0 44px;
+}
+.dice-colors-dialog .color-choice {
+  width:100%;
+  min-width:0;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr) 30px;
+}
+.dice-colors-dialog .color-choice label { min-width:0; overflow-wrap:anywhere; }
+.dice-colors-dialog select {
+  width:100%;
+  min-width:0;
+  max-width:100%;
+  font-size:16px;
+}
+
+/* Winner: irregular gold beams with varied reach and width. They stay still;
+   only their light intensity breathes. No spinning fan, hard circular rim,
+   or opacity drop-out. */
+#finishedScreen .winner-mark {
+  z-index:1;
+  opacity:1;
+  animation:race-trophy-living 5.8s ease-in-out infinite;
+}
+#finishedScreen .winner-mark::before {
+  content:"";
+  position:absolute;
+  z-index:-1;
+  left:50%;
+  top:50%;
+  right:auto;
+  bottom:auto;
+  width:min(112vw,480px);
+  height:min(112vw,480px);
+  transform:translate(-50%,-50%);
+  border:0;
+  border-radius:0;
+  background:url('../assets/images/golden-raceway-winner-rays.svg?images=5') center / contain no-repeat;
+  box-shadow:none;
+  opacity:.9;
+  filter:drop-shadow(0 0 8px #ffc64f88);
+  animation:race-winner-rays-breathe 7.6s ease-in-out infinite;
+  pointer-events:none;
+}
+#finishedScreen .winner-mark::after {
+  content:"";
+  position:absolute;
+  z-index:-2;
+  left:50%;
+  top:50%;
+  right:auto;
+  bottom:auto;
+  width:min(94vw,390px);
+  height:min(94vw,390px);
+  transform:translate(-50%,-50%);
+  border:0;
+  border-radius:50%;
+  background:radial-gradient(ellipse at center,#fff0ae48 0%,#ffd45b2b 23%,#ffb52c12 48%,transparent 72%);
+  box-shadow:none;
+  opacity:.62;
+  animation:race-winner-halo-breathe 6.8s ease-in-out infinite;
+  pointer-events:none;
+}
+@keyframes race-trophy-living {
+  0%,100% { transform:scale(1); filter:drop-shadow(0 3px 2px #000b) drop-shadow(0 0 8px #ffca5280) brightness(1.06); }
+  50% { transform:scale(1.035); filter:drop-shadow(0 3px 2px #000b) drop-shadow(0 0 16px #ffdc77) brightness(1.22); }
+}
+@keyframes race-winner-rays-breathe {
+  0%,100% { opacity:.78; filter:brightness(1.02) drop-shadow(0 0 7px #ffc64f70); }
+  50% { opacity:1; filter:brightness(1.34) drop-shadow(0 0 14px #ffd76fbd); }
+}
+@keyframes race-winner-halo-breathe {
+  0%,100% { opacity:.42; transform:translate(-50%,-50%) scale(.98); }
+  50% { opacity:.72; transform:translate(-50%,-50%) scale(1.04); }
+}
+@media (prefers-reduced-motion:reduce) {
+  .race-footer-glow,
+  .race-footer-glow::after,
+  #finishedScreen .winner-mark,
+  #finishedScreen .winner-mark::before,
+  #finishedScreen .winner-mark::after {
+    animation:none !important;
+  }
+  .race-footer-glow { opacity:.48; }
+  .race-footer-glow::after { opacity:.2; }
+  #finishedScreen .winner-mark { opacity:1 !important; }
+  #finishedScreen .winner-mark::before { opacity:.9 !important; }
+  #finishedScreen .winner-mark::after { opacity:.62 !important; }
+}

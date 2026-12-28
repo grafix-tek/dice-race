@@ -24,9 +24,9 @@
      * and is deliberately NOT part of asset URLs.
      */
     const cacheRevisions = Object.freeze({
-      css: "11",
-      js: "8",
-      images: "4",
+      css: "12",
+      js: "9",
+      images: "5",
       countdown: "1",
       audio: "1",
       manifest: "1",
@@ -84,20 +84,6 @@
 </header>
 
 <main id="app" aria-live="off">
-  <svg class="race-footer-glow" viewBox="0 0 941 482" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-    <defs>
-      <linearGradient id="raceFooterGold" x1="0" y1="0" x2="1" y2="0">
-        <stop offset="0" stop-color="#ffbf3f" stop-opacity=".15"/>
-        <stop offset=".42" stop-color="#ffd76e" stop-opacity=".85"/>
-        <stop offset=".5" stop-color="#fff9d5" stop-opacity="1"/>
-        <stop offset=".58" stop-color="#ffd15b" stop-opacity=".9"/>
-        <stop offset="1" stop-color="#ffb42c" stop-opacity=".2"/>
-      </linearGradient>
-    </defs>
-    <path class="race-footer-base" d="M0 335 C140 405 260 455 415 442 C500 430 565 395 630 370 C705 342 775 285 840 250 C885 225 915 225 941 230"/>
-    <path class="race-footer-travel race-footer-travel-a" pathLength="1000" d="M0 335 C140 405 260 455 415 442 C500 430 565 395 630 370 C705 342 775 285 840 250 C885 225 915 225 941 230"/>
-    <path class="race-footer-travel race-footer-travel-b" pathLength="1000" d="M0 350 C140 420 260 467 415 454 C500 442 565 407 630 382 C705 354 775 297 840 262 C885 237 915 237 941 242"/>
-  </svg>
   <section id="homeScreen" class="screen home-screen">
     <img class="hero-logo" data-version-src="assets/images/dice-race-logo-transparent.webp" alt="Dice Race">
     <p class="eyebrow">MULTIPLAYER DICE GAME</p>
@@ -274,6 +260,8 @@
     <button id="endedHomeButton" class="button button-primary button-large" type="button">Back to Dice Race</button>
   </section>
 </main>
+
+<div class="race-footer-glow" aria-hidden="true"></div>
 
 <div id="qrOverlay" class="qr-overlay" hidden>
   <section class="qr-dialog" role="dialog" aria-modal="true" aria-labelledby="qrDialogTitle">
