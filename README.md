@@ -588,3 +588,11 @@ Pass 02 was not deployed; this update replaces Pass 01 directly. The arena uses 
 ### Golden Raceway — artwork pass 05 (Development Environment)
 
 Supersedes deployed Pass 03 directly; no Pass 04 deployment. The approved raster scene is split into an upper arena and a separately anchored lower foreground strip (original dice, ribbons, sparkles and floor reflections). Both preserve their native aspect ratios. The foreground follows the stage bottom, with dynamic viewport minimum height and space reserved below controls; short viewports can scroll. Existing arena filename retained; one new foreground WebP is required. No gameplay, JavaScript, backend or standalone changes. CSS/images cache revisions: 8/4.
+
+
+### Golden Raceway — artwork pass 06 (Development Environment)
+
+Adds a slow gold-rim glow, staggered glints on the header, scoreboard, leaderboard, active action button, dice platform and existing foreground lights. CSS-only, non-interactive decorative layers; reduced-motion preferences disable the new effects. Pass 05 scene assets, layout, fonts, game logic, audio, backend and standalone remain unchanged. CSS cache revision: 9; all other cache categories unchanged.
+
+
+Pass 06 revised adds subtle gold pulse/glint effects and a redesigned Golden Raceway winner celebration screen.
