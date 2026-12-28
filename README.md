@@ -596,3 +596,8 @@ Adds a slow gold-rim glow, staggered glints on the header, scoreboard, leaderboa
 
 
 Pass 06 revised adds subtle gold pulse/glint effects and a redesigned Golden Raceway winner celebration screen.
+
+
+## Golden Raceway Pass 07
+
+Pass 07 builds on the revised Pass 06 visual package. It adds a trophy-only winner mark with continuously rotating gold rays, a traveling glow that follows the lower foreground swooshes, a continuous header-line gleam, stronger ongoing gold trim pulses, and alternating bright/soft marquee lighting across the existing dice platform bulbs. These are decorative-only changes; game rules, player state, backend behavior, layout structure, and sound are unchanged. The CSS cache revision is incremented to 11.
