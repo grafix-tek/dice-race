@@ -1,0 +1,765 @@
+/* Golden Raceway, portrait artwork pass 03. Loaded after Casino-polish.css. */
+:root { --race-metal: 0 0 0 1px #6b3308, 0 0 0 3px #f5bd44, 0 0 0 4px #fff0ad, inset 0 1px 2px #fff1ae9c, 0 5px 12px #000b; }
+.topbar { border-bottom: 2px solid #dca239; box-shadow: 0 2px 10px #0009, 0 0 12px #f4af3940; grid-template-columns: minmax(44px,1fr) auto minmax(44px,1fr); gap: 6px; padding-inline: max(10px,env(safe-area-inset-left)) max(10px,env(safe-area-inset-right)); }
+.brand-mini img { width: auto; height: clamp(46px,8dvh,72px); max-width: 105px; object-fit: contain; border-radius: 0; filter: drop-shadow(0 2px 3px #000); }
+.hero-logo { filter: drop-shadow(0 8px 14px #0009); }
+.topbar .icon-button, #leaveGameButton { border-color:#efbe51; box-shadow: inset 0 1px 2px #fff5b363,0 0 0 1px #70400c,0 3px 8px #0009; }
+.topbar-actions {gap:6px}
+#leaveGameButton { font-size: 11px; line-height:1.15; min-width:0; padding: 6px 8px; max-width:78px; }
+body:has(#playingScreen:not([hidden])) { background: #000b25 url('../assets/images/golden-raceway-arena.svg?images=2') center center / cover no-repeat fixed; }
+body:has(#playingScreen:not([hidden]))::after { border-color:#d9a74377; box-shadow:inset 0 0 14px #e4ac2d25; }
+#playingScreen { max-width:680px; margin-inline:auto; gap:clamp(10px,1.8dvh,19px); }
+body.fit-gameplay #playingScreen { gap:clamp(9px,1.5dvh,17px); }
+#playingScreen .screen-heading { gap:12px; align-items:stretch; margin:4px 3px 0; }
+#playingScreen .screen-heading > div { flex:1 1 0; min-width:0; border-radius:14px 5px 14px 5px; padding:8px 5px; text-align:center; display:flex; flex-direction:column; justify-content:center; background:linear-gradient(165deg,#24518a,#07152e 49%,#091c3a); box-shadow:var(--race-metal); }
+#playingScreen .screen-heading h1 { font-style:italic; font-size:clamp(18px,4.8vw,33px); margin:0; text-shadow:0 2px 2px #000; }
+#playingScreen .screen-heading .eyebrow { font-size:10px; letter-spacing:.04em; color:#dcecff; }
+#levelNumber,#groupRoundNumber { color:#ffdb70; }
+#playingScreen .screen-heading .upcoming-round #groupRoundLabel { font-size:.77em; }
+#playingScreen .game-status { margin-top:clamp(10px,3dvh,34px); background:linear-gradient(180deg,#05142fdb,#07182bd9); border:1px solid #d6a64c80; border-radius:12px; box-shadow:0 3px 12px #0009,inset 0 1px 0 #a5d4ff25; }
+#playingScreen .game-status #doneSummary { font-weight:650; color:#e6f1ff; }
+#playingScreen .progress-track {height:6px; box-shadow:0 0 0 1px #98703b;}
+#playingScreen .progress-track span { background:linear-gradient(180deg,#fff5b0,#ffca4e 45%,#c77a0a); }
+#playingScreen .dice-board { isolation:isolate; background:none; border-radius:0; box-shadow:none; padding:5px 5px 28px; gap:clamp(7px,1.7vw,12px); margin-block:0; }
+#playingScreen .dice-board::before { content:""; position:absolute; z-index:-1; left:-3%; right:-3%; bottom:0; height:45%; background:url('../assets/images/golden-raceway-platform.svg?images=2') center bottom / 100% 100% no-repeat; filter:drop-shadow(0 6px 8px #0009); pointer-events:none; }
+#playingScreen .die { border-radius:19%; border-color:#e6f9ff; background-image:linear-gradient(145deg,#fff9 0%,#fff3 19%,transparent 38%,#0001 62%,#0005 100%); box-shadow:inset 0 2px 3px #ffffffe0,inset 2px 0 3px #fff6,inset 0 -4px 5px #0006,0 0 0 1px #1b93df,0 0 0 3px #4fe2ff,0 0 9px #00aaffbd,0 7px 10px #000a; }
+#playingScreen .pip { background:radial-gradient(circle at 65% 65%,#253448,#080d17 70%,#000); box-shadow:inset 0 1px 2px #000c,0 1px 0 #ffffff60; }
+#playingScreen .leaderboard { border:1px solid #f2bd51; box-shadow:var(--race-metal); border-radius:20px; background:#081a35f5; margin:0 3px; width:calc(100% - 6px); }
+#playingScreen .leaderboard summary { background:linear-gradient(180deg,#18457e,#061831 50%,#0b2850); font-style:italic; color:white; }
+#playingScreen .leaderboard[open] summary { position:static; }
+#playingScreen .game-action-row { width:calc(100% - 6px); margin-inline:3px; }
+#playingScreen .game-action-row > .button { font-style:italic; border-radius:999px; font-weight:950; }
+#playingScreen .game-action-row > .done-button { border-color:#ffe5a0; box-shadow:var(--race-metal),0 0 14px #ffa93066; }
+#playingScreen .game-action-row.tie-active > .tie-button { border-color:#ffe5a0; box-shadow:var(--race-metal); }
+#playingScreen .game-action-row > .done-button[data-action-state="done"] { background:linear-gradient(180deg,#9df22e,#4cc500 21%,#1a8300 51%,#095400 86%,#268b00); font-size:clamp(17px,5vw,28px); }
+#playingScreen .game-action-row > .done-button[data-action-state="ready"] { font-size:clamp(17px,5vw,28px); }
+.round-stamp { border-color:#f9d16c; background:linear-gradient(180deg,#214d81,#07172e 55%,#123964); box-shadow:0 0 0 1px #fff2b6,0 0 15px #f4b740aa,0 5px 18px #000b; color:#fff1bf; text-shadow:0 2px 3px #000; }
+.round-stamp::before,.round-stamp::after { background:linear-gradient(90deg,transparent,#ffcf66,#fff6d1,#ffcf66,transparent);box-shadow:0 0 8px #f9bf53; }
+@media (max-width:600px) { #app { padding-inline:13px; } .topbar .icon-button {width:38px;height:42px;} .topbar {min-height:60px;} }
+@media (max-width:350px) { #playingScreen .screen-heading {gap:9px;} #playingScreen .screen-heading h1 {font-size:17px;} #playingScreen .dice-board {gap:6px;} .brand-mini img {max-width:80px;} }
+
+/* Pass 03: raster scene, one portrait stage on every viewport. */
+:root {
+  --race-stage-width: 480px;
+  --race-art: url('../assets/images/golden-raceway-arena.svg?images=2');
+  --race-metal: 0 0 0 1px #774006, 0 0 0 2px #f7b62f, 0 0 0 3px #fff0a2, 0 0 0 4px #b87512, inset 0 1px 3px #fff4b8a0, 0 4px 8px #000a, 0 0 13px #ffad2938;
+}
+html { background:#030b1c; }
+html::before { content:""; position:fixed; inset:-28px; z-index:-1; background:var(--race-art) center 55% / cover no-repeat; filter:blur(30px) brightness(.46) saturate(1.15); pointer-events:none; }
+body, body:has(#playingScreen:not([hidden])) {
+  position:relative; z-index:0; width:100%; max-width:var(--race-stage-width); margin-inline:auto;
+  min-height:100vh; min-height:100dvh; height:auto; overflow:visible;
+  background:#000b25 var(--race-art) center / 100% 100% no-repeat;
+  box-shadow:0 0 40px 12px #0008;
+}
+body.fit-gameplay { height:auto; min-height:100vh; min-height:100dvh; overflow:visible; }
+body::after, body:has(#playingScreen:not([hidden]))::after { inset:3px max(3px,calc((100vw - var(--race-stage-width))/2 + 3px)); border:1px solid #f8c24b80; border-radius:15px; box-shadow:inset 0 0 9px #ffd36b44; }
+#app,body.fit-gameplay #app { width:100%; max-width:var(--race-stage-width); flex:1 0 auto; min-height:0; padding:12px 16px max(80px,12dvh); align-items:stretch; }
+#playingScreen,body.fit-gameplay #playingScreen { width:100%; max-width:none; flex:0 0 auto; display:flex; flex-direction:column; align-items:stretch; gap:12px; margin:0 auto; }
+.topbar { min-height:70px; padding:7px 12px; gap:5px; grid-template-columns:minmax(42px,1fr) auto minmax(42px,1fr); background:linear-gradient(180deg,#09254ce8,#030d22f5 68%,#08224bf5); border-bottom:2px solid #ffcf60; box-shadow:0 2px 9px #ffb63170,0 0 12px #008bff70; }
+.brand-mini img { height:59px; max-width:90px; }
+.topbar .icon-button { width:42px; height:44px; box-shadow:0 0 0 1px #ffce66,inset 0 1px 2px #fff5b36b,0 3px 7px #000a; }
+#leaveGameButton { font-size:13px; line-height:1.12; min-height:43px; max-width:77px; padding:6px 8px; box-shadow:0 0 0 1px #ffc75b,inset 0 1px 2px #ffe4a58a,0 3px 8px #000a; }
+#playingScreen .screen-heading { margin:2px 3px 0; gap:12px; align-items:stretch; }
+#playingScreen .screen-heading > div { padding:7px 3px; border-radius:11px; min-height:52px; background:linear-gradient(155deg,#1c4581,#04132d 58%,#0a2452); }
+#playingScreen .screen-heading h1 { font-size:clamp(19px,5.8vw,28px); line-height:1.12; white-space:normal; }
+#playingScreen .screen-heading .eyebrow { font-size:14px; line-height:1.1; margin:0 0 3px; }
+#playingScreen .screen-heading .upcoming-round #groupRoundLabel { font-size:.78em; }
+/* A compact central status card: the gold columns remain visible on either side. */
+#playingScreen .game-status,body.fit-gameplay #playingScreen>.game-status { align-self:center; width:86%; margin:8px auto 0; padding:8px 11px; display:grid; grid-template-rows:auto 7px; gap:7px; background:linear-gradient(170deg,#06162de8,#041228ed); border:1px solid #f5c4649c; border-radius:12px; }
+#playingScreen .game-status>.game-message-slot { height:auto; min-height:2.5em; display:grid; grid-template:1fr/minmax(0,1fr); }
+#playingScreen .game-status #doneSummary { height:auto; min-height:2.5em; font-size:16px; line-height:1.23; font-weight:650; }
+#playingScreen .not-ready-yet { font-size:16px; line-height:1.2; }
+#playingScreen .not-ready-yet strong { font-size:16px; }
+#playingScreen .progress-track {height:7px; box-shadow:0 0 0 1px #b68a42;}
+/* Keep the two-by-five grid separate from the lighting artwork. */
+#playingScreen .dice-board,body.fit-gameplay #playingScreen>.dice-board { width:100%; max-width:none; margin:0 auto; padding:5px 4px 36px; gap:10px; flex:none; }
+#playingScreen .dice-board::before { left:-3%; right:-3%; height:47%; bottom:0; filter:drop-shadow(0 5px 7px #000b) drop-shadow(0 0 6px #f5b53c90); }
+#playingScreen .die,body.fit-gameplay #playingScreen .die { max-width:none; min-width:0; box-shadow:inset 0 2px 3px #ffffffe0,inset 2px 0 3px #fff6,inset 0 -5px 6px #0006,0 0 0 1px #0062c9,0 0 0 3px #42d9ff,0 0 10px #00b7ffdd,0 7px 12px #000b; }
+#playingScreen .leaderboard { margin:0 3px; }
+#playingScreen .leaderboard summary,body.fit-gameplay #playingScreen .leaderboard summary { padding:11px 12px; min-height:44px; gap:7px; font-size:19px; }
+#playingScreen .leaderboard summary .muted { font-size:15px; }
+#playingScreen .leaderboard .player-name { font-size:16px; }
+#playingScreen .leaderboard .player-meta { font-size:15px; }
+#playingScreen .leaderboard .mini-badge { font-size:13px; }
+#playingScreen .leaderboard[open] summary { position:static; }
+#playingScreen .game-action-row { gap:0; }
+#playingScreen .game-action-row.tie-active { gap:12px; }
+#playingScreen .game-action-row>.button,body.fit-gameplay #playingScreen .game-action-row>.button { min-height:54px; font-size:clamp(18px,4.8vw,24px); padding-block:9px; }
+#playingScreen .game-action-row>.done-button[data-action-state="waiting"] { font-size:17px; }
+#playingScreen .game-action-row>.done-button[data-action-state="countdown"] { font-size:19px; }
+#playingScreen .game-action-row>.done-button[data-action-state="done"] { background:linear-gradient(180deg,#a4ff3b,#58cf05 17%,#159200 48%,#075700 84%,#258700); box-shadow:var(--race-metal),0 0 18px #ffba4180,inset 0 2px 3px #e5ffc8; }
+#playingScreen .game-action-row.tie-active>.tie-button { font-size:18px; padding-inline:4px; }
+body.fit-gameplay #appNotice,.app-notice { height:auto; min-height:0; max-height:none; font-size:14px; padding:6px 12px; background:#06152de8; }
+body.fit-gameplay #appNotice:empty,#appNotice:empty { display:none; }
+/* One announcement at a time. All primary overlays share the board center. */
+.round-over-overlay span { font-size:clamp(23px,7vw,33px); max-width:94%; }
+.round-stamp { font-size:var(--stamp-size,26px); max-width:min(88vw,410px); transform:translate(-50%,-50%) rotate(-9deg); }
+.round-glow { inset:3px max(3px,calc((100vw - var(--race-stage-width))/2 + 3px)); }
+body:has(#roundOverOverlay:not([hidden])) .completed-stamp,body:has(#countdownOverlay:not([hidden])) .completed-stamp { visibility:hidden; }
+body:has(#roundOverOverlay:not([hidden])) .round-stamp,body:has(#countdownOverlay:not([hidden])) .round-stamp,body:has(#diceBoard.is-completed) .round-stamp { visibility:hidden; }
+/* Retain portrait composition even when the physical device rotates. */
+@media (orientation:landscape) and (max-height:560px) {
+  .home-screen { display:flex; flex-direction:column; align-items:center; gap:15px; }
+  .hero-logo { width:min(64vw,260px); max-height:none; }
+  .home-actions { display:grid; grid-template-columns:1fr; }
+  #app,body.fit-gameplay #app { padding-bottom:85px; }
+  #playingScreen,body.fit-gameplay #playingScreen { display:flex; flex-direction:column; }
+}
+@media (max-width:360px) {
+  #app,body.fit-gameplay #app { padding-inline:12px; }
+  #playingScreen .screen-heading { gap:10px; }
+  #playingScreen .screen-heading h1 { font-size:19px; }
+  #playingScreen .screen-heading .eyebrow { font-size:13px; }
+  #playingScreen .game-status,body.fit-gameplay #playingScreen>.game-status { width:89%; }
+  #playingScreen .dice-board,body.fit-gameplay #playingScreen>.dice-board { gap:8px; padding-bottom:30px; }
+  #playingScreen .leaderboard summary,body.fit-gameplay #playingScreen .leaderboard summary { font-size:17px; }
+  #playingScreen .leaderboard summary .muted { font-size:14px; }
+  .topbar { padding-inline:9px; }
+  .topbar .icon-button { width:38px; }
+  .brand-mini img { max-width:77px; }
+  #leaveGameButton { font-size:12px; max-width:66px; }
+}
+
+
+/* Pass 05: preserve the raster's proportions; keep the decorative floor at the
+   bottom of the live stage, independent of browser chrome and gameplay height. */
+:root {
+  --race-footer: url('../assets/images/golden-raceway-foreground.webp?images=2');
+  --race-footer-reserve: clamp(82px, 29vw, 139px);
+}
+body, body:has(#playingScreen:not([hidden])) {
+  min-height:100vh;
+  min-height:100dvh;
+  background:#000b25;
+  isolation:isolate;
+}
+body::before {
+  content:""; position:absolute; inset:0; z-index:-1; pointer-events:none;
+  background-image:var(--race-footer), var(--race-art);
+  background-repeat:no-repeat;
+  background-position:center bottom, center top;
+  background-size:100% auto, 100% auto;
+}
+/* The main arena artwork itself no longer contains a checkerboard floor. */
+/* The blurred side fill remains decorative; the crisp gameplay stage above
+   uses the gameplay-only floor mask. */
+html::before { background-image:var(--race-footer),var(--race-art); background-size:cover,cover; }
+#app,body.fit-gameplay #app {
+  padding-bottom:calc(var(--race-footer-reserve) + env(safe-area-inset-bottom,0px));
+}
+/* Compact the blank gaps, not the type, when browser toolbars are visible. */
+@media (max-height:780px) {
+  #app,body.fit-gameplay #app { padding-top:9px; }
+  #playingScreen,body.fit-gameplay #playingScreen { gap:10px; }
+  #playingScreen .game-status,body.fit-gameplay #playingScreen>.game-status { margin-top:3px; }
+  #playingScreen .dice-board,body.fit-gameplay #playingScreen>.dice-board { padding-bottom:29px; }
+  .topbar { min-height:64px; }
+  .brand-mini img { height:53px; }
+}
+@media (max-height:650px) {
+  #playingScreen,body.fit-gameplay #playingScreen { gap:9px; }
+  #app,body.fit-gameplay #app { padding-top:7px; }
+}
+
+
+/* Pass 06 revised: winner celebration. Shared stage artwork stays intact;
+   this only upgrades the finished screen so the end of the game feels worthy
+   of the Golden Raceway presentation. */
+#finishedScreen.finished-screen {
+  position:relative;
+  isolation:isolate;
+  width:min(100%, 440px);
+  margin:8px auto 0;
+  padding:18px 16px 22px;
+  border-radius:24px;
+  text-align:center;
+  gap:12px;
+  background:linear-gradient(180deg,#071731ee,#081e43eb 28%,#07142bd9 100%);
+  border:1px solid #f3c465b0;
+  box-shadow:var(--race-metal), inset 0 1px 0 #fff4bf40, 0 0 22px #0a7ee255;
+  overflow:hidden;
+}
+#finishedScreen.finished-screen::before {
+  content:"";
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  background:
+    radial-gradient(circle at 50% 18%, #ffeaa45e 0, #ffd14d1e 18%, transparent 35%),
+    radial-gradient(circle at 15% 14%, #fff8d7 0 1px, transparent 2px),
+    radial-gradient(circle at 84% 16%, #fff8d7 0 1px, transparent 2px),
+    radial-gradient(circle at 26% 28%, #ffd772 0 1.5px, transparent 3px),
+    radial-gradient(circle at 74% 30%, #ffd772 0 1.5px, transparent 3px),
+    linear-gradient(180deg, #ffd7650b, transparent 30%, transparent 72%, #69c7ff14 100%);
+  opacity:.95;
+}
+#finishedScreen.finished-screen::after { content:none; }
+
+#finishedScreen .eyebrow {
+  margin:0;
+  font-size:12px;
+  letter-spacing:.16em;
+  color:#ffe59c;
+  text-shadow:0 1px 0 #000, 0 0 10px #ffb32160;
+}
+#finishedScreen h1 {
+  margin:0;
+  font-size:clamp(28px, 8.2vw, 42px);
+  line-height:1.05;
+  color:#fff7d4;
+  text-shadow:0 2px 0 #000, 0 0 18px #ffcb524d;
+}
+#finishedScreen .winner-mark {
+  width:124px;
+  height:124px;
+  margin:4px auto 0;
+  display:grid;
+  place-items:center;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  box-shadow:none;
+  line-height:1;
+  opacity:1;
+}
+
+#finishedScreen #winnerName {
+  margin:0;
+  font-size:clamp(31px, 8.8vw, 48px);
+  line-height:1.03;
+  font-style:italic;
+  font-weight:900;
+  color:#ffdf72;
+  text-shadow:0 2px 0 #000, 0 0 16px #ffb32045;
+}
+#finishedScreen #winnerDetail,
+#finishedScreen #historyStatus,
+#finishedScreen #replayStatus,
+#finishedScreen #incompleteActions p,
+#finishedScreen #replayChoices > p {
+  margin:0;
+  font-size:15px;
+  line-height:1.4;
+  color:#eef5ff;
+  text-shadow:0 1px 3px #000;
+}
+#finishedScreen #historyStatus,
+#finishedScreen #replayStatus { color:#cfe3fb; min-height:18px; }
+#finishedScreen #replayChoices {
+  width:100%;
+  margin-top:4px;
+  padding:14px 12px 12px;
+  border-radius:18px;
+  background:linear-gradient(180deg,#0a2348cf,#091831cf 100%);
+  border:1px solid #f0c35c88;
+  box-shadow:inset 0 1px 0 #fff2c238, 0 4px 10px #0006;
+  gap:12px;
+}
+#finishedScreen #replayChoices > p:first-child { color:#fff5d4; font-size:16px; }
+#finishedScreen #playAgainButton,
+#finishedScreen #acknowledgeIncompleteButton {
+  min-height:56px;
+  font-size:clamp(21px, 5.6vw, 28px);
+  font-weight:900;
+  font-style:italic;
+  border-radius:999px;
+  border-color:#ffe4a0;
+  box-shadow:var(--race-metal), 0 0 16px #ffb43f5a;
+}
+#finishedScreen #leaveAfterGameButton,
+#finishedScreen #finishedDestroyButton {
+  min-height:52px;
+  font-size:clamp(18px, 5vw, 24px);
+  font-weight:850;
+  border-radius:999px;
+  box-shadow:var(--race-metal);
+}
+#finishedScreen #playAgainButton { background:linear-gradient(180deg,#9fff43,#5bcf07 16%,#1a9400 48%,#0a5a00 82%,#2a8900); }
+#finishedScreen #leaveAfterGameButton { background:linear-gradient(180deg,#f98a9f,#c33a56 18%,#8d0f2a 56%,#66061e 92%); }
+#finishedScreen #finishedDestroyButton { width:100%; background:linear-gradient(180deg,#ff9393,#cf3838 18%,#930c0c 56%,#670000 92%); }
+#finishedScreen #incompleteActions[hidden] { display:none; }
+#finishedScreen #incompleteActions {
+  width:100%;
+  margin-top:4px;
+  padding:14px 12px 12px;
+  border-radius:18px;
+  background:linear-gradient(180deg,#0a2348cf,#091831cf 100%);
+  border:1px solid #f0c35c88;
+  box-shadow:inset 0 1px 0 #fff2c238, 0 4px 10px #0006;
+  display:grid;
+  gap:12px;
+}
+#finishedScreen .winner-mark[hidden] { display:none !important; }
+@media (max-width:360px) {
+  #finishedScreen.finished-screen { padding-inline:13px; width:min(100%, 430px); }
+  #finishedScreen .winner-mark { width:96px; height:96px; }
+}
+
+
+
+
+/* Golden Raceway Pass 08 — mobile interface stability and true-artwork lighting. */
+html, body { overflow-x:clip; }
+#app { position:relative; z-index:1; min-width:0; }
+
+
+/* Fixed dialog geometry prevents native controls and progress rows from
+   contributing intrinsic width to the phone viewport. */
+.modal-overlay,
+.qr-overlay {
+  box-sizing:border-box;
+  width:100%;
+  max-width:100vw;
+  overflow:hidden;
+}
+.modal-dialog,
+.qr-dialog {
+  box-sizing:border-box;
+  min-width:0;
+  max-width:calc(100vw - 32px);
+  overflow-x:hidden;
+}
+.progress-dialog {
+  width:min(100%,560px);
+  max-width:calc(100vw - 32px);
+}
+.progress-dialog .player-list,
+.progress-dialog .player-list li {
+  width:100%;
+  min-width:0;
+  max-width:100%;
+}
+.progress-dialog .player-list li {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  align-items:center;
+  gap:8px;
+}
+.progress-dialog .player-identity {
+  min-width:0;
+  max-width:100%;
+  flex:1 1 auto;
+}
+.progress-dialog .player-identity > div {
+  min-width:0;
+  max-width:100%;
+  flex:1 1 auto;
+}
+.progress-dialog .player-name,
+.progress-dialog .player-meta {
+  min-width:0;
+  overflow-wrap:anywhere;
+}
+.progress-dialog .progress-controls {
+  min-width:0;
+  max-width:100%;
+  grid-template-columns:repeat(2,38px);
+  gap:6px;
+}
+.progress-dialog .progress-step {
+  width:38px;
+  min-width:38px;
+  flex:0 0 38px;
+}
+.progress-dialog .undo-done-button {
+  width:100%;
+  min-width:0;
+  max-width:100%;
+  white-space:normal;
+  overflow-wrap:anywhere;
+}
+.about-dialog {
+  position:fixed;
+  inset:0;
+  margin:auto;
+  box-sizing:border-box;
+  width:min(440px,calc(100vw - 32px));
+  max-width:calc(100vw - 32px);
+  min-width:0;
+  max-height:min(85dvh,720px);
+  overflow-x:hidden;
+}
+.about-dialog .section-title {
+  position:relative;
+  display:block;
+  width:100%;
+  min-width:0;
+  min-height:44px;
+  padding:0 56px 0 0;
+}
+.about-dialog .section-title h2 {
+  min-width:0;
+  max-width:100%;
+  overflow-wrap:anywhere;
+  line-height:44px;
+}
+.about-dialog .section-title .icon-button {
+  position:absolute;
+  top:0;
+  right:0;
+  width:44px;
+  min-width:44px;
+  height:44px;
+  flex:0 0 44px;
+}
+.dice-colors-dialog .color-choice {
+  width:100%;
+  min-width:0;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr) 30px;
+}
+.dice-colors-dialog .color-choice label { min-width:0; overflow-wrap:anywhere; }
+.dice-colors-dialog select {
+  width:100%;
+  min-width:0;
+  max-width:100%;
+  font-size:16px;
+}
+
+
+/* Pass 09 — stable portrait layout, no runtime zoom. */
+html, body, body:has(#playingScreen:not([hidden])) { overflow-x:clip; }
+#app, #app > .screen { min-width:0; }
+.dice-stage { position:relative; width:100%; min-width:0; flex:none; isolation:isolate; }
+.dice-stage > .dice-board { width:100%; }
+/* Countdown is promoted to a body-level fixed layer by app.js. */
+
+/* Offscreen artwork overlays are clipped to their artwork masks, not the page. */
+html::before { inset:0; clip-path:inset(0); }
+/* Keep all interactive surfaces stationary while the live game updates. */
+
+.modal-overlay, .qr-overlay { grid-template-columns:minmax(0,1fr); }
+.progress-dialog { max-height:min(88svh,760px); overflow:hidden; display:flex; }
+.progress-dialog > h2, .progress-dialog > p { flex:none; }
+.progress-dialog > .player-list { flex:1 1 auto; min-height:0; overflow-y:auto; overscroll-behavior:contain; align-content:start; scrollbar-gutter:stable; }
+.progress-dialog .player-list li { grid-template-columns:minmax(0,1fr) 82px; align-items:start; min-height:96px; }
+.progress-dialog .player-identity { align-self:center; }
+.progress-dialog .progress-controls { grid-template-columns:repeat(2,38px); align-content:start; }
+.progress-dialog .undo-done-button { font-size:11px; padding:4px 2px; min-height:30px; }
+.about-dialog { max-height:min(85svh,720px); overscroll-behavior:contain; }
+.about-dialog .section-title { position:sticky; top:0; z-index:2; background:var(--panel); }
+.about-dialog .modal-actions { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.about-dialog .modal-actions button { padding-inline:8px; overflow-wrap:anywhere; }
+.app-menu { max-width:100%; overscroll-behavior:contain; }
+
+/* Golden Raceway Pass 10 — cohesive contour lighting and countdown foreground. */
+
+/* The countdown is a viewport-level overlay, not a child of the dice-stage.
+   Its center is positioned by app.js from the live dice-stage rectangle. */
+#countdownOverlay.countdown-overlay {
+  position:fixed !important;
+  inset:0 !important;
+  z-index:2147483647 !important;
+  display:block !important;
+  width:100vw;
+  height:100vh;
+  height:100dvh;
+  margin:0;
+  padding:0;
+  overflow:visible !important;
+  contain:none !important;
+  clip-path:none !important;
+  pointer-events:none;
+  background:none !important;
+  isolation:isolate;
+}
+#countdownOverlay.countdown-overlay[hidden] { display:none !important; }
+#countdownOverlay .countdown-stage {
+  position:absolute;
+  left:var(--countdown-center-x,50vw);
+  top:var(--countdown-center-y,50vh);
+  width:var(--countdown-size,min(76vw,280px));
+  max-width:none;
+  height:auto;
+  aspect-ratio:1;
+  display:block !important;
+  transform:translate(-50%,-50%);
+  isolation:isolate;
+}
+#countdownOverlay .countdown-number {
+  position:absolute;
+  inset:12%;
+  width:76%;
+  height:76%;
+  object-fit:contain;
+  object-position:center;
+  transform-origin:50% 50%;
+}
+#countdownOverlay .countdown-number.is-entering { animation:race-number-arrive 380ms ease-out both; }
+@keyframes race-number-arrive {
+  from { opacity:.7; transform:scale(.86); }
+  65% { opacity:1; transform:scale(1.035); }
+  to { opacity:1; transform:scale(1); }
+}
+
+/* Traveling highlights along the gold header line. Gameplay panels remain static. */
+.topbar { position:sticky; }
+.topbar::after {
+  content:"";
+  position:absolute;
+  left:0; right:0; bottom:-2px;
+  width:auto; height:4px;
+  pointer-events:none;
+  background:
+    linear-gradient(90deg,transparent 0 35%,#ffbd43aa 43%,#fff9d9 48%,#ffcf62 53%,transparent 61%) 0 0 / 230% 100% no-repeat,
+    linear-gradient(90deg,transparent 0 66%,#ffcf6c88 72%,#fff7d0 76%,transparent 82%) 0 0 / 190% 100% no-repeat;
+  box-shadow:0 0 7px #ffbf4c88,0 0 15px #ffb52e44;
+  animation:race-header-contour 3.7s linear infinite;
+}
+@keyframes race-header-contour {
+  from { background-position:230% 0,190% 0; }
+  to { background-position:-230% 0,-190% 0; }
+}
+
+/* Pass 11: no animated contour overlays on Level, Round, Readiness or action controls. */
+
+/* The original SVG platform bulbs are animated in place; the old fake radial
+   gradient overlay has been removed. The SVG also carries two traveling rim glints. */
+#playingScreen .dice-board { position:relative; }
+#playingScreen .dice-board::before {
+  left:-3%; right:-3%; bottom:0; height:47%;
+  filter:drop-shadow(0 5px 7px #000b) drop-shadow(0 0 7px #f5b53c9c);
+}
+#playingScreen .dice-board::after { content:none !important; }
+
+/* Gold edge masks are sampled from the actual arena and footer artwork. Two
+   independent sweeps illuminate those original contours without drawing tubes. */
+.race-arena-contour,
+.race-footer-contour {
+  position:absolute;
+  left:0;
+  width:100%;
+  display:none;
+  pointer-events:none;
+  z-index:0;
+  overflow:hidden;
+  mix-blend-mode:screen;
+}
+body:has(#playingScreen:not([hidden])) .race-arena-contour,
+body:has(#playingScreen:not([hidden])) .race-footer-contour { display:block; }
+.race-arena-contour {
+  top:0;
+  aspect-ratio:941 / 1360;
+  -webkit-mask:url('../assets/images/golden-raceway-arena-gold-edge-mask.png?images=2') center / 100% 100% no-repeat;
+  mask:url('../assets/images/golden-raceway-arena-gold-edge-mask.png?images=2') center / 100% 100% no-repeat;
+}
+.race-footer-contour {
+  bottom:0;
+  aspect-ratio:941 / 482;
+  -webkit-mask:url('../assets/images/golden-raceway-foreground-gold-edge-mask.png?images=2') center / 100% 100% no-repeat;
+  mask:url('../assets/images/golden-raceway-foreground-gold-edge-mask.png?images=2') center / 100% 100% no-repeat;
+}
+.race-arena-contour::before,
+.race-arena-contour::after,
+.race-footer-contour::before,
+.race-footer-contour::after {
+  content:"";
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+}
+.race-arena-contour::before,
+.race-footer-contour::before {
+  background:linear-gradient(108deg,transparent 0 46%,#ffb42c44 47%,#ffe6a08c 48%,#fff 49%,#ffd15c 50%,#ffad2538 51%,transparent 52%);
+  background-size:260% 100%;
+  background-position:220% 0;
+  filter:brightness(1.08) drop-shadow(0 0 .55px #ffe19a70);
+  opacity:.54;
+  animation:race-art-glint-forward 9.6s linear infinite;
+}
+.race-arena-contour::after,
+.race-footer-contour::after {
+  background:linear-gradient(72deg,transparent 0 47%,#ffbe4940 48%,#fff4c58c 49%,#fff 50%,#ffd66f 51%,#ffbf4a38 52%,transparent 53%);
+  background-size:310% 100%;
+  background-position:-230% 0;
+  opacity:.48;
+  filter:drop-shadow(0 0 .55px #ffe19a70);
+  animation:race-art-glint-reverse 12.4s linear -4.8s infinite;
+}
+@keyframes race-art-glint-forward {
+  from { background-position:220% 0; }
+  to { background-position:-220% 0; }
+}
+@keyframes race-art-glint-reverse {
+  from { background-position:-230% 0; }
+  to { background-position:230% 0; }
+}
+
+/* Pass 11: no starburst behind the trophy. Gold confetti falls behind all text and controls. */
+#finishedScreen.finished-screen::before {
+  background:linear-gradient(180deg,#ffd7650b,transparent 30%,transparent 72%,#69c7ff10 100%);
+  opacity:1;
+}
+#finishedScreen > :not(.winner-confetti) { position:relative; z-index:1; }
+#finishedScreen .winner-mark {
+  position:relative;
+  z-index:1;
+  isolation:isolate;
+  overflow:visible;
+  width:124px;
+  height:124px;
+  margin:4px auto 0;
+  display:grid;
+  place-items:center;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  box-shadow:none;
+  opacity:1;
+  animation:none;
+}
+#finishedScreen .winner-confetti {
+  position:absolute;
+  z-index:0;
+  inset:0;
+  overflow:hidden;
+  pointer-events:none;
+  contain:paint;
+}
+#finishedScreen .winner-confetti-piece {
+  position:absolute;
+  top:-12%;
+  left:var(--x);
+  display:block;
+  width:var(--w);
+  height:var(--h);
+  background:linear-gradient(145deg,#fff4bb 0%,var(--tone) 38%,#a96812 100%);
+  border-radius:1px;
+  opacity:0;
+  filter:drop-shadow(0 0 2px #ffce5c88);
+  transform-origin:center;
+  animation:winner-confetti-fall var(--fall-duration,12s) linear var(--fall-delay,0s) infinite;
+  will-change:transform,opacity;
+}
+#finishedScreen .confetti-diamond { clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%); }
+#finishedScreen .confetti-dot { border-radius:50%; }
+#finishedScreen .confetti-square { border-radius:1px; }
+#finishedScreen .confetti-ribbon { border-radius:2px; }
+@keyframes winner-confetti-fall {
+  0% { opacity:0; transform:translate3d(0,-12vh,0) rotate(0deg); }
+  9% { opacity:.78; }
+  70% { opacity:.66; }
+  100% { opacity:0; transform:translate3d(var(--drift),112vh,0) rotate(var(--spin)); }
+}
+#finishedScreen .winner-trophy {
+  position:relative;
+  z-index:1;
+  display:block;
+  font-size:clamp(78px,19vw,98px);
+  line-height:1;
+  opacity:1;
+  filter:drop-shadow(0 3px 2px #000b) drop-shadow(0 0 10px #ffca52c9);
+  animation:race-trophy-shimmer 3.8s ease-in-out infinite;
+}
+@keyframes race-trophy-shimmer {
+  0%,100% { transform:scale(1); filter:drop-shadow(0 3px 2px #000b) drop-shadow(0 0 9px #ffca52b0) brightness(1.06); }
+  52% { transform:scale(1.025); filter:drop-shadow(0 3px 2px #000b) drop-shadow(0 0 18px #ffe28a) brightness(1.24); }
+}
+
+
+/* Pause decorative CSS lighting while navigating overlays; the countdown is
+   deliberately excluded and always remains the foremost gameplay element. */
+body:has(#appMenu.open,dialog[open],.modal-overlay:not([hidden]),.qr-overlay:not([hidden]),.rulebook-overlay:not([hidden])) .topbar::after,
+body:has(#appMenu.open,dialog[open],.modal-overlay:not([hidden]),.qr-overlay:not([hidden]),.rulebook-overlay:not([hidden])) .race-arena-contour::before,
+body:has(#appMenu.open,dialog[open],.modal-overlay:not([hidden]),.qr-overlay:not([hidden]),.rulebook-overlay:not([hidden])) .race-arena-contour::after,
+body:has(#appMenu.open,dialog[open],.modal-overlay:not([hidden]),.qr-overlay:not([hidden]),.rulebook-overlay:not([hidden])) .race-footer-contour::before,
+body:has(#appMenu.open,dialog[open],.modal-overlay:not([hidden]),.qr-overlay:not([hidden]),.rulebook-overlay:not([hidden])) .race-footer-contour::after {
+  animation-play-state:paused !important;
+}
+
+@media (prefers-reduced-motion:reduce) {
+  .topbar::after,
+  .race-arena-contour::before,.race-arena-contour::after,
+  .race-footer-contour::before,.race-footer-contour::after,
+  #finishedScreen .winner-trophy,
+  #countdownOverlay .countdown-number.is-entering {
+    animation:none !important;
+  }
+  #finishedScreen .winner-confetti-piece { animation:none !important; opacity:0 !important; }
+  #finishedScreen .winner-trophy { opacity:1 !important; transform:none !important; }
+}
+
+
+
+/* Pass 14 — production-facing lobby hierarchy and centered dice-board banners. */
+#lobbyScreen { gap:14px; }
+#lobbyScreen .lobby-screen-heading {
+  justify-content:center;
+  align-items:center;
+  text-align:center;
+  margin:clamp(40px,8dvh,68px) 0 5px;
+}
+#lobbyScreen .lobby-title-group {
+  display:grid;
+  justify-items:center;
+  gap:6px;
+  width:100%;
+}
+#lobbyScreen .lobby-title-group .eyebrow {
+  color:#ffe29a;
+  font-size:12px;
+  letter-spacing:.2em;
+  text-shadow:0 2px 5px #000;
+}
+#lobbyScreen .lobby-title-group h1 {
+  margin:0;
+  font-size:clamp(31px,7.2vw,42px);
+  line-height:1.06;
+  text-align:center;
+  text-shadow:0 3px 8px #000,0 0 18px #061a39;
+}
+#lobbyScreen .lobby-roster-heading {
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  text-align:center;
+  width:100%;
+}
+#lobbyScreen .lobby-roster-heading h2 {
+  font-size:clamp(19px,4.6vw,24px);
+  font-weight:900;
+  text-align:center;
+  color:#ffe5a6;
+  text-shadow:0 2px 5px #000;
+}
+
+/* Round Over and Completed share one size and the exact 2×5 dice-grid center. */
+#playingScreen .dice-board > .round-over-overlay {
+  position:absolute;
+  inset:5px 0 28px;
+  width:auto;
+  height:auto;
+  margin:0;
+  padding:0;
+  transform:none;
+  display:grid;
+  place-items:center;
+  overflow:visible;
+  contain:none;
+  background:none;
+  z-index:27;
+}
+#playingScreen .dice-board > .round-over-overlay span,
+#playingScreen .dice-board > .completed-stamp {
+  box-sizing:border-box;
+  display:grid;
+  place-items:center;
+  width:min(88%,330px);
+  height:56px;
+  padding:0 12px;
+  font-size:clamp(22px,5.7vw,28px);
+  font-weight:950;
+  line-height:1;
+  letter-spacing:.025em;
+  text-align:center;
+  white-space:nowrap;
+}
+#playingScreen .dice-board > .round-over-overlay span {
+  transform:rotate(-9deg);
+}
+#playingScreen .dice-board > .completed-stamp {
+  top:calc(50% - 11.5px);
+  left:50%;
+  transform:translate(-50%,-50%) rotate(-9deg);
+  z-index:2;
+}

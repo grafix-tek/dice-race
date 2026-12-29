@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <script>
   (() => {
-    const version = "2.2.5";
+    const version = "2.2.6";
 
     /*
      * FRONTEND CACHE POLICY
@@ -24,9 +24,9 @@
      * and is deliberately NOT part of asset URLs.
      */
     const cacheRevisions = Object.freeze({
-      css: "4",
-      js: "3",
-      images: "1",
+      css: "5",
+      js: "4",
+      images: "2",
       countdown: "1",
       audio: "1",
       manifest: "1",
@@ -61,7 +61,8 @@
       ["preload", "assets/images/countdown/countdown-2.png", { as: "image", fetchpriority: "low" }],
       ["preload", "assets/images/countdown/countdown-1.png", { as: "image", fetchpriority: "low" }],
       ["stylesheet", "css/app.css", {}],
-      ["stylesheet", "css/Casino-polish.css", {}]
+      ["stylesheet", "css/Casino-polish.css", {}],
+      ["stylesheet", "css/golden-raceway.css", {}]
     ]) {
       const link = document.createElement("link");
       link.rel = rel;
@@ -75,7 +76,7 @@
 <body>
 <header class="topbar">
   <button class="icon-button" id="menuButton" type="button" aria-label="Open menu" aria-expanded="false">☰</button>
-  <a class="brand-mini" href="./" aria-label="Dice Race home"><img data-version-src="assets/images/dice-race-logo.webp" alt=""><span>DICE RACE</span></a>
+  <a class="brand-mini" href="./" aria-label="Dice Race home"><img data-version-src="assets/images/dice-race-logo-transparent.webp" alt=""></a>
   <div class="topbar-actions">
     <button id="leaveGameButton" class="button button-small button-danger" type="button" hidden>Leave Game</button>
     <button class="icon-button" id="fullscreenButton" type="button" aria-label="Enter full screen">⛶</button>
@@ -84,11 +85,11 @@
 
 <main id="app" aria-live="off">
   <section id="homeScreen" class="screen home-screen">
-    <img class="hero-logo" data-version-src="assets/images/dice-race-logo.webp" alt="Dice Race">
+    <img class="hero-logo" data-version-src="assets/images/dice-race-logo-transparent.webp" alt="Dice Race">
     <p class="eyebrow">MULTIPLAYER DICE GAME</p>
     <h1>Race through 31 levels.</h1>
     <p class="intro">Create a game and invite your friends, or join a game already in progress.</p>
-    <div class="home-actions">
+    <div id="homeActions" class="home-actions">
       <button id="createGameButton" class="button button-primary button-large" type="button">Create Game</button>
       <button id="joinGameButton" class="button button-secondary button-large" type="button">Join Game</button>
     </div>
@@ -127,11 +128,10 @@
   </section>
 
   <section id="lobbyScreen" class="screen game-screen" hidden>
-    <div class="screen-heading">
-      <div><p class="eyebrow">GAME LOBBY</p><h1>Waiting for players</h1></div>
-      <span class="count-pill" id="lobbyCount">1 / 20 players</span>
+    <div class="screen-heading lobby-screen-heading">
+      <div class="lobby-title-group"><p class="eyebrow">GAME LOBBY</p><h1>Waiting for players</h1></div>
     </div>
-    <div class="session-share panel">
+    <div id="sessionShare" class="session-share panel">
       <div class="session-code-block">
         <span class="muted">GAME NUMBER</span>
         <strong id="lobbySessionId">000000</strong>
@@ -149,7 +149,7 @@
       </div>
     </div>
     <div class="panel roster-panel">
-      <div class="section-title"><h2>Players</h2><span class="muted" id="lobbyHint">At least 2 players to start</span></div>
+      <div class="lobby-roster-heading"><h2 id="lobbyPlayersCount">1 of 3 players</h2></div>
       <ul id="lobbyRoster" class="player-list"></ul>
     </div>
     <div class="action-row">
@@ -161,7 +161,7 @@
 
   <section id="playingScreen" class="screen game-screen" hidden>
     <div class="screen-heading">
-      <div><p class="eyebrow">DICE RACE</p><h1 id="roundHeading">Level <span id="levelNumber">1</span> / 31</h1></div>
+      <div><h1 id="roundHeading">Level <span id="levelNumber">1</span> / 31</h1></div>
       <div class="group-round-heading"><p class="eyebrow" id="playingCount">2 players</p><h1><span id="groupRoundLabel">Round</span> <span id="groupRoundNumber">1</span></h1></div>
     </div>
     <div class="game-status panel">
@@ -171,83 +171,8 @@
       </div>
       <div class="progress-track"><span id="roundProgress"></span></div>
     </div>
+    <div class="dice-stage">
     <div id="diceBoard" class="dice-board" aria-label="Your dice for this level"></div>
-    <details id="leaderboardDetails" class="leaderboard panel">
-      <summary><span id="leaderboardTitle">Leaderboard</span><span id="leaderboardCount" class="muted">2 players</span></summary>
-      <ul id="leaderboardList" class="player-list"></ul>
-    </details>
-    <div id="roundActionRow" class="action-row game-action-row">
-      <button id="doneButton" class="button button-primary button-large done-button" type="button">Done</button>
-      <button id="tieButton" class="button button-danger button-large tie-button" type="button" disabled aria-hidden="true">Tie</button>
-    </div>
-    <p id="tieHelp" class="game-footnote">The first players to finish advance. One player repeats their level.</p>
-  </section>
-
-  <section id="finishedScreen" class="screen centered-screen finished-screen" hidden>
-    <p class="eyebrow" id="finishedEyebrow">GAME COMPLETE</p>
-    <h1 id="finishedHeading">We have a winner!</h1>
-    <div class="winner-mark">🏆</div>
-    <h2 id="winnerName">Winner</h2>
-    <p id="winnerDetail" class="muted"></p>
-    <div id="historyStatus" class="history-status"></div>
-    <div id="replayChoices" class="replay-choices">
-      <p>Would you like to play another game with the players who choose to continue?</p>
-      <button id="playAgainButton" class="button button-primary button-large" type="button">Play Again</button>
-      <button id="leaveAfterGameButton" class="button button-secondary button-large" type="button">Leave Game</button>
-      <p id="replayStatus" class="muted"></p>
-    </div>
-    <button id="finishedDestroyButton" class="button button-danger button-large" type="button" hidden>Destroy Game</button>
-    <div id="incompleteActions" hidden>
-      <p>This game ended early because only one player remained.</p>
-      <button id="acknowledgeIncompleteButton" class="button button-primary button-large" type="button">Return to Menu</button>
-    </div>
-  </section>
-
-  <section id="transferScreen" class="screen centered-screen" hidden>
-    <p class="eyebrow">PLAY AGAIN</p>
-    <h1 id="transferHeading">Connecting the next game…</h1>
-    <div class="spinner" aria-hidden="true"></div>
-    <p id="transferMessage" class="muted">Your place is being carried into the new session. Keep this page open.</p>
-  </section>
-
-  <section id="endedScreen" class="screen centered-screen" hidden>
-    <p class="eyebrow">SESSION ENDED</p>
-    <h1 id="endedHeading">This game is no longer available.</h1>
-    <p id="endedMessage" class="muted">You can create a new game or join another one.</p>
-    <button id="endedHomeButton" class="button button-primary button-large" type="button">Back to Dice Race</button>
-  </section>
-</main>
-
-<div id="qrOverlay" class="qr-overlay" hidden>
-  <section class="qr-dialog" role="dialog" aria-modal="true" aria-labelledby="qrDialogTitle">
-    <button id="closeQrButton" class="icon-button qr-close-button" type="button" aria-label="Close enlarged QR code">×</button>
-    <h2 id="qrDialogTitle">SCAN TO JOIN</h2>
-    <img id="enlargedInviteQr" alt="Enlarged QR code invitation to join this Dice Race game">
-    <p class="muted">Scan this code with another device to join the game.</p>
-  </section>
-</div>
-
-<div id="tieConfirmOverlay" class="modal-overlay" hidden>
-  <section class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="tieConfirmTitle">
-    <h2 id="tieConfirmTitle">A tie has been submitted</h2>
-    <p id="tieConfirmMessage" class="muted">The other remaining player submitted Tie. What did you mean to submit?</p>
-    <div class="modal-actions">
-      <button id="tieConfirmDoneButton" class="button button-primary" type="button">Done</button>
-      <button id="tieConfirmTieButton" class="button button-danger" type="button">Tie</button>
-    </div>
-  </section>
-</div>
-
-<div id="adjustProgressOverlay" class="modal-overlay" hidden>
-  <section class="modal-dialog progress-dialog" role="dialog" aria-modal="true" aria-labelledby="adjustProgressTitle">
-    <button id="closeAdjustProgressButton" class="icon-button modal-close" type="button" aria-label="Close player progress adjustments">×</button>
-    <h2 id="adjustProgressTitle">Player Administration</h2>
-    <p class="muted">Creator controls. Move a player forward or backward one level, undo a submitted Done, or remove a player. Undo last Done reopens the previous round before anyone submits a new action.</p>
-    <ul id="adjustProgressList" class="player-list"></ul>
-  </section>
-</div>
-
-<div id="gameEffects" class="game-effects" aria-hidden="true"></div>
 <div id="roundOverOverlay" class="round-over-overlay" role="status" hidden><span>ROUND OVER</span></div>
 <div id="countdownOverlay" class="countdown-overlay" aria-hidden="true" hidden>
   <span id="countdownFallback" class="countdown-fallback"></span>
@@ -280,6 +205,112 @@
     </div>
   </div>
 </div>
+    </div>
+    <details id="leaderboardDetails" class="leaderboard panel">
+      <summary><span id="leaderboardTitle">Leaderboard</span><span id="leaderboardCount" class="muted">2 players</span></summary>
+      <ul id="leaderboardList" class="player-list"></ul>
+    </details>
+    <div id="roundActionRow" class="action-row game-action-row">
+      <button id="doneButton" class="button button-primary button-large done-button" type="button">Done</button>
+      <button id="tieButton" class="button button-danger button-large tie-button" type="button" disabled aria-hidden="true">Tie</button>
+    </div>
+  </section>
+
+  <section id="finishedScreen" class="screen centered-screen finished-screen" hidden>
+    <p class="eyebrow" id="finishedEyebrow">GAME COMPLETE</p>
+    <h1 id="finishedHeading">We have a winner!</h1>
+    <div class="winner-confetti" aria-hidden="true">
+      <span class="winner-confetti-piece confetti-ribbon" style="--x:3%;--drift:24px;--fall-duration:10.8s;--fall-delay:-7.1s;--spin:510deg;--w:5px;--h:17px;--tone:#ffcf4f"></span>
+      <span class="winner-confetti-piece confetti-diamond" style="--x:8%;--drift:-18px;--fall-duration:12.4s;--fall-delay:-2.8s;--spin:690deg;--w:8px;--h:8px;--tone:#fff0a3"></span>
+      <span class="winner-confetti-piece confetti-square" style="--x:13%;--drift:31px;--fall-duration:9.6s;--fall-delay:-5.6s;--spin:430deg;--w:7px;--h:9px;--tone:#e9a52d"></span>
+      <span class="winner-confetti-piece confetti-ribbon" style="--x:18%;--drift:-26px;--fall-duration:13.2s;--fall-delay:-10.2s;--spin:760deg;--w:4px;--h:19px;--tone:#ffe38a"></span>
+      <span class="winner-confetti-piece confetti-dot" style="--x:23%;--drift:19px;--fall-duration:11.6s;--fall-delay:-1.4s;--spin:360deg;--w:6px;--h:6px;--tone:#ffbd37"></span>
+      <span class="winner-confetti-piece confetti-diamond" style="--x:28%;--drift:-34px;--fall-duration:14.1s;--fall-delay:-8.9s;--spin:820deg;--w:9px;--h:9px;--tone:#fff2b4"></span>
+      <span class="winner-confetti-piece confetti-ribbon" style="--x:33%;--drift:28px;--fall-duration:10.2s;--fall-delay:-4.2s;--spin:580deg;--w:5px;--h:16px;--tone:#d9921d"></span>
+      <span class="winner-confetti-piece confetti-square" style="--x:38%;--drift:-22px;--fall-duration:12.8s;--fall-delay:-11.5s;--spin:720deg;--w:8px;--h:6px;--tone:#ffdc68"></span>
+      <span class="winner-confetti-piece confetti-ribbon" style="--x:43%;--drift:17px;--fall-duration:9.9s;--fall-delay:-6.4s;--spin:490deg;--w:4px;--h:20px;--tone:#fff0a0"></span>
+      <span class="winner-confetti-piece confetti-dot" style="--x:48%;--drift:-29px;--fall-duration:13.7s;--fall-delay:-3.5s;--spin:440deg;--w:5px;--h:5px;--tone:#f2ad2d"></span>
+      <span class="winner-confetti-piece confetti-diamond" style="--x:53%;--drift:25px;--fall-duration:11.1s;--fall-delay:-9.4s;--spin:760deg;--w:8px;--h:8px;--tone:#ffe9a0"></span>
+      <span class="winner-confetti-piece confetti-ribbon" style="--x:58%;--drift:-16px;--fall-duration:14.4s;--fall-delay:-.8s;--spin:830deg;--w:4px;--h:18px;--tone:#c98219"></span>
+      <span class="winner-confetti-piece confetti-square" style="--x:63%;--drift:33px;--fall-duration:10.5s;--fall-delay:-7.8s;--spin:540deg;--w:7px;--h:8px;--tone:#ffda62"></span>
+      <span class="winner-confetti-piece confetti-dot" style="--x:68%;--drift:-24px;--fall-duration:12.1s;--fall-delay:-4.9s;--spin:390deg;--w:6px;--h:6px;--tone:#fff1ae"></span>
+      <span class="winner-confetti-piece confetti-ribbon" style="--x:73%;--drift:21px;--fall-duration:9.4s;--fall-delay:-10.9s;--spin:620deg;--w:5px;--h:17px;--tone:#e9a52d"></span>
+      <span class="winner-confetti-piece confetti-diamond" style="--x:78%;--drift:-31px;--fall-duration:13.5s;--fall-delay:-2.1s;--spin:790deg;--w:9px;--h:9px;--tone:#ffe58a"></span>
+      <span class="winner-confetti-piece confetti-square" style="--x:83%;--drift:27px;--fall-duration:10.7s;--fall-delay:-6.9s;--spin:470deg;--w:7px;--h:8px;--tone:#f0b02f"></span>
+      <span class="winner-confetti-piece confetti-ribbon" style="--x:88%;--drift:-19px;--fall-duration:12.9s;--fall-delay:-1.1s;--spin:710deg;--w:4px;--h:19px;--tone:#fff0a3"></span>
+      <span class="winner-confetti-piece confetti-dot" style="--x:94%;--drift:23px;--fall-duration:11.3s;--fall-delay:-8.1s;--spin:400deg;--w:5px;--h:5px;--tone:#d9911d"></span>
+      <span class="winner-confetti-piece confetti-diamond" style="--x:6%;--drift:35px;--fall-duration:14.8s;--fall-delay:-12.7s;--spin:860deg;--w:7px;--h:7px;--tone:#fff3bb"></span>
+      <span class="winner-confetti-piece confetti-ribbon" style="--x:31%;--drift:-28px;--fall-duration:10.1s;--fall-delay:-.3s;--spin:570deg;--w:4px;--h:16px;--tone:#ffca4b"></span>
+      <span class="winner-confetti-piece confetti-square" style="--x:46%;--drift:20px;--fall-duration:13.9s;--fall-delay:-5.1s;--spin:740deg;--w:8px;--h:6px;--tone:#e9a52d"></span>
+      <span class="winner-confetti-piece confetti-ribbon" style="--x:61%;--drift:-33px;--fall-duration:9.8s;--fall-delay:-9.8s;--spin:520deg;--w:5px;--h:18px;--tone:#fff0a3"></span>
+      <span class="winner-confetti-piece confetti-diamond" style="--x:76%;--drift:29px;--fall-duration:12.6s;--fall-delay:-3.2s;--spin:810deg;--w:8px;--h:8px;--tone:#f4b12f"></span>
+      <span class="winner-confetti-piece confetti-square" style="--x:91%;--drift:-25px;--fall-duration:10.9s;--fall-delay:-7.6s;--spin:650deg;--w:7px;--h:9px;--tone:#ffe28a"></span>
+    </div>
+    <div class="winner-mark"><span class="winner-trophy" aria-hidden="true">🏆</span></div>
+    <h2 id="winnerName">Winner</h2>
+    <p id="winnerDetail" class="muted"></p>
+    <div id="historyStatus" class="history-status"></div>
+    <div id="replayChoices" class="replay-choices">
+      <p>Would you like to play another game with the players who choose to continue?</p>
+      <button id="playAgainButton" class="button button-primary button-large" type="button">Play Again</button>
+      <button id="leaveAfterGameButton" class="button button-secondary button-large" type="button">Leave Game</button>
+      <p id="replayStatus" class="muted"></p>
+    </div>
+    <button id="finishedDestroyButton" class="button button-danger button-large" type="button" hidden>Destroy Game</button>
+    <div id="incompleteActions" hidden>
+      <p>This game ended early because only one player remained.</p>
+      <button id="acknowledgeIncompleteButton" class="button button-primary button-large" type="button">Return to Menu</button>
+    </div>
+  </section>
+
+  <section id="transferScreen" class="screen centered-screen" hidden>
+    <p class="eyebrow">PLAY AGAIN</p>
+    <h1 id="transferHeading">Connecting the next game…</h1>
+    <div class="spinner" aria-hidden="true"></div>
+    <p id="transferMessage" class="muted">Your place is being carried into the new session. Keep this page open.</p>
+  </section>
+
+  <section id="endedScreen" class="screen centered-screen" hidden>
+    <p class="eyebrow">SESSION ENDED</p>
+    <h1 id="endedHeading">This game is no longer available.</h1>
+    <p id="endedMessage" class="muted">You can create a new game or join another one.</p>
+    <button id="endedHomeButton" class="button button-primary button-large" type="button">Back to Dice Race</button>
+  </section>
+</main>
+
+<div class="race-arena-contour" aria-hidden="true"></div>
+<div class="race-footer-contour" aria-hidden="true"></div>
+
+<div id="qrOverlay" class="qr-overlay" hidden>
+  <section class="qr-dialog" role="dialog" aria-modal="true" aria-labelledby="qrDialogTitle">
+    <button id="closeQrButton" class="icon-button qr-close-button" type="button" aria-label="Close enlarged QR code">×</button>
+    <h2 id="qrDialogTitle">SCAN TO JOIN</h2>
+    <img id="enlargedInviteQr" alt="Enlarged QR code invitation to join this Dice Race game">
+    <p class="muted">Scan this code with another device to join the game.</p>
+  </section>
+</div>
+
+<div id="tieConfirmOverlay" class="modal-overlay" hidden>
+  <section class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="tieConfirmTitle">
+    <h2 id="tieConfirmTitle">A tie has been submitted</h2>
+    <p id="tieConfirmMessage" class="muted">The other remaining player submitted Tie. What did you mean to submit?</p>
+    <div class="modal-actions">
+      <button id="tieConfirmDoneButton" class="button button-primary" type="button">Done</button>
+      <button id="tieConfirmTieButton" class="button button-danger" type="button">Tie</button>
+    </div>
+  </section>
+</div>
+
+<div id="adjustProgressOverlay" class="modal-overlay" hidden>
+  <section class="modal-dialog progress-dialog" role="dialog" aria-modal="true" aria-labelledby="adjustProgressTitle">
+    <button id="closeAdjustProgressButton" class="icon-button modal-close" type="button" aria-label="Close player progress adjustments">×</button>
+    <h2 id="adjustProgressTitle">Player Administration</h2>
+    <p class="muted">Creator controls. Move a player forward or backward one level, undo a submitted Done, or remove a player. Undo last Done reopens the previous round before anyone submits a new action.</p>
+    <ul id="adjustProgressList" class="player-list"></ul>
+  </section>
+</div>
+
+<div id="gameEffects" class="game-effects" aria-hidden="true"></div>
 
 <dialog id="aboutDialog" class="about-dialog" aria-labelledby="aboutTitle">
   <div class="section-title"><h2 id="aboutTitle">About Dice Race</h2><button id="closeAboutButton" class="icon-button" type="button" aria-label="Close About">×</button></div>
@@ -287,7 +318,6 @@
     <div><dt>Frontend version</dt><dd data-frontend-version></dd></div>
     <div><dt>Backend version</dt><dd id="backendVersion" role="status">Checking…</dd></div>
   </dl>
-  <p class="muted">The backend version is retrieved directly from the game service.</p>
 </dialog>
 
 <dialog id="diceColorsDialog" class="about-dialog dice-colors-dialog" aria-labelledby="diceColorsTitle">

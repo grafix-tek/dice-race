@@ -106,12 +106,11 @@ input::placeholder{color:#7889a2}
 .game-status .progress-track{grid-row:3}
 .progress-track{height:8px;border-radius:99px;background:#0b1422;overflow:hidden}
 .progress-track span{display:block;height:100%;width:0;background:linear-gradient(90deg,#4c9de9,#7fc0ff);border-radius:99px;transition:width .2s}
-.dice-board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(7px,1.7vw,15px);width:min(100%,760px);margin:auto;padding:4px}
-.die{aspect-ratio:1;border-radius:19%;border:2px solid rgba(255,255,255,.36);box-shadow:0 8px 20px rgba(0,0,0,.28),inset 0 2px 2px rgba(255,255,255,.55);display:grid;grid-template:repeat(5,1fr)/repeat(5,1fr);padding:13%;gap:3%;min-width:0}
+.dice-board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(7px,1.7vw,15px);width:min(100%,760px);margin:auto;padding:4px;perspective:900px;transform-style:preserve-3d}
+.die{aspect-ratio:1;border-radius:19%;border:2px solid rgba(255,255,255,.36);box-shadow:0 8px 20px rgba(0,0,0,.28),inset 0 2px 2px rgba(255,255,255,.55);display:grid;grid-template:repeat(7,1fr)/repeat(7,1fr);padding:8%;gap:0;min-width:0;transform-style:preserve-3d;backface-visibility:visible}
 .die.primary-die{background:var(--die-primary,#75b9f0)}
 .die.secondary-die{background:var(--die-secondary,#f4c45c)}
-.pip{width:100%;height:100%;border-radius:50%;background:#172033;box-shadow:inset 0 1px 2px rgba(0,0,0,.3);align-self:center;justify-self:center}
-.game-footnote{font-size:12px;color:var(--muted);text-align:center;line-height:1.4}
+.pip{width:165%;height:165%;border-radius:50%;background:#172033;box-shadow:inset 0 1px 2px rgba(0,0,0,.3);align-self:center;justify-self:center}
 .finished-screen{gap:15px}
 .finished-screen h1{max-width:650px}
 .winner-mark{font-size:clamp(55px,12vw,90px);line-height:1}
@@ -142,7 +141,7 @@ input::placeholder{color:#7889a2}
   .qr-block img{width:100px;height:100px}
   .session-code-block strong{font-size:38px}
   .dice-board{gap:6px}
-  .die{border-radius:16%;padding:12%}
+  .die{border-radius:16%;padding:8%}
 }
 @media(max-width:370px){
   .session-share{grid-template-columns:minmax(0,1fr) 92px}
@@ -249,19 +248,16 @@ input::placeholder{color:#7889a2}
 .effect-round{z-index:2;animation:round-effect 2.15s ease-in-out both}
 .round-glow{position:absolute;inset:0;border:3px solid #67d6ff;box-shadow:inset 0 0 22px #2ba9ff,inset 0 0 58px #188dff88;}
 .round-stamp{position:absolute;top:50%;left:50%;width:max-content;max-width:90%;transform:translate(-50%,-50%) rotate(-15deg);font-size:clamp(24px,8.5vw,100px);font-weight:950;letter-spacing:.025em;line-height:1.1;color:#101827;background:linear-gradient(145deg,#ffe49b,#f4c45c);border:2px solid #ffe9a3;border-radius:12px;padding:.24em .38em;box-shadow:0 0 22px #f4c45c66,0 6px 20px #08101e88;text-align:center;white-space:nowrap;}
-.level-burst-core,.level-ray,.level-spark{position:absolute;left:var(--origin-x);top:var(--origin-y);pointer-events:none}
+.level-burst-core,.level-ray{position:absolute;left:var(--origin-x);top:var(--origin-y);pointer-events:none}
 .level-burst-core{width:150px;height:150px;margin:-75px 0 0 -75px;background:radial-gradient(circle,#fff6bd90 0%,#ffda5577 13%,#ffab1829 35%,transparent 70%);animation:burst-core 1.3s ease-out both}
 .level-ray{width:var(--distance);height:3px;transform-origin:0 50%;background:linear-gradient(90deg,#fff8cae6,#ffd45cb0 25%,#ffb32d55 58%,transparent);box-shadow:0 0 8px #ffcb6066;animation:burst-ray 1.8s ease-out both}
-.level-spark{font-style:normal;font-size:var(--size);line-height:1;color:#ffdf83;text-shadow:0 0 6px #ffe8a3,0 0 14px #ffaa36;animation:burst-spark 1.9s cubic-bezier(.12,.55,.25,1) var(--delay) both}
 @keyframes round-effect{0%{opacity:0}18%{opacity:1}48%{opacity:.9}100%{opacity:0}}
 @keyframes level-effect{0%{opacity:0}8%{opacity:1}55%{opacity:.85}100%{opacity:0}}
 @keyframes burst-core{0%{transform:scale(.15);opacity:0}15%{opacity:1}100%{transform:scale(4);opacity:0}}
 @keyframes burst-ray{0%{transform:rotate(var(--angle)) scaleX(.01);opacity:0}14%{opacity:.9}100%{transform:rotate(var(--angle)) scaleX(1);opacity:0}}
-@keyframes burst-spark{0%{transform:translate(-50%,-50%) scale(.3);opacity:0}15%{opacity:1}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.5);opacity:0}}
 @media(prefers-reduced-motion:reduce){
   .effect-level,.effect-round{animation:round-effect 2.15s ease both!important;animation-duration:2.15s!important}
-  .level-ray,.level-spark{display:none}
-  .level-burst-core{animation:none!important;transform:none;opacity:.8}
+  .level-ray,  .level-burst-core{animation:none!important;transform:none;opacity:.8}
 }
 
 #playingCount{flex-shrink:1;min-width:0;text-align:center;white-space:normal}
@@ -307,7 +303,6 @@ input::placeholder{color:#7889a2}
 .not-ready-yet{grid-area:1/1;display:flex;flex-direction:column;justify-content:center;min-width:0;min-height:0;line-height:1.25;color:#ffb8bf;font-size:1rem}
 .not-ready-yet strong{font-size:inherit;color:#ffd4d8}
 #notReadyNames{display:block;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#playingScreen .game-footnote{height:2.8em;min-height:2.8em;display:grid;place-items:center;margin:0}
 body.fit-gameplay{height:100dvh;min-height:0;overflow:hidden}
 body.fit-gameplay .topbar,body.fit-gameplay .app-notice{flex:none}
 body.fit-gameplay #app{flex:1 1 0;min-height:0;padding-block:clamp(5px,1.5dvh,16px);align-items:center}
@@ -316,7 +311,6 @@ body.fit-gameplay #playingScreen>.game-status{padding:clamp(6px,1.4dvh,13px) 12p
 body.fit-gameplay #playingScreen>.dice-board{width:min(100%,760px,55dvh);margin:0 auto}
 body.fit-gameplay #playingScreen .die{max-width:none}
 body.fit-gameplay #playingScreen .leaderboard summary{padding:8px 12px}
-body.fit-gameplay #playingScreen .game-footnote{font-size:11px}
 body.fit-gameplay #playingScreen .game-action-row{flex-shrink:0}
 body.fit-gameplay #playingScreen .game-action-row>.button{min-height:48px}
 body.fit-gameplay #appNotice{height:3.5em;min-height:3.5em;max-height:3.5em;padding-top:4px;line-height:1.25;overflow-wrap:anywhere}
@@ -328,7 +322,6 @@ body.fit-gameplay #appNotice:empty{padding-top:4px}
   body.fit-gameplay #playingScreen .dice-board{grid-column:2;grid-row:2/5;width:min(100%,55dvh);align-self:center}
   body.fit-gameplay #playingScreen .leaderboard{grid-column:1;grid-row:3}
   body.fit-gameplay #playingScreen .game-action-row{grid-column:1;grid-row:4}
-  body.fit-gameplay #playingScreen .game-footnote{grid-column:1/-1}
 }
 
 /* v2.2.4: retain completed dice without changing board geometry. */
