@@ -6,7 +6,7 @@
 .topbar .icon-button, #leaveGameButton { border-color:#efbe51; box-shadow: inset 0 1px 2px #fff5b363,0 0 0 1px #70400c,0 3px 8px #0009; }
 .topbar-actions {gap:6px}
 #leaveGameButton { font-size: 11px; line-height:1.15; min-width:0; padding: 6px 8px; max-width:78px; }
-body:has(#playingScreen:not([hidden])) { background: #06112b url('../assets/images/golden-raceway-arena.svg?images=10') center center / cover no-repeat fixed; }
+body:has(#playingScreen:not([hidden])) { background: #000b25 url('../assets/images/golden-raceway-arena.svg?images=11') center center / cover no-repeat fixed; }
 body:has(#playingScreen:not([hidden]))::after { border-color:#d9a74377; box-shadow:inset 0 0 14px #e4ac2d25; }
 #playingScreen { max-width:680px; margin-inline:auto; gap:clamp(10px,1.8dvh,19px); }
 body.fit-gameplay #playingScreen { gap:clamp(9px,1.5dvh,17px); }
@@ -41,7 +41,7 @@ body.fit-gameplay #playingScreen { gap:clamp(9px,1.5dvh,17px); }
 /* Pass 03: raster scene, one portrait stage on every viewport. */
 :root {
   --race-stage-width: 480px;
-  --race-art: url('../assets/images/golden-raceway-arena.svg?images=10');
+  --race-art: url('../assets/images/golden-raceway-arena.svg?images=11');
   --race-metal: 0 0 0 1px #774006, 0 0 0 2px #f7b62f, 0 0 0 3px #fff0a2, 0 0 0 4px #b87512, inset 0 1px 3px #fff4b8a0, 0 4px 8px #000a, 0 0 13px #ffad2938;
 }
 html { background:#030b1c; }
@@ -49,7 +49,7 @@ html::before { content:""; position:fixed; inset:-28px; z-index:-1; background:v
 body, body:has(#playingScreen:not([hidden])) {
   position:relative; z-index:0; width:100%; max-width:var(--race-stage-width); margin-inline:auto;
   min-height:100vh; min-height:100dvh; height:auto; overflow:visible;
-  background:#04132c var(--race-art) center / 100% 100% no-repeat;
+  background:#000b25 var(--race-art) center / 100% 100% no-repeat;
   box-shadow:0 0 40px 12px #0008;
 }
 body.fit-gameplay { height:auto; min-height:100vh; min-height:100dvh; overflow:visible; }
@@ -131,7 +131,7 @@ body:has(#roundOverOverlay:not([hidden])) .round-stamp,body:has(#countdownOverla
 body, body:has(#playingScreen:not([hidden])) {
   min-height:100vh;
   min-height:100dvh;
-  background:#04132c;
+  background:#000b25;
   isolation:isolate;
 }
 body::before {
