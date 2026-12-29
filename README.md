@@ -617,3 +617,8 @@ Pass 07 builds on the revised Pass 06 visual package. It adds a trophy-only winn
 - Replaces the rotating circular winner fan with irregular, varied gold beams and a soft central glow. The trophy remains visible and gently brightens without fading out.
 - No game rules, backend behavior, player progress, or sound behavior changed.
 - New assets are `assets/images/golden-raceway-foreground-glow-mask.png` and `assets/images/golden-raceway-winner-rays.svg`; the existing foreground image and its filename are unchanged.
+
+
+### Golden Raceway Pass 09 — stability
+
+Based on the full deployed Pass 08 development archive. Countdown and Round Over are anchored to the dice stage with fixed numeral geometry. Removed per-render gameplay zoom and forced scrolling; unchanged screens and dice retain their DOM. Player administration rows reconcile by ID. Menu and dialog taps do not emit action sparkles; background lighting pauses while an overlay is open. No engine, backend, logo, artwork, sound or standalone changes. CSS revision 13, JS revision 10.

@@ -86,7 +86,7 @@
   let lastPointerSparkleAt = 0;
 
   function findSparkleInteraction(target) {
-    if (!(target instanceof Element)) return null;
+    if (!(target instanceof Element) || hasOpenInterfaceOverlay()) return null;
 
     let control = target.closest(sparkleInteractionSelector);
 
@@ -100,6 +100,7 @@
     }
 
     if (!control || control.matches(":disabled")) return null;
+    if (control.closest(".topbar, #appMenu, dialog, .modal-overlay, .qr-overlay, .rulebook-overlay")) return null;
     if (control.getAttribute("aria-disabled") === "true") return null;
     if (control.getAttribute("aria-hidden") === "true") return null;
     if (control.closest("[hidden], [inert], [aria-hidden='true']")) return null;
@@ -116,7 +117,7 @@
     actionSparkleLayer = document.createElement("div");
     actionSparkleLayer.className = "action-sparkle-layer";
     actionSparkleLayer.setAttribute("aria-hidden", "true");
-    document.documentElement.append(actionSparkleLayer);
+    document.body.append(actionSparkleLayer);
     return actionSparkleLayer;
   }
 
@@ -308,10 +309,13 @@
     $("menuButton").setAttribute("aria-expanded", String(open));
     $("appMenu").setAttribute("aria-hidden", String(!open));
     $("appMenu").inert = !open;
-    if (open) $("closeMenuButton").focus();
+    if (open) {
+      for (const burst of activeActionSparkleBursts) burst.remove();
+      activeActionSparkleBursts.clear();
+      $("closeMenuButton").focus({preventScroll:true});
+    }
     else {
-      $("menuButton").focus();
-      window.requestAnimationFrame(fitGameplay);
+      $("menuButton").focus({preventScroll:true});
     }
   }
 
@@ -322,13 +326,12 @@
     enlargedQr.src = qr.src;
     enlargedQr.alt = qr.alt;
     $("qrOverlay").hidden = false;
-    $("closeQrButton").focus();
+    $("closeQrButton").focus({preventScroll:true});
   }
 
   function closeQrOverlay() {
     $("qrOverlay").hidden = true;
-    $("enlargeQrButton").focus();
-    window.requestAnimationFrame(fitGameplay);
+    $("enlargeQrButton").focus({preventScroll:true});
   }
 
   function renderPlayerList(container, players, allowRemove) {
@@ -423,9 +426,9 @@
     $("destroyGameButton").disabled = gameState.busy;
   }
 
+  let lastDiceVisual = null;
   function renderDice(values, round, completed = false) {
     const board = $("diceBoard");
-    board.replaceChildren();
     board.classList.toggle("is-completed", completed);
     board.setAttribute("aria-label", completed ? "Completed dice combination" : "Your dice for this level");
     const saved = storage.load();
@@ -433,6 +436,10 @@
     const secondary = saved.secondaryColor || storage.defaultSecondary;
     board.style.setProperty("--die-primary", primary);
     board.style.setProperty("--die-secondary", secondary);
+    const visual = JSON.stringify([values, round, completed]);
+    if (lastDiceVisual === visual) return;
+    lastDiceVisual = visual;
+    board.replaceChildren();
     for (const value of values || []) {
       const die = document.createElement("div");
       die.className = `die ${round <= 6 || value % 2 === 0 ? "primary-die" : "secondary-die"}`;
@@ -699,7 +706,7 @@
       : tieAvailable ? "Both remaining players must choose Tie."
       : unfinished.length === 2 && finalRoundPending ? "Final level: first Done wins."
       : me.done ? "Wait for the next round."
-      : "One player repeats their level.";
+      : "";
     const overlay = $("countdownOverlay");
     const countdownActive = !holding && gate === "countdown";
     overlay.hidden = !countdownActive;
@@ -721,66 +728,61 @@
     }
   }
 
+  // Reconcile by player ID; polling, countdown ticks and admin actions must not
+  // replace the focused controls or reset the dialog's scroll position.
+  const progressRows = new Map();
   function renderProgressAdjustments() {
     const list = $("adjustProgressList");
     if (!list || $("adjustProgressOverlay").hidden) return;
-    list.replaceChildren();
     const players = gameState.session?.players || [];
-    for (const player of players) {
-      const li = document.createElement("li");
-      const identity = document.createElement("div");
-      identity.className = "player-identity";
-      const nameWrap = document.createElement("div");
-      const name = document.createElement("div");
-      name.className = "player-name";
-      name.textContent = `${player.name}${player.id === gameState.player?.id ? " (You)" : ""}`;
-      const meta = document.createElement("div");
-      meta.className = "player-meta";
-      meta.textContent = `Level ${player.previewRound || player.currentRound} of 31${player.done ? " · Done submitted" : player.tie ? " · Tie submitted" : ""}`;
-      nameWrap.append(name, meta);
-      identity.append(nameWrap);
-      li.append(identity);
-      const controls = document.createElement("div");
-      controls.className = "progress-controls";
-      const minus = document.createElement("button");
-      minus.type = "button";
-      minus.className = "progress-step";
-      minus.textContent = "−";
-      minus.setAttribute("aria-label", `Move ${player.name} back one level`);
-      const effectiveRound = Number(player.previewRound || player.currentRound);
-      minus.disabled = gameState.busy || effectiveRound <= 1;
-      minus.addEventListener("click", () => adjustPlayerProgress(player, -1));
-      const plus = document.createElement("button");
-      plus.type = "button";
-      plus.className = "progress-step";
-      plus.textContent = "+";
-      plus.setAttribute("aria-label", `Advance ${player.name} one level`);
-      plus.disabled = gameState.busy || effectiveRound >= 31;
-      plus.addEventListener("click", () => adjustPlayerProgress(player, 1));
-      controls.append(minus, plus);
-      if (player.undoDone) {
-        const undo = document.createElement("button");
-        undo.type = "button";
-        undo.className = "undo-done-button";
-        undo.textContent = player.undoDone === "previous" ? "Undo last Done" : "Undo Done";
-        undo.disabled = gameState.busy;
-        undo.setAttribute("aria-label", `${undo.textContent} for ${player.name}`);
-        undo.addEventListener("click", () => undoDone(player));
-        controls.append(undo);
-      }
-      if (isCreator() && player.id !== gameState.player?.id) {
+    const ids = new Set(players.map(player => player.id));
+    for (const [id, row] of progressRows) {
+      if (!ids.has(id)) { row.li.remove(); progressRows.delete(id); }
+    }
+    const setText = (element, value) => { if (element.textContent !== value) element.textContent = value; };
+    for (const [index, player] of players.entries()) {
+      let row = progressRows.get(player.id);
+      if (!row) {
+        const li = document.createElement("li");
+        const identity = document.createElement("div");
+        identity.className = "player-identity";
+        const nameWrap = document.createElement("div");
+        const name = document.createElement("div"); name.className = "player-name";
+        const meta = document.createElement("div"); meta.className = "player-meta";
+        nameWrap.append(name, meta);
         const remove = document.createElement("button");
-        remove.type = "button";
-        remove.className = "remove-player admin-remove-player";
+        remove.type = "button"; remove.className = "remove-player admin-remove-player";
         remove.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V3h8v3m3 0-1 15H6L5 6m5 4v7m4-7v7"/></svg>';
-        remove.setAttribute("aria-label", `Remove ${player.name}`);
-        remove.title = `Remove ${player.name}`;
-        remove.disabled = gameState.busy;
-        remove.addEventListener("click", () => removePlayer(player));
-        identity.prepend(remove);
+        identity.append(remove, nameWrap);
+        const controls = document.createElement("div"); controls.className = "progress-controls";
+        const minus = document.createElement("button"); minus.type = "button"; minus.className = "progress-step"; minus.textContent = "−";
+        const plus = document.createElement("button"); plus.type = "button"; plus.className = "progress-step"; plus.textContent = "+";
+        const undo = document.createElement("button"); undo.type = "button"; undo.className = "undo-done-button";
+        controls.append(minus, plus, undo); li.append(identity, controls);
+        row = {li, name, meta, minus, plus, undo, remove, player};
+        progressRows.set(player.id, row);
+        minus.addEventListener("click", () => adjustPlayerProgress(row.player, -1));
+        plus.addEventListener("click", () => adjustPlayerProgress(row.player, 1));
+        undo.addEventListener("click", () => undoDone(row.player));
+        remove.addEventListener("click", () => removePlayer(row.player));
       }
-      li.append(controls);
-      list.append(li);
+      row.player = player;
+      setText(row.name, `${player.name}${player.id === gameState.player?.id ? " (You)" : ""}`);
+      setText(row.meta, `Level ${player.previewRound || player.currentRound} of 31${player.done ? " · Done submitted" : player.tie ? " · Tie submitted" : ""}`);
+      const effectiveRound = Number(player.previewRound || player.currentRound);
+      row.minus.disabled = gameState.busy || effectiveRound <= 1;
+      row.plus.disabled = gameState.busy || effectiveRound >= 31;
+      row.minus.setAttribute("aria-label", `Move ${player.name} back one level`);
+      row.plus.setAttribute("aria-label", `Advance ${player.name} one level`);
+      row.undo.hidden = !player.undoDone;
+      row.undo.disabled = gameState.busy;
+      setText(row.undo, player.undoDone === "previous" ? "Undo last Done" : "Undo Done");
+      row.undo.setAttribute("aria-label", `${row.undo.textContent} for ${player.name}`);
+      row.remove.hidden = !isCreator() || player.id === gameState.player?.id;
+      row.remove.disabled = gameState.busy;
+      row.remove.setAttribute("aria-label", `Remove ${player.name}`);
+      row.remove.title = `Remove ${player.name}`;
+      if (list.children[index] !== row.li) list.insertBefore(row.li, list.children[index] || null);
     }
   }
 
@@ -808,25 +810,23 @@
     tieConfirmationCycle = gameState.session?.cycle ?? null;
     tieConfirmationRevision = gameState.session?.roundRevision ?? 0;
     $("tieConfirmOverlay").hidden = false;
-    $("tieConfirmDoneButton").focus();
+    $("tieConfirmDoneButton").focus({preventScroll:true});
   }
 
   function closeTieConfirmation() {
     $("tieConfirmOverlay").hidden = true;
     tieConfirmationCycle = null;
     tieConfirmationRevision = null;
-    window.requestAnimationFrame(fitGameplay);
   }
 
   function openProgressAdjustments() {
     $("adjustProgressOverlay").hidden = false;
     renderProgressAdjustments();
-    $("closeAdjustProgressButton").focus();
+    $("closeAdjustProgressButton").focus({preventScroll:true});
   }
 
   function closeProgressAdjustments() {
     $("adjustProgressOverlay").hidden = true;
-    window.requestAnimationFrame(fitGameplay);
   }
 
   function renderFinished(session) {
@@ -927,36 +927,6 @@
     );
   }
 
-  function fitGameplay() {
-    // A dialog, drawer or modal may change the visual viewport on mobile.
-    // Do not resize/zoom the game underneath an active interface surface.
-    if (hasOpenInterfaceOverlay()) return;
-    const screen = $("playingScreen");
-    const app = $("app");
-    const compact = !screen.hidden && !$("leaderboardDetails").open;
-    document.body.classList.toggle("fit-gameplay", compact);
-    screen.style.removeProperty("zoom");
-    screen.style.removeProperty("width");
-    const message = $("doneSummary");
-    message.style.removeProperty("font-size");
-    if (!message.hidden && !screen.hidden) {
-      let font = parseFloat(getComputedStyle(message).fontSize);
-      while (message.scrollHeight > message.clientHeight + 1 && font > 9) {
-        font -= .5;
-        message.style.fontSize = `${font}px`;
-      }
-    }
-    if (!compact) return;
-    const styles = getComputedStyle(app);
-    const available = Math.max(1, app.clientHeight - parseFloat(styles.paddingTop) - parseFloat(styles.paddingBottom));
-    const width = app.clientWidth - parseFloat(styles.paddingLeft) - parseFloat(styles.paddingRight);
-    const natural = screen.scrollHeight;
-    if (natural > available && width > 0) {
-      screen.style.width = `${width}px`;
-      screen.style.zoom = String(Math.min(1, available / natural));
-    }
-    window.scrollTo(0, 0);
-  }
 
   function render() {
     const current = gameState.session;
@@ -983,31 +953,19 @@
     if (!$("tieConfirmOverlay").hidden && (gameState.session?.phase !== "playing" || gameState.session?.cycle !== tieConfirmationCycle ||
         (gameState.session?.roundRevision ?? 0) !== tieConfirmationRevision || roundGate(gameState.session) !== "open")) closeTieConfirmation();
     if ((gameState.session?.phase !== "playing" || !isCreator()) && !$("adjustProgressOverlay").hidden) closeProgressAdjustments();
-    for (const id of screenIds) $(id).hidden = true;
-
+    let visible = `${view}Screen`;
     if (activeSession()) {
       const phase = gameState.session.phase;
-      if (phase === "lobby") {
-        $("lobbyScreen").hidden = false;
-        renderLobby(gameState.session);
-      } else if (phase === "playing") {
-        $("playingScreen").hidden = false;
-        renderPlaying(gameState.session);
-      } else if (phase === "finished") {
-        $("finishedScreen").hidden = false;
-        renderFinished(gameState.session);
-      } else if (phase === "transfer_pending") {
-        $("transferScreen").hidden = false;
-      } else {
-        $("endedScreen").hidden = false;
-      }
-    } else if (gameState.pendingReplay?.choice === "continue") {
-      $("transferScreen").hidden = false;
-    } else {
-      const target = `${view}Screen`;
-      if ($(target)) $(target).hidden = false;
-      if (view === "join" && sessionFromUrl) $("sessionCode").value = sessionFromUrl;
+      visible = ({lobby:"lobbyScreen",playing:"playingScreen",finished:"finishedScreen",transfer_pending:"transferScreen"})[phase] || "endedScreen";
+    } else if (gameState.pendingReplay?.choice === "continue") visible = "transferScreen";
+    for (const id of screenIds) {
+      const hidden = id !== visible;
+      if ($(id).hidden !== hidden) $(id).hidden = hidden;
     }
+    if (visible === "lobbyScreen" && activeSession()) renderLobby(gameState.session);
+    else if (visible === "playingScreen" && activeSession()) renderPlaying(gameState.session);
+    else if (visible === "finishedScreen" && activeSession()) renderFinished(gameState.session);
+    else if (visible === "joinScreen" && sessionFromUrl) $("sessionCode").value = sessionFromUrl;
 
     updateHeader();
     $("createForm").querySelector('button[type="submit"]').disabled = gameState.busy;
@@ -1015,7 +973,6 @@
     renderNotice();
     syncWakeLock();
     renderProgressAdjustments();
-    fitGameplay();
   }
 
   async function submitCreate(event) {
@@ -1093,7 +1050,7 @@
 
   $("menuAboutButton").addEventListener("click", openAbout);
   $("closeAboutButton").addEventListener("click", () => $("aboutDialog").close());
-  $("aboutDialog").addEventListener("close", () => { ++aboutRequest; $("menuButton").focus(); window.requestAnimationFrame(fitGameplay); });
+  $("aboutDialog").addEventListener("close", () => { ++aboutRequest; $("menuButton").focus({preventScroll:true}); });
   $("menuButton").addEventListener("click", () => showMenu(true));
   document.addEventListener("keydown", event => {
     if (event.key === "Escape" && $("appMenu").classList.contains("open")) showMenu(false);
@@ -1109,9 +1066,6 @@
     showMenu(false);
   });
   $("menuHomeButton").addEventListener("click", () => { showMenu(false); showView("home"); });
-  $("leaderboardDetails").addEventListener("toggle", () => { fitGameplay(); });
-  window.addEventListener("resize", fitGameplay);
-  window.visualViewport?.addEventListener("resize", fitGameplay);
   function updateSoundButton() {
     $("menuSoundButton").textContent = `Sound: ${sound.enabled ? "On" : "Off"}`;
     $("menuSoundButton").setAttribute("aria-pressed", String(sound.enabled));
@@ -1156,7 +1110,7 @@
   });
   $("saveDiceColorsButton").addEventListener("click", () => { if (saveDiceColors()) $("diceColorsDialog").close(); });
   $("closeDiceColorsButton").addEventListener("click", () => $("diceColorsDialog").close());
-  $("diceColorsDialog").addEventListener("close", () => { $("menuButton").focus(); window.requestAnimationFrame(fitGameplay); });
+  $("diceColorsDialog").addEventListener("close", () => { $("menuButton").focus({preventScroll:true}); });
   $("menuLeaveButton").addEventListener("click", () => { showMenu(false); $("leaveGameButton").click(); });
   $("menuFullscreenButton").addEventListener("click", () => { showMenu(false); $("fullscreenButton").click(); });
   $("closeAdjustProgressButton").addEventListener("click", closeProgressAdjustments);

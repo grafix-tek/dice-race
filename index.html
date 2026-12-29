@@ -24,8 +24,8 @@
      * and is deliberately NOT part of asset URLs.
      */
     const cacheRevisions = Object.freeze({
-      css: "12",
-      js: "9",
+      css: "13",
+      js: "10",
       images: "5",
       countdown: "1",
       audio: "1",
@@ -214,7 +214,41 @@
       </div>
       <div class="progress-track"><span id="roundProgress"></span></div>
     </div>
+    <div class="dice-stage">
     <div id="diceBoard" class="dice-board" aria-label="Your dice for this level"></div>
+<div id="roundOverOverlay" class="round-over-overlay" role="status" hidden><span>ROUND OVER</span></div>
+<div id="countdownOverlay" class="countdown-overlay" aria-hidden="true" hidden>
+  <span id="countdownFallback" class="countdown-fallback"></span>
+  <div class="countdown-stage countdown-art" style="display:none">
+    <div class="countdown-orbit countdown-orbit--rear" aria-hidden="true">
+      <div class="countdown-orbit-plane">
+        <img class="countdown-orbit-energy countdown-orbit-energy--outer" data-version-src="assets/images/countdown/countdown-orbit.png" alt="" draggable="false">
+        <img class="countdown-orbit-energy countdown-orbit-energy--inner" data-version-src="assets/images/countdown/countdown-orbit.png" alt="" draggable="false">
+      </div>
+    </div>
+    <div class="countdown-sparkle-field" aria-hidden="true">
+      <img class="countdown-sparkle countdown-sparkle--a" data-version-src="assets/images/countdown/countdown-sparkle.png" alt="" draggable="false">
+      <img class="countdown-sparkle countdown-sparkle--b" data-version-src="assets/images/countdown/countdown-sparkle.png" alt="" draggable="false">
+      <img class="countdown-sparkle countdown-sparkle--c" data-version-src="assets/images/countdown/countdown-sparkle.png" alt="" draggable="false">
+      <img class="countdown-sparkle countdown-sparkle--d" data-version-src="assets/images/countdown/countdown-sparkle.png" alt="" draggable="false">
+      <img class="countdown-sparkle countdown-sparkle--e" data-version-src="assets/images/countdown/countdown-sparkle.png" alt="" draggable="false">
+      <img class="countdown-sparkle countdown-sparkle--f" data-version-src="assets/images/countdown/countdown-sparkle.png" alt="" draggable="false">
+    </div>
+    <img id="countdownNumber" class="countdown-number" alt="" draggable="false">
+    <div class="countdown-orbit countdown-orbit--front" aria-hidden="true">
+      <div class="countdown-orbit-plane">
+        <img class="countdown-orbit-energy countdown-orbit-energy--outer" data-version-src="assets/images/countdown/countdown-orbit.png" alt="" draggable="false">
+        <img class="countdown-orbit-energy countdown-orbit-energy--inner" data-version-src="assets/images/countdown/countdown-orbit.png" alt="" draggable="false">
+      </div>
+    </div>
+    <div class="countdown-orbit-glints" aria-hidden="true">
+      <img class="countdown-orbit-glint countdown-orbit-glint--left" data-version-src="assets/images/countdown/countdown-sparkle.png" alt="" draggable="false">
+      <img class="countdown-orbit-glint countdown-orbit-glint--middle" data-version-src="assets/images/countdown/countdown-sparkle.png" alt="" draggable="false">
+      <img class="countdown-orbit-glint countdown-orbit-glint--right" data-version-src="assets/images/countdown/countdown-sparkle.png" alt="" draggable="false">
+    </div>
+  </div>
+</div>
+    </div>
     <details id="leaderboardDetails" class="leaderboard panel">
       <summary><span id="leaderboardTitle">Leaderboard</span><span id="leaderboardCount" class="muted">2 players</span></summary>
       <ul id="leaderboardList" class="player-list"></ul>
@@ -293,38 +327,6 @@
 </div>
 
 <div id="gameEffects" class="game-effects" aria-hidden="true"></div>
-<div id="roundOverOverlay" class="round-over-overlay" role="status" hidden><span>ROUND OVER</span></div>
-<div id="countdownOverlay" class="countdown-overlay" aria-hidden="true" hidden>
-  <span id="countdownFallback" class="countdown-fallback"></span>
-  <div class="countdown-stage countdown-art" style="display:none">
-    <div class="countdown-orbit countdown-orbit--rear" aria-hidden="true">
-      <div class="countdown-orbit-plane">
-        <img class="countdown-orbit-energy countdown-orbit-energy--outer" data-version-src="assets/images/countdown/countdown-orbit.png" alt="" draggable="false">
-        <img class="countdown-orbit-energy countdown-orbit-energy--inner" data-version-src="assets/images/countdown/countdown-orbit.png" alt="" draggable="false">
-      </div>
-    </div>
-    <div class="countdown-sparkle-field" aria-hidden="true">
-      <img class="countdown-sparkle countdown-sparkle--a" data-version-src="assets/images/countdown/countdown-sparkle.png" alt="" draggable="false">
-      <img class="countdown-sparkle countdown-sparkle--b" data-version-src="assets/images/countdown/countdown-sparkle.png" alt="" draggable="false">
-      <img class="countdown-sparkle countdown-sparkle--c" data-version-src="assets/images/countdown/countdown-sparkle.png" alt="" draggable="false">
-      <img class="countdown-sparkle countdown-sparkle--d" data-version-src="assets/images/countdown/countdown-sparkle.png" alt="" draggable="false">
-      <img class="countdown-sparkle countdown-sparkle--e" data-version-src="assets/images/countdown/countdown-sparkle.png" alt="" draggable="false">
-      <img class="countdown-sparkle countdown-sparkle--f" data-version-src="assets/images/countdown/countdown-sparkle.png" alt="" draggable="false">
-    </div>
-    <img id="countdownNumber" class="countdown-number" alt="" draggable="false">
-    <div class="countdown-orbit countdown-orbit--front" aria-hidden="true">
-      <div class="countdown-orbit-plane">
-        <img class="countdown-orbit-energy countdown-orbit-energy--outer" data-version-src="assets/images/countdown/countdown-orbit.png" alt="" draggable="false">
-        <img class="countdown-orbit-energy countdown-orbit-energy--inner" data-version-src="assets/images/countdown/countdown-orbit.png" alt="" draggable="false">
-      </div>
-    </div>
-    <div class="countdown-orbit-glints" aria-hidden="true">
-      <img class="countdown-orbit-glint countdown-orbit-glint--left" data-version-src="assets/images/countdown/countdown-sparkle.png" alt="" draggable="false">
-      <img class="countdown-orbit-glint countdown-orbit-glint--middle" data-version-src="assets/images/countdown/countdown-sparkle.png" alt="" draggable="false">
-      <img class="countdown-orbit-glint countdown-orbit-glint--right" data-version-src="assets/images/countdown/countdown-sparkle.png" alt="" draggable="false">
-    </div>
-  </div>
-</div>
 
 <dialog id="aboutDialog" class="about-dialog" aria-labelledby="aboutTitle">
   <div class="section-title"><h2 id="aboutTitle">About Dice Race</h2><button id="closeAboutButton" class="icon-button" type="button" aria-label="Close About">×</button></div>

@@ -99,9 +99,7 @@ body::after, body:has(#playingScreen:not([hidden]))::after { inset:3px max(3px,c
 body.fit-gameplay #appNotice,.app-notice { height:auto; min-height:0; max-height:none; font-size:14px; padding:6px 12px; background:#06152de8; }
 body.fit-gameplay #appNotice:empty,#appNotice:empty { display:none; }
 /* One announcement at a time. All primary overlays share the board center. */
-.round-over-overlay,.countdown-overlay { inset:auto 0 auto; top:var(--race-overlay-y,50%); transform:translateY(-50%); width:min(100%,var(--race-stage-width)); height:clamp(205px,54vw,290px); margin-inline:auto; padding:0; display:grid; place-items:center; overflow:visible; }
 .round-over-overlay span { font-size:clamp(23px,7vw,33px); max-width:94%; }
-.countdown-stage { width:clamp(205px,54vw,290px); max-width:80%; }
 .round-stamp { font-size:var(--stamp-size,26px); max-width:min(88vw,410px); transform:translate(-50%,-50%) rotate(-9deg); }
 .round-glow { inset:3px max(3px,calc((100vw - var(--race-stage-width))/2 + 3px)); }
 body:has(#roundOverOverlay:not([hidden])) .completed-stamp,body:has(#countdownOverlay:not([hidden])) .completed-stamp { visibility:hidden; }
@@ -426,52 +424,16 @@ body:has(#playingScreen:not([hidden])) #app::after {
   overflow:visible;
   pointer-events:none;
 }
-.race-footer-base {
-  fill:none;
-  stroke:#f5b843;
-  stroke-width:4.5;
-  stroke-linecap:round;
-  opacity:.22;
-  filter:drop-shadow(0 0 4px #ffb52d);
-}
-.race-footer-travel {
-  fill:none;
-  stroke:url(#raceFooterGold);
-  stroke-width:4;
-  stroke-linecap:round;
-  stroke-dasharray:135 865;
-  stroke-dashoffset:1000;
-  opacity:.9;
-  filter:drop-shadow(0 0 4px #ffd56b) drop-shadow(0 0 9px #ffb72c);
-  animation:race-footer-travel 6.8s linear infinite;
-}
-.race-footer-travel-b {
-  stroke-width:2.4;
-  stroke-dasharray:88 912;
-  animation-duration:8.4s;
-  animation-delay:-3.7s;
-  opacity:.75;
-}
-@keyframes race-footer-travel {
-  to { stroke-dashoffset:-1000; }
-}
-
-/* The header's gold underline now carries a continuous traveling gleam. */
+/* Gold gleam stays inside its own paint box; it cannot enlarge the viewport. */
 .topbar::after {
-  left:0;
-  bottom:-3px;
-  width:29%;
-  height:4px;
-  opacity:.85;
-  background:linear-gradient(90deg,transparent,#ffbf43aa 20%,#fffbdc 50%,#ffd15e 78%,transparent);
-  box-shadow:0 0 7px #ffd15e,0 0 14px #ffb72c80;
+  left:0; right:0; bottom:-2px; width:auto; height:3px; opacity:.9;
+  background:linear-gradient(90deg,transparent 0 40%,#ffbf43aa 47%,#fffbdc 50%,#ffd15e 53%,transparent 60%) 0 0 / 250% 100% no-repeat;
+  box-shadow:none; transform:none;
   animation:race-header-travel 6.2s linear infinite;
 }
 @keyframes race-header-travel {
-  0% { transform:translateX(-112%); opacity:.12; }
-  12% { opacity:.9; }
-  82% { opacity:.9; }
-  100% { transform:translateX(455%); opacity:.12; }
+  from { background-position:100% 0; }
+  to { background-position:0% 0; }
 }
 
 /* Gold trims breathe continuously rather than blinking out between glints. */
@@ -875,3 +837,56 @@ html, body { overflow-x:clip; }
   #finishedScreen .winner-mark::before { opacity:.9 !important; }
   #finishedScreen .winner-mark::after { opacity:.62 !important; }
 }
+
+/* Pass 09 — stable portrait layout, no runtime zoom. */
+html, body, body:has(#playingScreen:not([hidden])) { overflow-x:clip; }
+#app, #app > .screen { min-width:0; }
+.dice-stage { position:relative; width:100%; min-width:0; flex:none; isolation:isolate; }
+.dice-stage > .dice-board { width:100%; }
+/* Each numeral occupies the exact same explicit square, anchored to the board.
+   All artwork is absolutely positioned; no intrinsic image/grid sizing feedback. */
+.dice-stage > .countdown-overlay, .dice-stage > .round-over-overlay {
+  position:absolute; inset:50% 0 auto; width:100%; height:max(100%, 320px); margin:0; padding:0;
+  transform:translateY(-50%); display:grid; place-items:center; pointer-events:none;
+  overflow:hidden; contain:paint; background:none;
+}
+.dice-stage > .countdown-overlay { z-index:26; }
+.dice-stage > .round-over-overlay { z-index:27; }
+.dice-stage .countdown-stage {
+  position:absolute; left:50%; top:50%; width:min(76%, 280px);
+  height:auto; aspect-ratio:1; max-width:none; transform:translate(-50%,-50%);
+  display:block !important; isolation:isolate;
+}
+.dice-stage .countdown-number {
+  position:absolute; inset:12%; width:76%; height:76%; object-fit:contain;
+  object-position:center; transform-origin:50% 50%;
+}
+.dice-stage .countdown-number.is-entering { animation:race-number-arrive 380ms ease-out both; }
+@keyframes race-number-arrive { from { opacity:.7; transform:scale(.86); } 65% { opacity:1; transform:scale(1.035); } to { opacity:1; transform:scale(1); } }
+.dice-stage .round-over-overlay span { max-width:90%; font-size:clamp(23px,7vw,33px); }
+/* Offscreen animation layers must never affect document dimensions. */
+html::before { inset:0; clip-path:inset(0); }
+.action-sparkle-layer { position:fixed; inset:0; overflow:clip; contain:strict; }
+.race-footer-glow { overflow:clip; }
+/* Keep all interactive surfaces stationary while the live game updates. */
+body:has(#appMenu.open, dialog[open], .modal-overlay:not([hidden]), .qr-overlay:not([hidden]), .rulebook-overlay:not([hidden])) .topbar::after,
+body:has(#appMenu.open, dialog[open], .modal-overlay:not([hidden]), .qr-overlay:not([hidden]), .rulebook-overlay:not([hidden])) #app *,
+body:has(#appMenu.open, dialog[open], .modal-overlay:not([hidden]), .qr-overlay:not([hidden]), .rulebook-overlay:not([hidden])) #app *::before,
+body:has(#appMenu.open, dialog[open], .modal-overlay:not([hidden]), .qr-overlay:not([hidden]), .rulebook-overlay:not([hidden])) #app *::after,
+body:has(#appMenu.open, dialog[open], .modal-overlay:not([hidden]), .qr-overlay:not([hidden]), .rulebook-overlay:not([hidden])) .race-footer-glow,
+body:has(#appMenu.open, dialog[open], .modal-overlay:not([hidden]), .qr-overlay:not([hidden]), .rulebook-overlay:not([hidden])) .race-footer-glow::after { animation-play-state:paused; }
+body:has(#appMenu.open, dialog[open], .modal-overlay:not([hidden]), .qr-overlay:not([hidden]), .rulebook-overlay:not([hidden])) .action-sparkle-layer { visibility:hidden; }
+.modal-overlay, .qr-overlay { grid-template-columns:minmax(0,1fr); }
+.progress-dialog { max-height:min(88svh,760px); overflow:hidden; display:flex; }
+.progress-dialog > h2, .progress-dialog > p { flex:none; }
+.progress-dialog > .player-list { flex:1 1 auto; min-height:0; overflow-y:auto; overscroll-behavior:contain; align-content:start; scrollbar-gutter:stable; }
+.progress-dialog .player-list li { grid-template-columns:minmax(0,1fr) 82px; align-items:start; min-height:96px; }
+.progress-dialog .player-identity { align-self:center; }
+.progress-dialog .progress-controls { grid-template-columns:repeat(2,38px); align-content:start; }
+.progress-dialog .undo-done-button { font-size:11px; padding:4px 2px; min-height:30px; }
+.about-dialog { max-height:min(85svh,720px); overscroll-behavior:contain; }
+.about-dialog .section-title { position:sticky; top:0; z-index:2; background:var(--panel); }
+.about-dialog .modal-actions { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.about-dialog .modal-actions button { padding-inline:8px; overflow-wrap:anywhere; }
+.app-menu { max-width:100%; overscroll-behavior:contain; }
+@media (prefers-reduced-motion:reduce) { .dice-stage .countdown-number.is-entering { animation:none!important; opacity:1; transform:none; } }
