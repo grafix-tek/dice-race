@@ -10,7 +10,6 @@ body:has(#playingScreen:not([hidden])) { background: #06112b url('../assets/imag
 body:has(#playingScreen:not([hidden]))::after { border-color:#d9a74377; box-shadow:inset 0 0 14px #e4ac2d25; }
 #playingScreen { max-width:680px; margin-inline:auto; gap:clamp(10px,1.8dvh,19px); }
 body.fit-gameplay #playingScreen { gap:clamp(9px,1.5dvh,17px); }
-#playingScreen .simulator-inline-note { padding:2px 9px; background:#04132ce0; border-color:#4a7599; font-size:9px; letter-spacing:.06em; }
 #playingScreen .screen-heading { gap:12px; align-items:stretch; margin:4px 3px 0; }
 #playingScreen .screen-heading > div { flex:1 1 0; min-width:0; border-radius:14px 5px 14px 5px; padding:8px 5px; text-align:center; display:flex; flex-direction:column; justify-content:center; background:linear-gradient(165deg,#24518a,#07152e 49%,#091c3a); box-shadow:var(--race-metal); }
 #playingScreen .screen-heading h1 { font-style:italic; font-size:clamp(18px,4.8vw,33px); margin:0; text-shadow:0 2px 2px #000; }
@@ -35,7 +34,7 @@ body.fit-gameplay #playingScreen { gap:clamp(9px,1.5dvh,17px); }
 #playingScreen .game-action-row > .done-button[data-action-state="done"] { background:linear-gradient(180deg,#9df22e,#4cc500 21%,#1a8300 51%,#095400 86%,#268b00); font-size:clamp(17px,5vw,28px); }
 #playingScreen .game-action-row > .done-button[data-action-state="ready"] { font-size:clamp(17px,5vw,28px); }
 #playingScreen .game-footnote { text-shadow:0 1px 4px #000; color:#e8f3ff; }
-#playingScreen .game-footnote:empty { visibility:hidden; }
+#playingScreen .game-footnote:empty { display:none; }
 .round-stamp { border-color:#f9d16c; background:linear-gradient(180deg,#214d81,#07172e 55%,#123964); box-shadow:0 0 0 1px #fff2b6,0 0 15px #f4b740aa,0 5px 18px #000b; color:#fff1bf; text-shadow:0 2px 3px #000; }
 .round-stamp::before,.round-stamp::after { background:linear-gradient(90deg,transparent,#ffcf66,#fff6d1,#ffcf66,transparent);box-shadow:0 0 8px #f9bf53; }
 @media (max-width:600px) { #app { padding-inline:13px; } .topbar .icon-button {width:38px;height:42px;} .topbar {min-height:60px;} }
@@ -63,7 +62,6 @@ body::after, body:has(#playingScreen:not([hidden]))::after { inset:3px max(3px,c
 .brand-mini img { height:59px; max-width:90px; }
 .topbar .icon-button { width:42px; height:44px; box-shadow:0 0 0 1px #ffce66,inset 0 1px 2px #fff5b36b,0 3px 7px #000a; }
 #leaveGameButton { font-size:13px; line-height:1.12; min-height:43px; max-width:77px; padding:6px 8px; box-shadow:0 0 0 1px #ffc75b,inset 0 1px 2px #ffe4a58a,0 3px 8px #000a; }
-#playingScreen .simulator-inline-note { font-size:12px; padding:3px 10px; line-height:1.2; margin:0 auto; }
 #playingScreen .screen-heading { margin:2px 3px 0; gap:12px; align-items:stretch; }
 #playingScreen .screen-heading > div { padding:7px 3px; border-radius:11px; min-height:52px; background:linear-gradient(155deg,#1c4581,#04132d 58%,#0a2452); }
 #playingScreen .screen-heading h1 { font-size:clamp(19px,5.8vw,28px); line-height:1.12; white-space:normal; }
@@ -550,14 +548,14 @@ body:has(#playingScreen:not([hidden])) .race-footer-contour { display:block; }
 .race-arena-contour {
   top:0;
   aspect-ratio:941 / 1360;
-  -webkit-mask:url('../assets/images/golden-raceway-arena-gold-edge-mask.png?images=7') center / 100% 100% no-repeat;
-  mask:url('../assets/images/golden-raceway-arena-gold-edge-mask.png?images=7') center / 100% 100% no-repeat;
+  -webkit-mask:url('../assets/images/golden-raceway-arena-gold-edge-mask.png?images=8') center / 100% 100% no-repeat;
+  mask:url('../assets/images/golden-raceway-arena-gold-edge-mask.png?images=8') center / 100% 100% no-repeat;
 }
 .race-footer-contour {
   bottom:0;
   aspect-ratio:941 / 482;
-  -webkit-mask:url('../assets/images/golden-raceway-foreground-gold-edge-mask.png?images=7') center / 100% 100% no-repeat;
-  mask:url('../assets/images/golden-raceway-foreground-gold-edge-mask.png?images=7') center / 100% 100% no-repeat;
+  -webkit-mask:url('../assets/images/golden-raceway-foreground-gold-edge-mask.png?images=8') center / 100% 100% no-repeat;
+  mask:url('../assets/images/golden-raceway-foreground-gold-edge-mask.png?images=8') center / 100% 100% no-repeat;
 }
 .race-arena-contour::before,
 .race-arena-contour::after,
@@ -570,20 +568,20 @@ body:has(#playingScreen:not([hidden])) .race-footer-contour { display:block; }
 }
 .race-arena-contour::before,
 .race-footer-contour::before {
-  background:linear-gradient(108deg,transparent 0 43%,#ffb42c66 45%,#ffe6a0c8 47%,#fff 49%,#ffd15c 51%,#ffad2555 53%,transparent 55%);
+  background:linear-gradient(108deg,transparent 0 46%,#ffb42c44 47%,#ffe6a08c 48%,#fff 49%,#ffd15c 50%,#ffad2538 51%,transparent 52%);
   background-size:260% 100%;
   background-position:220% 0;
-  filter:brightness(1.16) drop-shadow(0 0 1.5px #ffe19a99);
-  opacity:.78;
+  filter:brightness(1.08) drop-shadow(0 0 .55px #ffe19a70);
+  opacity:.54;
   animation:race-art-glint-forward 9.6s linear infinite;
 }
 .race-arena-contour::after,
 .race-footer-contour::after {
-  background:linear-gradient(72deg,transparent 0 46%,#ffbe4960 48%,#fff4c5c8 50%,#fff 52%,#ffd66f 54%,#ffbf4a50 56%,transparent 58%);
+  background:linear-gradient(72deg,transparent 0 47%,#ffbe4940 48%,#fff4c58c 49%,#fff 50%,#ffd66f 51%,#ffbf4a38 52%,transparent 53%);
   background-size:310% 100%;
   background-position:-230% 0;
-  opacity:.72;
-  filter:drop-shadow(0 0 1.5px #ffe19a99);
+  opacity:.48;
+  filter:drop-shadow(0 0 .55px #ffe19a70);
   animation:race-art-glint-reverse 12.4s linear -4.8s infinite;
 }
 @keyframes race-art-glint-forward {
