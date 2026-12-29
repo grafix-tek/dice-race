@@ -188,10 +188,9 @@
     const players = session.players || [];
     const creator = isCreator();
     const simulated = session.simulated === true;
-    $("lobbyCount").textContent = `${players.length} / ${session.maxPlayers || 20} players`;
+    $("lobbyPlayersCount").textContent = `${players.length} of ${session.maxPlayers || players.length} players`;
     $("lobbySessionId").textContent = simulated ? "LOCAL" : (session.sessionId || gameState.sessionId);
     $("sessionShare").hidden = simulated;
-    $("simulationLobbyNotice").hidden = !simulated;
     const qr = $("inviteQr");
     if (simulated) {
       $("inviteLink").value = "";
@@ -209,12 +208,7 @@
     renderPlayerList($("lobbyRoster"), players, true);
     $("startGameButton").hidden = !creator;
     $("startGameButton").disabled = gameState.busy || players.length < 2;
-    $("startGameButton").textContent = gameState.busy ? "Starting…" : (simulated ? "Start Development Game" : "Start Game");
-    $("lobbyHint").textContent = simulated
-      ? "Your opponents are fictional players managed by the Development Environment."
-      : creator
-        ? (players.length < 2 ? "At least 2 players to start" : "You're the creator. Start when everyone has joined.")
-        : "Waiting for the creator to start";
+    $("startGameButton").textContent = gameState.busy ? "Starting…" : "Start Game";
     $("destroyGameButton").hidden = !creator;
     $("destroyGameButton").disabled = gameState.busy;
   }
@@ -230,7 +224,11 @@
     board.style.setProperty("--die-primary", primary);
     board.style.setProperty("--die-secondary", secondary);
     const visual = JSON.stringify([values, round, completed]);
-    if (lastDiceVisual === visual) return;
+    const roundOverOverlay = $("roundOverOverlay");
+    if (lastDiceVisual === visual) {
+      if (roundOverOverlay.parentElement !== board) board.append(roundOverOverlay);
+      return;
+    }
     lastDiceVisual = visual;
     board.replaceChildren();
     for (const [dieIndex, value] of (values || []).entries()) {
@@ -255,6 +253,7 @@
       stamp.textContent = "COMPLETED";
       board.append(stamp);
     }
+    board.append(roundOverOverlay);
   }
 
   function renderLeaderboard(session) {
@@ -624,8 +623,9 @@
     $("winnerDetail").textContent = incomplete
       ? `The game ended at level ${winner.round || "?"}.`
       : "First player to complete all 31 levels.";
+    $("historyStatus").hidden = session.simulated === true;
     $("historyStatus").textContent = session.simulated
-      ? "Development Environment only. No permanent game history was created."
+      ? ""
       : session.historyPending
         ? "Saving the permanent game history…"
         : "Permanent game history saved.";
@@ -671,7 +671,7 @@
     $("menuSimulatorPauseButton").hidden = !simulatedGame;
     if (simulatedGame) {
       const paused = mp.getSimulatorStatus().paused;
-      $("menuSimulatorPauseButton").textContent = paused ? "Resume development players" : "Pause development players";
+      $("menuSimulatorPauseButton").textContent = paused ? "Resume Opponents" : "Pause Opponents";
     }
   }
 
@@ -810,7 +810,8 @@
     showMenu(false);
     const dialog = $("aboutDialog");
     const request = ++aboutRequest;
-    $("backendVersion").textContent = liveBackendAllowed ? "Checking…" : "Isolated (development)";
+    $("backendVersion").closest("div").hidden = !liveBackendAllowed;
+    $("backendVersion").textContent = liveBackendAllowed ? "Checking…" : "";
     dialog.showModal();
     if (!liveBackendAllowed) return;
     try {
@@ -837,8 +838,7 @@
   $("menuReturnButton").addEventListener("click", () => showMenu(false));
   $("menuAdjustProgressButton").addEventListener("click", () => { showMenu(false); openProgressAdjustments(); });
   $("menuSimulatorPauseButton").addEventListener("click", () => {
-    const paused = mp.setBotsPaused(!mp.getSimulatorStatus().paused);
-    setLocalNotice(paused ? "Development players paused." : "Development players resumed.");
+    mp.setBotsPaused(!mp.getSimulatorStatus().paused);
     showMenu(false);
   });
   $("menuHomeButton").addEventListener("click", () => { showMenu(false); showView("home"); });
@@ -1059,8 +1059,6 @@
   } else {
     // The same application UI is driven by the isolated Development Environment.
     // Real Create/Join and saved-session reconnect remain unavailable here.
-    $("developmentNotice").textContent = window.DREnvironment?.blockedMessage || "Production backend access is blocked on this origin.";
-    $("developmentNotice").hidden = false;
     $("homeActions").hidden = true;
     $("simulatorPanel").hidden = false;
     $("createGameButton").disabled = true;

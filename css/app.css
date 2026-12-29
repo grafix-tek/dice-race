@@ -344,17 +344,13 @@ body.fit-gameplay #appNotice:empty{padding-top:4px}
 .round-over-overlay[hidden]{display:none!important}
 .round-over-overlay span{font-size:clamp(26px,9vw,76px);font-weight:950;line-height:1.1;letter-spacing:.025em;white-space:nowrap;color:#fff;background:linear-gradient(145deg,#b73540,#8d2732);border:3px solid #ffb1b1;border-radius:12px;padding:.32em .45em;box-shadow:0 0 28px #e8757b88,0 6px 24px #000b;text-align:center;transform:rotate(-9deg)}
 
-/* Development-only local multiplayer simulator controls. */
+/* Player-count game setup panel. */
 .simulator-panel{width:min(100%,520px);display:grid;gap:14px;margin-top:8px;text-align:left;border-color:#3978a9;background:linear-gradient(145deg,rgba(22,43,69,.98),rgba(12,26,46,.98));box-shadow:0 0 28px rgba(28,132,207,.14),0 14px 34px rgba(0,0,0,.2)}
 .simulator-panel-heading{display:grid;gap:6px}
 .simulator-panel-heading h2{font-size:clamp(20px,3.5vw,26px)}
-.simulator-panel>.muted{font-size:13px;line-height:1.5;margin:0}
 .simulator-fields{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:12px}
 .simulator-fields>div{display:grid;gap:7px;min-width:0}
 .simulator-fields label{font-size:13px;font-weight:750;color:#dce6f5}
 .simulator-fields select{width:100%;min-width:0;min-height:50px;padding:12px 14px;border:1px solid #3675ab;border-radius:12px;background:#030f22;color:var(--text);font:inherit}
-.simulator-footnote{font-size:10px;line-height:1.4;letter-spacing:.08em;color:#9db8d3;text-align:center}
-.simulator-inline-note{width:fit-content;max-width:100%;margin:0 auto;padding:7px 12px;border:1px solid #327ab0;border-radius:999px;background:#0c2743;color:#9cdfff;font-size:10px;font-weight:850;letter-spacing:.09em;text-align:center;line-height:1.4}
-#simulationLobbyNotice{width:100%;border-radius:12px;padding:12px}
 @media(max-width:600px){.simulator-fields{grid-template-columns:1fr}.simulator-panel{padding:17px}}
 @media(orientation:landscape) and (max-height:560px){.home-screen .simulator-panel{grid-column:2}.home-screen .home-note{grid-column:2}}

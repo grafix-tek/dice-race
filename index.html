@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <script>
   (() => {
-    const version = "2.2.5";
+    const version = "2.2.6";
 
     /*
      * FRONTEND CACHE POLICY
@@ -24,9 +24,9 @@
      * and is deliberately NOT part of asset URLs.
      */
     const cacheRevisions = Object.freeze({
-      css: "17",
-      js: "14",
-      images: "8",
+      css: "18",
+      js: "15",
+      images: "9",
       countdown: "3",
       audio: "1",
       manifest: "1",
@@ -89,17 +89,14 @@
     <p class="eyebrow">MULTIPLAYER DICE GAME</p>
     <h1>Race through 31 levels.</h1>
     <p class="intro">Create a game and invite your friends, or join a game already in progress.</p>
-    <p id="developmentNotice" class="home-note" role="status" hidden></p>
     <div id="homeActions" class="home-actions">
       <button id="createGameButton" class="button button-primary button-large" type="button">Create Game</button>
       <button id="joinGameButton" class="button button-secondary button-large" type="button">Join Game</button>
     </div>
     <section id="simulatorPanel" class="simulator-panel panel" hidden aria-labelledby="simulatorTitle">
       <div class="simulator-panel-heading">
-        <p class="eyebrow">DEVELOPMENT ENVIRONMENT</p>
-        <h2 id="simulatorTitle">Build a development game</h2>
+        <h2 id="simulatorTitle">Create a game</h2>
       </div>
-      <p class="muted">Choose the total number of players, including you. The other players will have fictional names and play automatically.</p>
       <div class="simulator-fields">
         <div>
           <label for="simPlayerCount">Total players</label>
@@ -130,8 +127,7 @@
           <input id="simPlayerName" type="text" maxlength="20" autocomplete="given-name" placeholder="Your name">
         </div>
       </div>
-      <button id="startSimulatorButton" class="button button-primary button-large" type="button">Create Development Game</button>
-      <p class="simulator-footnote">DEVELOPMENT ONLY · No production game, history, Worker, or Durable Object is used.</p>
+      <button id="startSimulatorButton" class="button button-primary button-large" type="button">Create Game</button>
     </section>
     <p class="home-note">2–20 players · Each player uses their own device</p>
     <small class="home-note" data-frontend-version></small>
@@ -168,9 +164,8 @@
   </section>
 
   <section id="lobbyScreen" class="screen game-screen" hidden>
-    <div class="screen-heading">
-      <div><p class="eyebrow">GAME LOBBY</p><h1>Waiting for players</h1></div>
-      <span class="count-pill" id="lobbyCount">1 / 20 players</span>
+    <div class="screen-heading lobby-screen-heading">
+      <div class="lobby-title-group"><p class="eyebrow">GAME LOBBY</p><h1>Waiting for players</h1></div>
     </div>
     <div id="sessionShare" class="session-share panel">
       <div class="session-code-block">
@@ -189,9 +184,8 @@
         <button id="copyLinkButton" class="button button-small button-secondary" type="button">Copy link</button>
       </div>
     </div>
-    <div id="simulationLobbyNotice" class="simulator-inline-note" hidden>DEVELOPMENT ENVIRONMENT · No invitation or backend session exists.</div>
     <div class="panel roster-panel">
-      <div class="section-title"><h2>Players</h2><span class="muted" id="lobbyHint">At least 2 players to start</span></div>
+      <div class="lobby-roster-heading"><h2 id="lobbyPlayersCount">1 of 3 players</h2></div>
       <ul id="lobbyRoster" class="player-list"></ul>
     </div>
     <div class="action-row">
@@ -361,7 +355,6 @@
     <div><dt>Frontend version</dt><dd data-frontend-version></dd></div>
     <div><dt>Backend version</dt><dd id="backendVersion" role="status">Checking…</dd></div>
   </dl>
-  <p class="muted">On the live website, the backend version is retrieved directly from the game service.</p>
 </dialog>
 
 <dialog id="diceColorsDialog" class="about-dialog dice-colors-dialog" aria-labelledby="diceColorsTitle">
@@ -378,7 +371,7 @@
   <div class="menu-header"><strong>GAME MENU</strong><button id="closeMenuButton" class="icon-button" type="button" aria-label="Close menu">×</button></div>
   <button id="menuReturnButton" class="menu-item" type="button">Return to Game</button>
   <button id="menuAdjustProgressButton" class="menu-item" type="button" hidden>Player Administration</button>
-  <button id="menuSimulatorPauseButton" class="menu-item" type="button" hidden>Pause development players</button>
+  <button id="menuSimulatorPauseButton" class="menu-item" type="button" hidden>Pause Opponents</button>
   <a class="menu-item" href="standalone/index.html">Play Standalone Game</a>
   <button id="menuHomeButton" class="menu-item" type="button">Main Menu</button>
   <button id="menuDestroyButton" class="menu-item menu-danger" type="button" hidden>Destroy Game</button>
@@ -412,7 +405,7 @@
       if (window.DREnvironment?.canUseProductionBackend !== true) {
         await load("standalone/js/rounds.js");
         await load("js/simulator.js");
-        if (!window.DRSimulator) throw new Error("The Development Environment engine did not initialize.");
+        if (!window.DRSimulator) throw new Error("The game engine did not initialize.");
       }
       await load("js/app.js");
       await load("js/rulebook.js");

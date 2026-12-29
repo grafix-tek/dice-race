@@ -4,12 +4,12 @@
   // This adapter runs only outside the canonical production origin. It never
   // contacts the Worker and never writes game state to browser storage.
   if (window.DREnvironment?.canUseProductionBackend === true) {
-    throw new Error("The local development game adapter cannot run in Production.");
+    throw new Error("Local game adapter unavailable.");
   }
 
   const rounds = window.DiceRounds;
   if (!Array.isArray(rounds) || rounds.length !== 31) {
-    throw new Error("The local development game could not load the 31 Dice Race rounds.");
+    throw new Error("Game rounds could not be loaded.");
   }
 
   const BOT_NAMES = Object.freeze([
@@ -144,7 +144,7 @@
     const value = snapshot();
     state.player = value.player ? clonePlayer(value.player) : null;
     for (const listener of listeners) {
-      try { listener(value); } catch (error) { console.error("Development game listener failed", error); }
+      try { listener(value); } catch (error) { console.error("Game listener failed", error); }
     }
   }
 
@@ -239,7 +239,7 @@
     state.player = clonePlayer(players[0]);
     state.replayTicket = null;
     state.pendingReplay = null;
-    state.notice = `Development game created with ${totalPlayers} players.`;
+    state.notice = "";
     state.error = "";
     state.connectionError = "";
     state.contactVersion++;
@@ -383,9 +383,7 @@
       recoveryDeadline: Date.now() + 15 * 60 * 1000
     };
     state.pendingReplay = null;
-    state.notice = incomplete
-      ? "Development game ended with one remaining player."
-      : `${winner.name} won the development game!`;
+    state.notice = "";
   }
 
   function resetRoundStatuses() {
@@ -506,7 +504,7 @@
 
   async function startGame() {
     if (!state.session || state.session.phase !== "lobby") {
-      throw new Error("Create a development game before starting.");
+      throw new Error("Create a game before starting.");
     }
     if (state.session.players.length < 2) {
       throw new Error("At least 2 players are needed to start.");
@@ -546,10 +544,10 @@
   async function markReady() {
     const session = state.session;
     if (!session || session.phase !== "playing") {
-      throw new Error("There is no active development game.");
+      throw new Error("There is no active game.");
     }
     const me = localPlayer();
-    if (!me) throw new Error("Your development player is no longer in this game.");
+    if (!me) throw new Error("Your player is no longer in this game.");
     if (me.ready) return { duplicate: true, session: snapshot().session };
     if (gateFor(session) !== "ready") {
       throw new Error("The game is not waiting for Ready.");
@@ -565,12 +563,12 @@
 
   async function markDone(options = {}) {
     const session = state.session;
-    if (!session || session.phase !== "playing") throw new Error("There is no active development game.");
+    if (!session || session.phase !== "playing") throw new Error("There is no active game.");
     if (state.busy) throw new Error("Another game action is being processed.");
     if (gateFor(session) !== "open") throw new Error("Wait until the round starts before pressing Done.");
 
     const me = localPlayer();
-    if (!me) throw new Error("Your development player is no longer in this game.");
+    if (!me) throw new Error("Your player is no longer in this game.");
     if (me.done) return { duplicate: true, session: snapshot().session };
     if (me.tie) throw new Error("You have already submitted Tie for this round.");
 
@@ -598,12 +596,12 @@
 
   async function markTie() {
     const session = state.session;
-    if (!session || session.phase !== "playing") throw new Error("There is no active development game.");
+    if (!session || session.phase !== "playing") throw new Error("There is no active game.");
     if (state.busy) throw new Error("Another game action is being processed.");
     if (gateFor(session) !== "open") throw new Error("Wait until the round starts before pressing Tie.");
 
     const me = localPlayer();
-    if (!me) throw new Error("Your development player is no longer in this game.");
+    if (!me) throw new Error("Your player is no longer in this game.");
     if (me.done) throw new Error("You have already submitted Done for this round.");
     if (me.tie) return { duplicate: true, session: snapshot().session };
     const unfinished = activeUnfinishedPlayers();
@@ -627,7 +625,7 @@
     const session = state.session;
     const target = getPlayer(playerId);
     if (!session || session.phase !== "playing" || !target) {
-      throw new Error("That player is no longer in the active development game.");
+      throw new Error("That player is no longer in this game.");
     }
 
     if (scope === "current" && target.done) {
@@ -713,7 +711,7 @@
     state.replayTicket = null;
     state.pendingReplay = null;
     state.busy = false;
-    state.notice = silent ? "" : (message || "The development game ended.");
+    state.notice = "";
     state.error = "";
     state.connectionError = "";
     state.contactVersion++;
@@ -723,7 +721,7 @@
 
   async function leave() {
     if (!state.session) return true;
-    endSimulation("You left the development game.");
+    endSimulation("You left the game.");
     return true;
   }
 
@@ -769,13 +767,13 @@
 
   async function destroy() {
     if (!state.session) return true;
-    endSimulation("The development game was destroyed.");
+    endSimulation("The game was destroyed.");
     return true;
   }
 
   async function playAgainContinue() {
     if (!state.session || state.session.phase !== "finished" || state.session.completionType === "incomplete") {
-      throw new Error("A completed development game is required to play again.");
+      throw new Error("A completed game is required to play again.");
     }
     const players = state.session.players;
     const localName = localPlayer()?.name || "You";
@@ -821,7 +819,7 @@
   }
 
   function noBackendOperation() {
-    throw new Error("Real multiplayer connections are disabled in the Development Environment.");
+    throw new Error("Multiplayer connections are unavailable here.");
   }
 
   window.DRSimulator = Object.freeze({

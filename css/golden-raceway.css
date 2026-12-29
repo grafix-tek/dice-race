@@ -6,7 +6,7 @@
 .topbar .icon-button, #leaveGameButton { border-color:#efbe51; box-shadow: inset 0 1px 2px #fff5b363,0 0 0 1px #70400c,0 3px 8px #0009; }
 .topbar-actions {gap:6px}
 #leaveGameButton { font-size: 11px; line-height:1.15; min-width:0; padding: 6px 8px; max-width:78px; }
-body:has(#playingScreen:not([hidden])) { background: #06112b url('../assets/images/golden-raceway-arena.svg?images=4') center center / cover no-repeat fixed; }
+body:has(#playingScreen:not([hidden])) { background: #06112b url('../assets/images/golden-raceway-arena.svg?images=9') center center / cover no-repeat fixed; }
 body:has(#playingScreen:not([hidden]))::after { border-color:#d9a74377; box-shadow:inset 0 0 14px #e4ac2d25; }
 #playingScreen { max-width:680px; margin-inline:auto; gap:clamp(10px,1.8dvh,19px); }
 body.fit-gameplay #playingScreen { gap:clamp(9px,1.5dvh,17px); }
@@ -43,7 +43,7 @@ body.fit-gameplay #playingScreen { gap:clamp(9px,1.5dvh,17px); }
 /* Pass 03: raster scene, one portrait stage on every viewport. */
 :root {
   --race-stage-width: 480px;
-  --race-art: url('../assets/images/golden-raceway-arena.svg?images=4');
+  --race-art: url('../assets/images/golden-raceway-arena.svg?images=9');
   --race-metal: 0 0 0 1px #774006, 0 0 0 2px #f7b62f, 0 0 0 3px #fff0a2, 0 0 0 4px #b87512, inset 0 1px 3px #fff4b8a0, 0 4px 8px #000a, 0 0 13px #ffad2938;
 }
 html { background:#030b1c; }
@@ -145,25 +145,7 @@ body::before {
   background-position:center bottom, center top;
   background-size:100% auto, 100% auto;
 }
-/* Pass 13: the arena raster contains a second, fixed checkerboard floor near
-   its bottom. During gameplay, mask that floor between the two existing
-   background layers. The separate, bottom-anchored foreground remains above
-   the mask and is now the only visible checkerboard floor. The mask is based
-   on the portrait stage width, capped at the 480px stage maximum. */
-:root { --race-static-floor-top: min(126.5vw, 607px); }
-body:has(#playingScreen:not([hidden]))::before {
-  background-image:
-    var(--race-footer),
-    linear-gradient(to bottom,
-      transparent 0,
-      transparent calc(var(--race-static-floor-top) - 18px),
-      #04132c calc(var(--race-static-floor-top) + 12px),
-      #04132c 100%),
-    var(--race-art);
-  background-repeat:no-repeat;
-  background-position:center bottom, center top, center top;
-  background-size:100% auto, 100% 100%, 100% auto;
-}
+/* The main arena artwork itself no longer contains a checkerboard floor. */
 /* The blurred side fill remains decorative; the crisp gameplay stage above
    uses the gameplay-only floor mask. */
 html::before { background-image:var(--race-footer),var(--race-art); background-size:cover,cover; }
@@ -444,13 +426,7 @@ html, body, body:has(#playingScreen:not([hidden])) { overflow-x:clip; }
 #app, #app > .screen { min-width:0; }
 .dice-stage { position:relative; width:100%; min-width:0; flex:none; isolation:isolate; }
 .dice-stage > .dice-board { width:100%; }
-/* Round Over remains board-centered. Countdown is promoted to a body-level fixed layer below. */
-.dice-stage > .round-over-overlay {
-  position:absolute; inset:50% 0 auto; width:100%; height:max(100%,320px); margin:0; padding:0;
-  transform:translateY(-50%); display:grid; place-items:center; pointer-events:none;
-  overflow:hidden; contain:paint; background:none; z-index:27;
-}
-.dice-stage .round-over-overlay span { max-width:90%; font-size:clamp(23px,7vw,33px); }
+/* Countdown is promoted to a body-level fixed layer by app.js. */
 
 /* Offscreen artwork overlays are clipped to their artwork masks, not the page. */
 html::before { inset:0; clip-path:inset(0); }
@@ -707,3 +683,87 @@ body:has(#appMenu.open,dialog[open],.modal-overlay:not([hidden]),.qr-overlay:not
   #finishedScreen .winner-trophy { opacity:1 !important; transform:none !important; }
 }
 
+
+
+/* Pass 14 — production-facing lobby hierarchy and centered dice-board banners. */
+#lobbyScreen { gap:14px; }
+#lobbyScreen .lobby-screen-heading {
+  justify-content:center;
+  align-items:center;
+  text-align:center;
+  margin:clamp(40px,8dvh,68px) 0 5px;
+}
+#lobbyScreen .lobby-title-group {
+  display:grid;
+  justify-items:center;
+  gap:6px;
+  width:100%;
+}
+#lobbyScreen .lobby-title-group .eyebrow {
+  color:#ffe29a;
+  font-size:12px;
+  letter-spacing:.2em;
+  text-shadow:0 2px 5px #000;
+}
+#lobbyScreen .lobby-title-group h1 {
+  margin:0;
+  font-size:clamp(31px,7.2vw,42px);
+  line-height:1.06;
+  text-align:center;
+  text-shadow:0 3px 8px #000,0 0 18px #061a39;
+}
+#lobbyScreen .lobby-roster-heading {
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  text-align:center;
+  width:100%;
+}
+#lobbyScreen .lobby-roster-heading h2 {
+  font-size:clamp(19px,4.6vw,24px);
+  font-weight:900;
+  text-align:center;
+  color:#ffe5a6;
+  text-shadow:0 2px 5px #000;
+}
+
+/* Round Over and Completed share one size and the exact 2×5 dice-grid center. */
+#playingScreen .dice-board > .round-over-overlay {
+  position:absolute;
+  inset:5px 0 28px;
+  width:auto;
+  height:auto;
+  margin:0;
+  padding:0;
+  transform:none;
+  display:grid;
+  place-items:center;
+  overflow:visible;
+  contain:none;
+  background:none;
+  z-index:27;
+}
+#playingScreen .dice-board > .round-over-overlay span,
+#playingScreen .dice-board > .completed-stamp {
+  box-sizing:border-box;
+  display:grid;
+  place-items:center;
+  width:min(88%,330px);
+  height:56px;
+  padding:0 12px;
+  font-size:clamp(22px,5.7vw,28px);
+  font-weight:950;
+  line-height:1;
+  letter-spacing:.025em;
+  text-align:center;
+  white-space:nowrap;
+}
+#playingScreen .dice-board > .round-over-overlay span {
+  transform:rotate(-9deg);
+}
+#playingScreen .dice-board > .completed-stamp {
+  top:calc(50% - 11.5px);
+  left:50%;
+  transform:translate(-50%,-50%) rotate(-9deg);
+  z-index:2;
+}

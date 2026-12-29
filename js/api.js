@@ -17,7 +17,7 @@
     // Fail closed before constructing or dispatching any network request.
     if (window.DREnvironment?.canUseProductionBackend !== true) {
       throw new ApiError(403, { error: "production_backend_blocked",
-        message: window.DREnvironment?.blockedMessage || "Production backend access is blocked on this origin." });
+        message: window.DREnvironment?.blockedMessage || "This action is unavailable." });
     }
     const headers = new Headers();
     if (options.body !== undefined) headers.set("Content-Type", "application/json");

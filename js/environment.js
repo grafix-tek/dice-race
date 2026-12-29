@@ -6,7 +6,7 @@
   // fail closed. The Development Environment must never fall back to the live API.
   const productionOrigin = "https://dicerace.grafixtek.com";
   const canUseProductionBackend = window.location.origin === productionOrigin;
-  const blockedMessage = "Development Environment: production backend isolated. Local multiplayer play is active.";
+  const blockedMessage = "This action is unavailable.";
 
   Object.defineProperty(window, "DREnvironment", {
     value: Object.freeze({ productionOrigin, canUseProductionBackend, blockedMessage }),
