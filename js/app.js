@@ -257,59 +257,6 @@
     }
   }
 
-  // New-round entrance: animate the actual gameplay dice (not replacement art).
-  // All dice share one timeline start; each takes a slightly different tumble path.
-  function animateDiceRollIn() {
-    const board = $("diceBoard");
-    const dice = [...board.querySelectorAll(".die")];
-    if (!dice.length || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
-    const boardRect = board.getBoundingClientRect();
-    if (!boardRect.width || !boardRect.height) return;
-    const centerX = boardRect.left + boardRect.width / 2;
-    const centerY = boardRect.top + boardRect.height / 2;
-    const startTime = document.timeline?.currentTime;
-    const animations = [];
-
-    dice.forEach((die, index) => {
-      const rect = die.getBoundingClientRect();
-      const col = index % 5;
-      const row = Math.floor(index / 5);
-      const dieCenterX = rect.left + rect.width / 2;
-      const dieCenterY = rect.top + rect.height / 2;
-      const startX = -(rect.right + 18);
-      const startY = (row === 0 ? -1 : 1) * (7 + (col % 3) * 5) + (col % 2 ? -4 : 4);
-      const clusterX = centerX - dieCenterX + (col - 2) * rect.width * .12;
-      const clusterY = centerY - dieCenterY + (row === 0 ? -1 : 1) * rect.height * .11 + (col % 2 ? -1 : 1) * rect.height * .04;
-      const spin = (index % 2 ? 1 : -1) * (118 + (index % 5) * 31);
-      const tumbleX = (index % 2 ? 1 : -1) * (72 + (index % 3) * 17);
-      const tumbleY = (index % 3 ? 1 : -1) * (54 + (index % 4) * 14);
-
-      die.style.position = "relative";
-      die.style.zIndex = String(20 + ((index * 7) % dice.length));
-      die.style.transformStyle = "preserve-3d";
-      die.style.willChange = "transform, opacity";
-      const animation = die.animate([
-        { offset: 0, easing: "cubic-bezier(.16,.76,.22,1)", opacity: 0, transform: `translate3d(${startX}px,${startY}px,0) rotateX(${tumbleX}deg) rotateY(${tumbleY}deg) rotateZ(${spin}deg) scale(.72)` },
-        { offset: .38, easing: "linear", opacity: 1, transform: `translate3d(${clusterX}px,${clusterY}px,0) rotateX(${-tumbleX * .22}deg) rotateY(${tumbleY * .24}deg) rotateZ(${spin * .18}deg) scale(.92)` },
-        { offset: .54, easing: "cubic-bezier(.18,.85,.22,1)", opacity: 1, transform: `translate3d(${clusterX * .96}px,${clusterY * .96}px,0) rotateX(${tumbleX * .08}deg) rotateY(${-tumbleY * .08}deg) rotateZ(${spin * .06}deg) scale(1.045)` },
-        { offset: .72, easing: "cubic-bezier(.2,.8,.2,1)", opacity: 1, transform: `translate3d(${clusterX * .24}px,${clusterY * .24}px,0) rotateX(-4deg) rotateY(3deg) rotateZ(${spin * .015}deg) scale(1.055)` },
-        { offset: .86, easing: "ease-out", opacity: 1, transform: "translate3d(0,0,0) rotateX(0deg) rotateY(0deg) rotateZ(0deg) scale(.985)" },
-        { offset: 1, opacity: 1, transform: "translate3d(0,0,0) rotateX(0deg) rotateY(0deg) rotateZ(0deg) scale(1)" }
-      ], { duration: 820, easing: "linear", fill: "none" });
-      if (Number.isFinite(startTime)) animation.startTime = startTime;
-      animations.push(animation);
-    });
-
-    Promise.allSettled(animations.map(animation => animation.finished)).then(() => {
-      dice.forEach(die => {
-        die.style.zIndex = "";
-        die.style.willChange = "";
-        die.style.position = "";
-        die.style.transformStyle = "";
-      });
-    });
-  }
-
   function renderLeaderboard(session) {
     const players = [...(session.players || [])].sort((a, b) =>
       Number(b.currentRound) - Number(a.currentRound)
@@ -485,8 +432,6 @@
     renderDice(displayDice, displayRound, holding ? (roundOver.previous.done || currentLevel > displayRound) : gate === "open" && me.done);
     renderLeaderboard(session);
 
-    const animateNewRoundDice = Boolean(samePlayer && !holding && gate === "open" && previous.gate === "countdown");
-    if (animateNewRoundDice) requestAnimationFrame(animateDiceRollIn);
     const next = { gameId: session.gameId, playerId: me.id, cycle, level: currentLevel, dice: [...(me.diceValues || [])], done: Boolean(me.done), gate, seconds, ready: Boolean(me.ready), tie: Boolean(me.tie) };
     lastPlayingSnapshot = next;
     if (samePlayer) {

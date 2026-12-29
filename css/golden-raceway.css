@@ -145,7 +145,27 @@ body::before {
   background-position:center bottom, center top;
   background-size:100% auto, 100% auto;
 }
-/* The original floor fades into the footer artwork if the stage becomes tall. */
+/* Pass 13: the arena raster contains a second, fixed checkerboard floor near
+   its bottom. During gameplay, mask that floor between the two existing
+   background layers. The separate, bottom-anchored foreground remains above
+   the mask and is now the only visible checkerboard floor. The mask is based
+   on the portrait stage width, capped at the 480px stage maximum. */
+:root { --race-static-floor-top: min(126.5vw, 607px); }
+body:has(#playingScreen:not([hidden]))::before {
+  background-image:
+    var(--race-footer),
+    linear-gradient(to bottom,
+      transparent 0,
+      transparent calc(var(--race-static-floor-top) - 18px),
+      #04132c calc(var(--race-static-floor-top) + 12px),
+      #04132c 100%),
+    var(--race-art);
+  background-repeat:no-repeat;
+  background-position:center bottom, center top, center top;
+  background-size:100% auto, 100% 100%, 100% auto;
+}
+/* The blurred side fill remains decorative; the crisp gameplay stage above
+   uses the gameplay-only floor mask. */
 html::before { background-image:var(--race-footer),var(--race-art); background-size:cover,cover; }
 #app,body.fit-gameplay #app {
   padding-bottom:calc(var(--race-footer-reserve) + env(safe-area-inset-bottom,0px));
