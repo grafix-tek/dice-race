@@ -120,7 +120,7 @@ dice-race/
 | `manifest` | `manifest.webmanifest` | The web app manifest changes |
 | `other` | Any unclassified resource path | A resource type not covered above changes |
 
-**Current revisions:** `css: "16"`, `js: "13"`, `images: "8"`, `countdown: "3"`, `audio: "1"`, `manifest: "1"`, `other: "1"`.
+**Current revisions:** `css: "19"`, `js: "16"`, `images: "10"`, `countdown: "3"`, `audio: "1"`, `manifest: "1"`, `other: "1"`.
 
 **Update procedure:** In `index.html`, increment only the relevant value in `cacheRevisions` (for example, change `css: "4"` to `css: "5"` after the next stylesheet edit). Leave every other category unchanged. Each category has its own counter; never alternate between old values or reuse a previous value. If a new asset type is introduced, add its extension/path detection and its own revision key. Load frontend files through `DRVersion.asset(path)` so the correct category is applied automatically.
 
@@ -648,3 +648,8 @@ Pass 13 supersedes the Pass 12 dice entrance animation. The new-round dice toss/
 ### Golden Raceway Pass 14 — clean background and lobby hierarchy
 
 Pass 14 starts from the freshly supplied repository archive. The duplicate checkerboard floor is removed directly from the embedded raster inside `assets/images/golden-raceway-arena.svg`; the separate sliding foreground remains the only checkerboard floor. The failed CSS floor-mask workaround is removed. All environment-only explanatory UI is removed from the home setup, lobby, About dialog, gameplay, and winner history status; local game setup and opponent controls use production-facing labels, and no simulation notices are emitted. The lobby heading is centered in the blue sky area, the separate player-count pill is removed, and the roster heading displays the current count (for example, “3 of 3 players”) centered over the player list. Round Over and Completed banners now share the same dimensions and are both centered over the actual 2×5 dice grid. No game rules, backend contract, player progress, sound, standalone gameplay, or approved winner artwork changed. Frontend version 2.2.6; CSS revision 18, JS revision 15, images revision 9.
+
+
+### Golden Raceway Pass 15 — remove action helper messages and correct banner die
+
+Pass 15 removes the entire helper-text element beneath the gameplay action buttons and its dynamic JavaScript messages, including the reserved layout space and all associated CSS. The Done/Tie controls retain their existing gameplay behavior. The right-side arena banner die is corrected inside the existing embedded artwork to a conventional rounded-square die, tilted slightly clockwise, with one centered pip; the left three-pip die and all other arena artwork remain unchanged. Frontend version 2.2.7; CSS revision 19, JS revision 16, images revision 10. No game rules, backend behavior, player progress, audio, standalone gameplay, or Production Environment changes.

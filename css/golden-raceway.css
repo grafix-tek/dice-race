@@ -6,7 +6,7 @@
 .topbar .icon-button, #leaveGameButton { border-color:#efbe51; box-shadow: inset 0 1px 2px #fff5b363,0 0 0 1px #70400c,0 3px 8px #0009; }
 .topbar-actions {gap:6px}
 #leaveGameButton { font-size: 11px; line-height:1.15; min-width:0; padding: 6px 8px; max-width:78px; }
-body:has(#playingScreen:not([hidden])) { background: #06112b url('../assets/images/golden-raceway-arena.svg?images=9') center center / cover no-repeat fixed; }
+body:has(#playingScreen:not([hidden])) { background: #06112b url('../assets/images/golden-raceway-arena.svg?images=10') center center / cover no-repeat fixed; }
 body:has(#playingScreen:not([hidden]))::after { border-color:#d9a74377; box-shadow:inset 0 0 14px #e4ac2d25; }
 #playingScreen { max-width:680px; margin-inline:auto; gap:clamp(10px,1.8dvh,19px); }
 body.fit-gameplay #playingScreen { gap:clamp(9px,1.5dvh,17px); }
@@ -33,8 +33,6 @@ body.fit-gameplay #playingScreen { gap:clamp(9px,1.5dvh,17px); }
 #playingScreen .game-action-row.tie-active > .tie-button { border-color:#ffe5a0; box-shadow:var(--race-metal); }
 #playingScreen .game-action-row > .done-button[data-action-state="done"] { background:linear-gradient(180deg,#9df22e,#4cc500 21%,#1a8300 51%,#095400 86%,#268b00); font-size:clamp(17px,5vw,28px); }
 #playingScreen .game-action-row > .done-button[data-action-state="ready"] { font-size:clamp(17px,5vw,28px); }
-#playingScreen .game-footnote { text-shadow:0 1px 4px #000; color:#e8f3ff; }
-#playingScreen .game-footnote:empty { display:none; }
 .round-stamp { border-color:#f9d16c; background:linear-gradient(180deg,#214d81,#07172e 55%,#123964); box-shadow:0 0 0 1px #fff2b6,0 0 15px #f4b740aa,0 5px 18px #000b; color:#fff1bf; text-shadow:0 2px 3px #000; }
 .round-stamp::before,.round-stamp::after { background:linear-gradient(90deg,transparent,#ffcf66,#fff6d1,#ffcf66,transparent);box-shadow:0 0 8px #f9bf53; }
 @media (max-width:600px) { #app { padding-inline:13px; } .topbar .icon-button {width:38px;height:42px;} .topbar {min-height:60px;} }
@@ -43,7 +41,7 @@ body.fit-gameplay #playingScreen { gap:clamp(9px,1.5dvh,17px); }
 /* Pass 03: raster scene, one portrait stage on every viewport. */
 :root {
   --race-stage-width: 480px;
-  --race-art: url('../assets/images/golden-raceway-arena.svg?images=9');
+  --race-art: url('../assets/images/golden-raceway-arena.svg?images=10');
   --race-metal: 0 0 0 1px #774006, 0 0 0 2px #f7b62f, 0 0 0 3px #fff0a2, 0 0 0 4px #b87512, inset 0 1px 3px #fff4b8a0, 0 4px 8px #000a, 0 0 13px #ffad2938;
 }
 html { background:#030b1c; }
@@ -92,8 +90,6 @@ body::after, body:has(#playingScreen:not([hidden]))::after { inset:3px max(3px,c
 #playingScreen .game-action-row>.done-button[data-action-state="countdown"] { font-size:19px; }
 #playingScreen .game-action-row>.done-button[data-action-state="done"] { background:linear-gradient(180deg,#a4ff3b,#58cf05 17%,#159200 48%,#075700 84%,#258700); box-shadow:var(--race-metal),0 0 18px #ffba4180,inset 0 2px 3px #e5ffc8; }
 #playingScreen .game-action-row.tie-active>.tie-button { font-size:18px; padding-inline:4px; }
-#playingScreen .game-footnote,body.fit-gameplay #playingScreen .game-footnote { min-height:0; height:auto; font-size:15px; line-height:1.35; padding:2px 9px; text-shadow:0 2px 4px #000,0 0 7px #000; }
-#playingScreen .game-footnote:empty { display:none; }
 body.fit-gameplay #appNotice,.app-notice { height:auto; min-height:0; max-height:none; font-size:14px; padding:6px 12px; background:#06152de8; }
 body.fit-gameplay #appNotice:empty,#appNotice:empty { display:none; }
 /* One announcement at a time. All primary overlays share the board center. */

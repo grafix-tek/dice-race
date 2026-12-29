@@ -480,13 +480,6 @@
     $("tieButton").setAttribute("aria-hidden", String(!tieAvailable));
     $("tieButton").tabIndex = tieAvailable ? 0 : -1;
     $("roundActionRow").classList.toggle("tie-active", tieAvailable);
-    $("tieHelp").textContent = holding ? "Stop rolling." : gate === "ready"
-      ? ""
-      : gate === "countdown" ? "Wait for the countdown."
-      : tieAvailable ? "Both remaining players must choose Tie."
-      : unfinished.length === 2 && finalRoundPending ? "Final level: first Done wins."
-      : me.done ? "Wait for the next round."
-      : "";
     const overlay = $("countdownOverlay");
     const countdownActive = !holding && gate === "countdown";
     overlay.hidden = !countdownActive;
