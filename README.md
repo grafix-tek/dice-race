@@ -41,19 +41,20 @@ dice-race/
 │
 ├── assets/
 │   └── images/
-│       ├── dice-race-logo.webp
+│       ├── dice-race-logo-transparent.webp  # Approved transparent master logo
 │       ├── favicon-32.png
 │       ├── apple-touch-icon.png
+│       ├── golden-raceway-arena.svg
+│       ├── golden-raceway-platform.svg  # Existing bulbs and animated gold rim
 │       ├── golden-raceway-foreground.webp  # Approved bottom foreground artwork
-│       ├── golden-raceway-foreground-glow-mask.png  # Pass 08 mask for the real ribbon lighting
-│       ├── golden-raceway-winner-rays.svg  # Pass 08 winner celebration rays
+│       ├── golden-raceway-arena-gold-edge-mask.png
+│       ├── golden-raceway-foreground-gold-edge-mask.png
 │       ├── icon-192.png
 │       ├── icon-512.png
 │       ├── icon-maskable-512.png
 │       └── countdown/
 │           ├── countdown-1.png through countdown-5.png
-│           ├── countdown-orbit.png
-│           └── countdown-sparkle.png
+│           └── countdown-orbit.png
 ├── manifest.webmanifest
 │
 └── standalone/
@@ -75,8 +76,8 @@ dice-race/
 |---|---|
 | `index.html` | Multiplayer application shell and screens |
 | `css/app.css` | Responsive multiplayer styling |
-| `css/Casino-polish.css` | Optional experimental casino styling, animated countdown and universal interaction sparkle effects |
-| `js/app.js` | Screen rendering, forms, menu, confirmations, browser interactions and centralized delegated interaction sparkles |
+| `css/Casino-polish.css` | Casino styling and the approved blue countdown orbit; no global interaction sparkles |
+| `js/app.js` | Screen rendering, forms, menus, confirmations, browser interactions and viewport-anchored countdown positioning |
 | `js/api.js` | HTTP client for the Cloudflare Worker API; live origin only |
 | `js/environment.js` | Shared fail-closed production origin policy, used by both entry pages |
 | `_headers` | Cloudflare Pages response-header policy blocking external network requests in development |
@@ -84,15 +85,16 @@ dice-race/
 | `js/simulator.js` | Isolated Development Environment game engine; never calls the Worker or Durable Objects |
 | `js/rulebook.js` | Dormant data-driven extension point for future themed Rules & Consent to Play editions |
 | `js/storage.js` | Shared local browser storage and legacy migration |
-| `assets/images/dice-race-logo.webp` | Optimized 640 px logo used in the multiplayer interface |
+| `assets/images/dice-race-logo-transparent.webp` | Approved transparent Dice Race master logo used in the multiplayer interface |
 | `assets/images/favicon-32.png` | Browser tab/bookmark icon |
 | `assets/images/apple-touch-icon.png` | iOS home-screen icon |
 | `assets/images/icon-192.png`, `icon-512.png` | Android/Chrome install icons |
 | `assets/images/icon-maskable-512.png` | Android adaptive/maskable install icon |
 | `assets/images/golden-raceway-foreground.webp` | Approved lower foreground scene, including the original dice and illuminated floor ribbons |
-| `assets/images/golden-raceway-foreground-glow-mask.png` | Pass 08 transparent mask that confines animated light to the original foreground ribbons |
-| `assets/images/golden-raceway-winner-rays.svg` | Pass 08 irregular gold beams used behind the winner trophy |
-| `assets/images/countdown/` | Gold countdown numerals, blue orbital energy texture and sparkle overlay assets |
+| `assets/images/golden-raceway-arena-gold-edge-mask.png` | Gold-edge mask derived from the approved arena artwork for traveling contour highlights |
+| `assets/images/golden-raceway-foreground-gold-edge-mask.png` | Gold-edge mask derived from the approved foreground ribbons for traveling contour highlights |
+| `assets/images/golden-raceway-platform.svg` | Existing dice-platform artwork, including animated marquee bulbs and traveling rim glints |
+| `assets/images/countdown/` | Gold countdown numerals and the approved blue orbital energy texture |
 | `manifest.webmanifest` | Web app identity, launch behavior, and install icons |
 | `standalone/index.html` | Original standalone scorecard page |
 | `standalone/css/style.css` | Standalone scorecard styling |
@@ -117,7 +119,7 @@ dice-race/
 | `manifest` | `manifest.webmanifest` | The web app manifest changes |
 | `other` | Any unclassified resource path | A resource type not covered above changes |
 
-**Current revisions:** `css: "12"`, `js: "9"`, `images: "5"`, `countdown: "1"`, `audio: "1"`, `manifest: "1"`, `other: "1"`.
+**Current revisions:** `css: "14"`, `js: "11"`, `images: "6"`, `countdown: "2"`, `audio: "1"`, `manifest: "1"`, `other: "1"`.
 
 **Update procedure:** In `index.html`, increment only the relevant value in `cacheRevisions` (for example, change `css: "4"` to `css: "5"` after the next stylesheet edit). Leave every other category unchanged. Each category has its own counter; never alternate between old values or reuse a previous value. If a new asset type is introduced, add its extension/path detection and its own revision key. Load frontend files through `DRVersion.asset(path)` so the correct category is applied automatically.
 
@@ -127,13 +129,12 @@ A revision change takes effect when a device loads the updated `index.html`. Alr
 
 The approved Dec 25, 2026 visual reference is a glossy gold number with a steep electric-blue ellipse wrapping around its lower portion. Keep the orbit fixed across all five numerals, with its left side lower and its right side higher. The foreground crosses the gold where it naturally intersects; part of each wider numeral should extend below the arc. A narrow 1 may have little overlap; do not reposition the orbit for individual digits.
 
-The countdown stage in `index.html` contains two copies of the existing blue energy texture (each with two concentric strands) in separate rear and front layers. `css/Casino-polish.css` projects the shared plane into an ellipse at −34 degrees and clips each copy in its own orbital coordinate space, with the number sandwiched between the two halves. Only the energy texture rotates; the plane stays fixed, and both halves retain identical animation phases throughout the countdown. Independent cyan-white glints and the original gold sparkles provide depth and brightness. The original number artwork and number entry animation are retained. All artwork is reused; only the CSS cache revision changes. Reduced-motion preferences stop the energy and glint animations. The plain text fallback still appears if Casino-polish.css is disabled. No server timing, gameplay, JavaScript, or universal interaction sparkle behavior changes.
+The countdown stage in `index.html` contains two copies of the existing blue energy texture in separate rear and front layers. `css/Casino-polish.css` projects the shared plane into an ellipse at −34 degrees and clips each copy in its own orbital coordinate space, with the number sandwiched between the two halves. Only the energy texture rotates; the plane stays fixed. The decorative star-sparkle layers have been removed. During the countdown, `js/app.js` promotes the overlay to a direct child of `body` and positions it over the live dice-stage center. Its maximum stacking order keeps the number and orbit above the Readiness panel, dice and other application UI on phones and desktops. The server still owns the countdown deadline; only its visual placement is changed.
 
-### Universal interaction sparkle effect
+### Pass 10 animation architecture
 
-`js/app.js` uses one delegated `document`-level pointer handler rather than attaching listeners to individual controls. It covers native buttons, links, button/link ARIA roles, summaries, selects, and checkbox/radio controls (including their labels). Disabled, hidden, inert, and aria-hidden controls are ignored. A pointer press uses the exact viewport coordinates from the mouse, pen, or touchscreen event; keyboard and assistive-technology activation uses the center of the activated control.
+Random interaction sparkles, floating level-up sparkle particles, and countdown star-glint layers are removed. The existing countdown orbit, number arrival, clean level-up rays, and functional round transitions remain. Golden Raceway lighting is rebuilt around the actual artwork: the platform SVG animates its original eleven bulbs in alternating on/off phases and carries three traveling rim glints; two artwork-derived gold-edge masks drive simultaneous moving highlights across the arena architecture and lower foreground ribbons; and the UI gold outlines use independent traveling contour highlights. The winner screen uses an inline starburst with irregular rays, each with its own duration and phase, expanding and fading independently behind a continuously visible trophy.
 
-Each interaction creates an irregular, randomized cloud of eight enlarged, bright particles. Particle positions are independently scattered rather than arranged in a circle; sizes remain around 64–80 px, with modest variation in brightness, opacity, travel distance, delay, duration, and rotation so every burst looks natural while remaining clearly visible. The exact viewport coordinates are captured on pointerdown and rendered in a dedicated `position: fixed` overlay layer attached directly to `document.documentElement`, outside the application/body tree. The burst therefore stays at the original screen contact point even if the pressed control or its screen moves during a transition. The effect reuses `assets/images/countdown/countdown-sparkle.png` and is styled in `css/Casino-polish.css`. Rapid interactions are capped at four simultaneous bursts, and reduced-motion preferences disable the effect. The animation does not change control actions, multiplayer requests, or gameplay timing. New standard controls are covered automatically; do not add per-button sparkle listeners.
 
 Do not add `node_modules`, a Node/package-manager manifest (`package.json`), a build system, test harnesses, Wrangler configuration, Cloudflare credentials, or local-development scaffolding to this frontend repository. The static `manifest.webmanifest` is required for browser installation icons and is not a package-manager manifest.
 
@@ -616,9 +617,14 @@ Pass 07 builds on the revised Pass 06 visual package. It adds a trophy-only winn
 - Replaces the approximate footer light strokes with a glow layer masked to the actual gold and blue ribbon pixels in the approved foreground artwork. The existing foreground image remains unchanged and keeps its filename.
 - Replaces the rotating circular winner fan with irregular, varied gold beams and a soft central glow. The trophy remains visible and gently brightens without fading out.
 - No game rules, backend behavior, player progress, or sound behavior changed.
-- New assets are `assets/images/golden-raceway-foreground-glow-mask.png` and `assets/images/golden-raceway-winner-rays.svg`; the existing foreground image and its filename are unchanged.
+- Pass 08 introduced `assets/images/golden-raceway-foreground-glow-mask.png` and `assets/images/golden-raceway-winner-rays.svg`; both experimental assets were retired in Pass 10 after the lighting and winner rays were rebuilt. The approved foreground image and its filename remain unchanged.
 
 
 ### Golden Raceway Pass 09 — stability
 
 Based on the full deployed Pass 08 development archive. Countdown and Round Over are anchored to the dice stage with fixed numeral geometry. Removed per-render gameplay zoom and forced scrolling; unchanged screens and dice retain their DOM. Player administration rows reconcile by ID. Menu and dialog taps do not emit action sparkles; background lighting pauses while an overlay is open. No engine, backend, logo, artwork, sound or standalone changes. CSS revision 13, JS revision 10.
+
+
+## Golden Raceway Pass 10
+
+Pass 10 preserves the Pass 09 stability baseline and changes only visual animation and asset organization. The countdown is moved to a body-level fixed overlay with the highest application stacking priority and is centered over the dice-stage rectangle. Random interaction sparkles, floating level-up sparkle particles, and countdown star-glint layers are removed; the clean level-up ray/core feedback and functional round/countdown transitions remain. Marquee lighting animates the platform's original bulbs in alternating hard on/off phases; the original gold platform rim carries three moving highlights. Gold-edge masks derived from the actual arena and foreground artwork power simultaneous contour sweeps. The winner screen uses independently animated irregular rays behind a trophy that remains visible. No game rules, backend behavior, player progress, sound behavior, or standalone gameplay changes. CSS revision 14, JS revision 11, images revision 6, countdown revision 2. See `PASS-10-ASSET-AUDIT.md` for the image inventory and confirmed removals.

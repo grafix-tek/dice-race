@@ -249,19 +249,16 @@ input::placeholder{color:#7889a2}
 .effect-round{z-index:2;animation:round-effect 2.15s ease-in-out both}
 .round-glow{position:absolute;inset:0;border:3px solid #67d6ff;box-shadow:inset 0 0 22px #2ba9ff,inset 0 0 58px #188dff88;}
 .round-stamp{position:absolute;top:50%;left:50%;width:max-content;max-width:90%;transform:translate(-50%,-50%) rotate(-15deg);font-size:clamp(24px,8.5vw,100px);font-weight:950;letter-spacing:.025em;line-height:1.1;color:#101827;background:linear-gradient(145deg,#ffe49b,#f4c45c);border:2px solid #ffe9a3;border-radius:12px;padding:.24em .38em;box-shadow:0 0 22px #f4c45c66,0 6px 20px #08101e88;text-align:center;white-space:nowrap;}
-.level-burst-core,.level-ray,.level-spark{position:absolute;left:var(--origin-x);top:var(--origin-y);pointer-events:none}
+.level-burst-core,.level-ray{position:absolute;left:var(--origin-x);top:var(--origin-y);pointer-events:none}
 .level-burst-core{width:150px;height:150px;margin:-75px 0 0 -75px;background:radial-gradient(circle,#fff6bd90 0%,#ffda5577 13%,#ffab1829 35%,transparent 70%);animation:burst-core 1.3s ease-out both}
 .level-ray{width:var(--distance);height:3px;transform-origin:0 50%;background:linear-gradient(90deg,#fff8cae6,#ffd45cb0 25%,#ffb32d55 58%,transparent);box-shadow:0 0 8px #ffcb6066;animation:burst-ray 1.8s ease-out both}
-.level-spark{font-style:normal;font-size:var(--size);line-height:1;color:#ffdf83;text-shadow:0 0 6px #ffe8a3,0 0 14px #ffaa36;animation:burst-spark 1.9s cubic-bezier(.12,.55,.25,1) var(--delay) both}
 @keyframes round-effect{0%{opacity:0}18%{opacity:1}48%{opacity:.9}100%{opacity:0}}
 @keyframes level-effect{0%{opacity:0}8%{opacity:1}55%{opacity:.85}100%{opacity:0}}
 @keyframes burst-core{0%{transform:scale(.15);opacity:0}15%{opacity:1}100%{transform:scale(4);opacity:0}}
 @keyframes burst-ray{0%{transform:rotate(var(--angle)) scaleX(.01);opacity:0}14%{opacity:.9}100%{transform:rotate(var(--angle)) scaleX(1);opacity:0}}
-@keyframes burst-spark{0%{transform:translate(-50%,-50%) scale(.3);opacity:0}15%{opacity:1}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.5);opacity:0}}
 @media(prefers-reduced-motion:reduce){
   .effect-level,.effect-round{animation:round-effect 2.15s ease both!important;animation-duration:2.15s!important}
-  .level-ray,.level-spark{display:none}
-  .level-burst-core{animation:none!important;transform:none;opacity:.8}
+  .level-ray,  .level-burst-core{animation:none!important;transform:none;opacity:.8}
 }
 
 #playingCount{flex-shrink:1;min-width:0;text-align:center;white-space:normal}

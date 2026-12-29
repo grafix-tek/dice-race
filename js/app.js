@@ -2,6 +2,27 @@
   "use strict";
 
   const $ = id => document.getElementById(id);
+  const countdownOverlayElement = $("countdownOverlay");
+  // The countdown must escape the dice stage's stacking/overflow contexts.
+  // Keep it as a direct body child and position it over the live dice-stage center.
+  document.body.append(countdownOverlayElement);
+
+  function positionCountdownOverlay() {
+    if (!countdownOverlayElement || countdownOverlayElement.hidden) return;
+    const stage = $("playingScreen")?.querySelector(".dice-stage");
+    if (!stage) return;
+    const rect = stage.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    countdownOverlayElement.style.setProperty("--countdown-center-x", `${rect.left + rect.width / 2}px`);
+    countdownOverlayElement.style.setProperty("--countdown-center-y", `${rect.top + rect.height / 2}px`);
+    countdownOverlayElement.style.setProperty("--countdown-size", `${Math.min(rect.width * 0.76, 280)}px`);
+  }
+
+  const repositionCountdown = () => positionCountdownOverlay();
+  window.addEventListener("resize", repositionCountdown, { passive: true });
+  window.addEventListener("scroll", repositionCountdown, { passive: true, capture: true });
+  window.visualViewport?.addEventListener("resize", repositionCountdown, { passive: true });
+  window.visualViewport?.addEventListener("scroll", repositionCountdown, { passive: true });
   const liveBackendAllowed = window.DREnvironment?.canUseProductionBackend === true;
   const mp = liveBackendAllowed ? window.DRMultiplayer : window.DRSimulator;
   if (!mp) throw new Error("The required Dice Race multiplayer engine did not load.");
@@ -66,232 +87,6 @@
     renderNotice();
   }
 
-  const sparkleInteractionSelector = [
-    "button",
-    "a[href]",
-    '[role="button"]',
-    '[role="link"]',
-    "summary",
-    "select",
-    'input[type="button"]',
-    'input[type="submit"]',
-    'input[type="reset"]',
-    'input[type="checkbox"]',
-    'input[type="radio"]'
-  ].join(",");
-
-  const activeActionSparkleBursts = new Set();
-  let actionSparkleLayer = null;
-  let lastPointerSparkleTarget = null;
-  let lastPointerSparkleAt = 0;
-
-  function findSparkleInteraction(target) {
-    if (!(target instanceof Element) || hasOpenInterfaceOverlay()) return null;
-
-    let control = target.closest(sparkleInteractionSelector);
-
-    // Clicking a checkbox/radio label is the same interaction as clicking its control.
-    if (!control) {
-      const label = target.closest("label");
-      const labelledControl = label?.control;
-      if (labelledControl && ["checkbox", "radio"].includes(labelledControl.type)) {
-        control = labelledControl;
-      }
-    }
-
-    if (!control || control.matches(":disabled")) return null;
-    if (control.closest(".topbar, #appMenu, dialog, .modal-overlay, .qr-overlay, .rulebook-overlay")) return null;
-    if (control.getAttribute("aria-disabled") === "true") return null;
-    if (control.getAttribute("aria-hidden") === "true") return null;
-    if (control.closest("[hidden], [inert], [aria-hidden='true']")) return null;
-    if (!control.getClientRects().length) return null;
-
-    return control;
-  }
-
-  function getActionSparkleLayer() {
-    // Keep the visual layer outside the application/body tree. If a screen or
-    // button moves during its own transition, this fixed viewport layer stays put.
-    if (actionSparkleLayer?.isConnected) return actionSparkleLayer;
-
-    actionSparkleLayer = document.createElement("div");
-    actionSparkleLayer.className = "action-sparkle-layer";
-    actionSparkleLayer.setAttribute("aria-hidden", "true");
-    document.body.append(actionSparkleLayer);
-    return actionSparkleLayer;
-  }
-
-  function randomBetween(min, max) {
-    return min + Math.random() * (max - min);
-  }
-
-  function makeActionSparkleParticles(clientX, clientY) {
-    const particles = [];
-    const particleCount = 8;
-
-    // Scatter particles through an irregular cloud, not evenly spaced around a ring.
-    for (let index = 0; index < particleCount; index += 1) {
-      let point = null;
-
-      for (let attempt = 0; attempt < 40; attempt += 1) {
-        const size = Math.round(randomBetween(64, 80));
-        const inset = size / 2 + 12;
-        const minX = Math.max(-132, inset - clientX);
-        const maxX = Math.min(132, window.innerWidth - inset - clientX);
-        const minY = Math.max(-112, inset - clientY);
-        const maxY = Math.min(112, window.innerHeight - inset - clientY);
-        if (minX > maxX || minY > maxY) continue;
-        const x = Math.round(randomBetween(minX, maxX));
-        const y = Math.round(randomBetween(minY, maxY));
-        const distance = Math.hypot(x, y);
-
-        if (distance < 34 || distance > 154) continue;
-
-        // Avoid stacking every large sparkle in exactly the same spot.
-        const overlaps = particles.some(existing =>
-          Math.hypot(existing.x - x, existing.y - y) < 27
-        );
-        if (overlaps) continue;
-
-        point = { x, y, size };
-        break;
-      }
-
-      // A fallback keeps the burst complete even in an unusually unlucky random draw.
-      if (!point) {
-        const size = 64;
-        const inset = size / 2 + 12;
-        const minX = Math.max(-132, inset - clientX);
-        const maxX = Math.min(132, window.innerWidth - inset - clientX);
-        const minY = Math.max(-112, inset - clientY);
-        const maxY = Math.min(112, window.innerHeight - inset - clientY);
-        point = {
-          x: Math.round((minX <= maxX ? randomBetween(minX, maxX) : window.innerWidth / 2 - clientX)),
-          y: Math.round((minY <= maxY ? randomBetween(minY, maxY) : window.innerHeight / 2 - clientY)),
-          size
-        };
-      }
-
-      const midFactorX = randomBetween(0.24, 0.58);
-      const midFactorY = randomBetween(0.24, 0.58);
-
-      particles.push({
-        ...point,
-        midX: Math.round(point.x * midFactorX),
-        midY: Math.round(point.y * midFactorY),
-        size: point.size || 64,
-        delay: Math.round(randomBetween(0, 145)),
-        duration: Math.round(randomBetween(690, 960)),
-        brightness: randomBetween(2.05, 2.5).toFixed(2),
-        opacity: randomBetween(0.88, 1).toFixed(2),
-        dimOpacity: randomBetween(0.64, 0.82).toFixed(2),
-        rotationMid: `${Math.round(randomBetween(-38, 38))}deg`,
-        rotationEnd: `${Math.round(randomBetween(-125, 125))}deg`
-      });
-    }
-
-    return particles;
-  }
-
-  function createActionSparkleBurst(clientX, clientY) {
-    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
-
-    const polishStylesheet = document.querySelector(
-      'link[rel="stylesheet"][href*="Casino-polish.css"]'
-    );
-    if (!polishStylesheet?.sheet) return;
-
-    // Keep rapid tapping from stacking an unlimited number of particle groups.
-    if (activeActionSparkleBursts.size >= 4) {
-      const oldestBurst = activeActionSparkleBursts.values().next().value;
-      oldestBurst?.remove();
-      if (oldestBurst) activeActionSparkleBursts.delete(oldestBurst);
-    }
-
-    const layer = getActionSparkleLayer();
-    const burst = document.createElement("span");
-    burst.className = "action-sparkle-burst";
-    burst.setAttribute("aria-hidden", "true");
-
-    // clientX/clientY are viewport coordinates. The burst is placed in a
-    // separate fixed layer at that exact point and never references the control.
-    burst.style.left = `${clientX}px`;
-    burst.style.top = `${clientY}px`;
-
-    const sparkleUrl = window.DRVersion.asset("assets/images/countdown/countdown-sparkle.png");
-    const particles = makeActionSparkleParticles(clientX, clientY);
-    let remaining = particles.length;
-
-    for (const particle of particles) {
-      const sparkle = document.createElement("img");
-      sparkle.className = "action-sparkle";
-      sparkle.src = sparkleUrl;
-      sparkle.alt = "";
-      sparkle.draggable = false;
-      sparkle.style.setProperty("--sparkle-x", `${particle.x}px`);
-      sparkle.style.setProperty("--sparkle-y", `${particle.y}px`);
-      sparkle.style.setProperty("--sparkle-mid-x", `${particle.midX}px`);
-      sparkle.style.setProperty("--sparkle-mid-y", `${particle.midY}px`);
-      sparkle.style.setProperty("--sparkle-size", `${particle.size}px`);
-      sparkle.style.setProperty("--sparkle-delay", `${particle.delay}ms`);
-      sparkle.style.setProperty("--sparkle-duration", `${particle.duration}ms`);
-      sparkle.style.setProperty("--sparkle-brightness", particle.brightness);
-      sparkle.style.setProperty("--sparkle-opacity", particle.opacity);
-      sparkle.style.setProperty("--sparkle-dim-opacity", particle.dimOpacity);
-      sparkle.style.setProperty("--sparkle-rotation-mid", particle.rotationMid);
-      sparkle.style.setProperty("--sparkle-rotation-end", particle.rotationEnd);
-      sparkle.addEventListener("animationend", () => {
-        remaining -= 1;
-        if (remaining === 0) {
-          burst.remove();
-          activeActionSparkleBursts.delete(burst);
-        }
-      }, { once: true });
-      burst.append(sparkle);
-    }
-
-    layer.append(burst);
-    activeActionSparkleBursts.add(burst);
-
-    // Fallback cleanup if an animation is interrupted or CSS is disabled mid-burst.
-    window.setTimeout(() => {
-      burst.remove();
-      activeActionSparkleBursts.delete(burst);
-    }, 1400);
-  }
-
-  function handleSparklePointerDown(event) {
-    if (!event.isTrusted || event.isPrimary === false || event.button !== 0) return;
-
-    const control = findSparkleInteraction(event.target);
-    if (!control) return;
-
-    lastPointerSparkleTarget = control;
-    lastPointerSparkleAt = performance.now();
-    createActionSparkleBurst(event.clientX, event.clientY);
-  }
-
-  function handleSparkleKeyboardClick(event) {
-    // Pointer-generated clicks already produced their burst on pointerdown.
-    // detail === 0 covers keyboard and assistive-technology activation.
-    if (!event.isTrusted || event.detail !== 0) return;
-
-    const control = findSparkleInteraction(event.target);
-    if (!control) return;
-    if (control === lastPointerSparkleTarget && performance.now() - lastPointerSparkleAt < 900) return;
-
-    const rect = control.getBoundingClientRect();
-    if (!rect.width || !rect.height) return;
-    createActionSparkleBurst(rect.left + rect.width / 2, rect.top + rect.height / 2);
-  }
-
-  // One delegated interaction system covers existing and future controls without per-button wiring.
-  document.addEventListener("pointerdown", handleSparklePointerDown, {
-    capture: true,
-    passive: true
-  });
-  document.addEventListener("click", handleSparkleKeyboardClick, true);
-
   function renderNotice() {
     // Lobby announcements are not relevant once the game has started.
     // Preserve actual errors and subsequent gameplay notices.
@@ -310,8 +105,6 @@
     $("appMenu").setAttribute("aria-hidden", String(!open));
     $("appMenu").inert = !open;
     if (open) {
-      for (const burst of activeActionSparkleBursts) burst.remove();
-      activeActionSparkleBursts.clear();
       $("closeMenuButton").focus({preventScroll:true});
     }
     else {
@@ -548,18 +341,6 @@
         ray.style.setProperty("--distance", `${reach * (0.65 + (i % 4) * 0.12)}px`);
         effect.append(ray);
       }
-      for (let i = 0; i < 34; i++) {
-        const spark = document.createElement("i");
-        spark.className = "level-spark";
-        spark.textContent = i % 3 === 0 ? "✦" : "·";
-        const angle = i * 2.39996323;
-        const distance = reach * (0.26 + (i % 9) * 0.09);
-        spark.style.setProperty("--dx", `${Math.cos(angle) * distance}px`);
-        spark.style.setProperty("--dy", `${Math.sin(angle) * distance}px`);
-        spark.style.setProperty("--size", `${10 + (i % 5) * 4}px`);
-        spark.style.setProperty("--delay", `${(i % 6) * 22}ms`);
-        effect.append(spark);
-      }
     }
     layer.append(effect);
     setTimeout(() => effect.remove(), 2400);
@@ -710,8 +491,10 @@
     const overlay = $("countdownOverlay");
     const countdownActive = !holding && gate === "countdown";
     overlay.hidden = !countdownActive;
+    overlay.setAttribute("aria-hidden", String(!countdownActive));
     $("countdownFallback").textContent = countdownActive ? String(seconds) : "";
     if (countdownActive) {
+      positionCountdownOverlay();
       const visualKey = `${session.gameId}:${session.cycle}:${session.roundRevision ?? 0}:${session.countdownEndsAt}:${seconds}`;
       if (visualKey !== lastCountdownVisualKey) {
         lastCountdownVisualKey = visualKey;
@@ -920,14 +703,6 @@
     }
   }
 
-  function hasOpenInterfaceOverlay() {
-    return Boolean(
-      document.querySelector("dialog[open], .modal-overlay:not([hidden]), .qr-overlay:not([hidden]), .rulebook-overlay:not([hidden])") ||
-      $("appMenu").classList.contains("open")
-    );
-  }
-
-
   function render() {
     const current = gameState.session;
     if (current?.phase === "finished" && current.gameId !== lastFinishedGameId) {
@@ -946,6 +721,7 @@
       lastLeaderboardGate = null;
       $("gameEffects").replaceChildren();
       $("countdownOverlay").hidden = true;
+      $("countdownOverlay").setAttribute("aria-hidden", "true");
       displayedCountdown = null;
       countdownSnapshot = null;
       lastCountdownVisualKey = null;
