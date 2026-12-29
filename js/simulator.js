@@ -535,7 +535,7 @@
       state.replayTicket = null;
       state.pendingReplay = null;
       prepareRoundStart();
-      state.notice = "Development game started. Other players will Ready Up automatically.";
+      state.notice = "";
       notify();
       return { session: snapshot().session };
     } finally {
@@ -704,7 +704,7 @@
     return { session: snapshot().session };
   }
 
-  function endSimulation(message) {
+  function endSimulation(message, silent = false) {
     clearBotTimers(true);
     gameGeneration++;
     state.sessionId = null;
@@ -713,7 +713,7 @@
     state.replayTicket = null;
     state.pendingReplay = null;
     state.busy = false;
-    state.notice = message || "The development game ended.";
+    state.notice = silent ? "" : (message || "The development game ended.");
     state.error = "";
     state.connectionError = "";
     state.contactVersion++;
@@ -786,7 +786,7 @@
   }
 
   async function playAgainLeave() {
-    endSimulation("You chose not to continue the development game.");
+    endSimulation("", true);
     return true;
   }
 

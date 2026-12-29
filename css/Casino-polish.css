@@ -295,9 +295,85 @@ input::placeholder { color: #94aac5; }
 }
 
 
+
+/* Pass 11 — restore the approved animated countdown orbit and sparkles.
+   These are confined to the countdown stage and remain under the number. */
+.countdown-orbit-glints {
+  position:absolute;
+  inset:0;
+  z-index:4;
+  pointer-events:none;
+}
+.countdown-orbit-glint {
+  position:absolute;
+  display:block;
+  width:clamp(56px,13vmin,100px);
+  height:auto;
+  transform:translate(-50%,-50%);
+  filter:grayscale(1) brightness(2.5) drop-shadow(0 0 4px #eaffff) drop-shadow(0 0 9px #32dfff) drop-shadow(0 0 15px #008cff);
+  animation:countdown-orbit-glint 1.8s ease-in-out infinite;
+  will-change:transform,opacity;
+  user-select:none;
+  -webkit-user-drag:none;
+}
+.countdown-orbit-glint--left { left:23%; top:84%; animation-delay:-.35s; }
+.countdown-orbit-glint--middle { left:68%; top:65%; animation-delay:-.95s; animation-duration:1.45s; }
+.countdown-orbit-glint--right { left:90%; top:34%; animation-delay:-1.25s; animation-duration:2.15s; }
+@keyframes countdown-orbit-glint {
+  0%,100% { opacity:.28; transform:translate(-50%,-50%) scale(.55); }
+  32% { opacity:1; transform:translate(-50%,-50%) scale(1.2); }
+  62% { opacity:.7; transform:translate(-50%,-50%) scale(.85); }
+}
+.countdown-sparkle-field {
+  position:absolute;
+  z-index:5;
+  inset:-12%;
+  pointer-events:none;
+}
+.countdown-sparkle {
+  position:absolute;
+  display:block;
+  width:clamp(18px,4.2vmin,34px);
+  height:auto;
+  opacity:0;
+  object-fit:contain;
+  filter:drop-shadow(0 0 5px #fff7a8) drop-shadow(0 0 12px #ffb52eaa);
+  animation:countdown-sparkle-pop 2.15s ease-in-out infinite;
+  will-change:transform,opacity;
+  user-select:none;
+  -webkit-user-drag:none;
+}
+.countdown-sparkle--a { left:12%; top:25%; --sparkle-mid-x:-10px; --sparkle-mid-y:-15px; --sparkle-end-x:-19px; --sparkle-end-y:-25px; animation-delay:-.2s; animation-duration:2.05s; }
+.countdown-sparkle--b { right:10%; top:30%; --sparkle-mid-x:12px; --sparkle-mid-y:-17px; --sparkle-end-x:23px; --sparkle-end-y:-27px; animation-delay:-.85s; animation-duration:2.35s; }
+.countdown-sparkle--c { left:18%; bottom:13%; --sparkle-mid-x:-13px; --sparkle-mid-y:12px; --sparkle-end-x:-23px; --sparkle-end-y:22px; animation-delay:-1.25s; animation-duration:2.2s; }
+.countdown-sparkle--d { right:18%; bottom:12%; --sparkle-mid-x:14px; --sparkle-mid-y:10px; --sparkle-end-x:25px; --sparkle-end-y:19px; animation-delay:-.55s; animation-duration:1.95s; }
+.countdown-sparkle--e { left:43%; top:3%; --sparkle-mid-x:-4px; --sparkle-mid-y:-16px; --sparkle-end-x:-8px; --sparkle-end-y:-28px; animation-delay:-1.55s; animation-duration:2.4s; }
+.countdown-sparkle--f { right:39%; bottom:1%; --sparkle-mid-x:5px; --sparkle-mid-y:15px; --sparkle-end-x:10px; --sparkle-end-y:27px; animation-delay:-.95s; animation-duration:2.1s; }
+@keyframes countdown-orbit-spin { from { transform:rotate(0deg); } to { transform:rotate(360deg); } }
+@keyframes countdown-aura-pulse { 0%,100% { opacity:.52; transform:scale(.92); } 50% { opacity:.9; transform:scale(1.08); } }
+@keyframes countdown-number-arrive { 0% { opacity:0; transform:scale(.58) rotate(-7deg); } 58% { opacity:1; transform:scale(1.08) rotate(1deg); } 80% { opacity:1; transform:scale(.97) rotate(0deg); } 100% { opacity:1; transform:scale(1) rotate(0deg); } }
+@keyframes countdown-sparkle-pop {
+  0%,100% { opacity:0; transform:translate3d(0,0,0) scale(.12) rotate(0deg); }
+  16% { opacity:1; transform:translate3d(0,0,0) scale(1) rotate(0deg); }
+  43% { opacity:.92; transform:translate3d(var(--sparkle-mid-x),var(--sparkle-mid-y),0) scale(.72) rotate(28deg); }
+  74% { opacity:0; transform:translate3d(var(--sparkle-end-x),var(--sparkle-end-y),0) scale(.16) rotate(60deg); }
+}
+@media screen and (max-width:600px) {
+  .countdown-sparkle { width:clamp(30px,8vmin,46px); filter:brightness(1.2) contrast(1.1) saturate(1.25) drop-shadow(0 0 4px #fff) drop-shadow(0 0 11px #fff0ad) drop-shadow(0 0 21px #22cfff); animation-name:countdown-sparkle-pop-mobile; animation-duration:1.85s; }
+}
+@keyframes countdown-sparkle-pop-mobile {
+  0%,100% { opacity:0; transform:translate3d(0,0,0) scale(.2) rotate(0deg); }
+  12% { opacity:1; transform:translate3d(0,0,0) scale(1.08) rotate(0deg); }
+  32% { opacity:1; transform:translate3d(var(--sparkle-mid-x),var(--sparkle-mid-y),0) scale(1.12) rotate(22deg); }
+  62% { opacity:.9; transform:translate3d(var(--sparkle-end-x),var(--sparkle-end-y),0) scale(.86) rotate(48deg); }
+  82% { opacity:0; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .countdown-orbit-energy,
+  .countdown-orbit-glint,
   .countdown-stage::before,
+  .countdown-sparkle,
   .countdown-number.is-entering {
     animation: none !important;
   }

@@ -502,13 +502,7 @@ html::before { inset:0; clip-path:inset(0); }
   to { opacity:1; transform:scale(1); }
 }
 
-/* Independent traveling highlights on the existing gold outlines. The masked
-   conic gradients create several simultaneous glints that travel around each rim. */
-@property --race-contour-angle {
-  syntax:"<angle>";
-  inherits:false;
-  initial-value:0deg;
-}
+/* Traveling highlights along the gold header line. Gameplay panels remain static. */
 .topbar { position:sticky; }
 .topbar::after {
   content:"";
@@ -527,53 +521,7 @@ html::before { inset:0; clip-path:inset(0); }
   to { background-position:-230% 0,-190% 0; }
 }
 
-#playingScreen .screen-heading > div,
-#playingScreen .leaderboard,
-#playingScreen .game-action-row > .done-button {
-  position:relative;
-  isolation:isolate;
-}
-#playingScreen .screen-heading > div::after,
-#playingScreen .leaderboard::before,
-#playingScreen .game-action-row > .done-button::after {
-  content:"";
-  position:absolute;
-  inset:0;
-  z-index:3;
-  padding:2px;
-  border-radius:inherit;
-  pointer-events:none;
-  background:conic-gradient(from var(--race-contour-angle),
-    transparent 0deg 11deg,
-    #ffb52d 14deg,
-    #fffde8 18deg,
-    #ffca55 22deg,
-    transparent 27deg 91deg,
-    #ffb936 95deg,
-    #fffbe0 99deg,
-    #ffd46c 103deg,
-    transparent 108deg 194deg,
-    #ffbd43 198deg,
-    #fff 202deg,
-    #ffca55 206deg,
-    transparent 211deg 286deg,
-    #ffb936 290deg,
-    #fff9d9 294deg,
-    #ffd46c 298deg,
-    transparent 303deg 360deg);
-  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
-  -webkit-mask-composite:xor;
-  mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
-  mask-composite:exclude;
-  opacity:.92;
-  filter:drop-shadow(0 0 6px #ffbf4d) drop-shadow(0 0 12px #ffb52e99);
-  animation:race-contour-orbit var(--contour-duration,4.8s) linear var(--contour-delay,0s) infinite;
-}
-#playingScreen .screen-heading > div:first-child { --contour-duration:4.5s; --contour-delay:-1.8s; }
-#playingScreen .screen-heading > div:nth-child(2) { --contour-duration:5.2s; --contour-delay:-3.1s; }
-#playingScreen .leaderboard { --contour-duration:4.9s; --contour-delay:-2.6s; }
-#playingScreen .game-action-row > .done-button { --contour-duration:4.2s; --contour-delay:-.9s; }
-@keyframes race-contour-orbit { to { --race-contour-angle:360deg; } }
+/* Pass 11: no animated contour overlays on Level, Round, Readiness or action controls. */
 
 /* The original SVG platform bulbs are animated in place; the old fake radial
    gradient overlay has been removed. The SVG also carries two traveling rim glints. */
@@ -602,14 +550,14 @@ body:has(#playingScreen:not([hidden])) .race-footer-contour { display:block; }
 .race-arena-contour {
   top:0;
   aspect-ratio:941 / 1360;
-  -webkit-mask:url('../assets/images/golden-raceway-arena-gold-edge-mask.png?images=6') center / 100% 100% no-repeat;
-  mask:url('../assets/images/golden-raceway-arena-gold-edge-mask.png?images=6') center / 100% 100% no-repeat;
+  -webkit-mask:url('../assets/images/golden-raceway-arena-gold-edge-mask.png?images=7') center / 100% 100% no-repeat;
+  mask:url('../assets/images/golden-raceway-arena-gold-edge-mask.png?images=7') center / 100% 100% no-repeat;
 }
 .race-footer-contour {
   bottom:0;
   aspect-ratio:941 / 482;
-  -webkit-mask:url('../assets/images/golden-raceway-foreground-gold-edge-mask.png?images=6') center / 100% 100% no-repeat;
-  mask:url('../assets/images/golden-raceway-foreground-gold-edge-mask.png?images=6') center / 100% 100% no-repeat;
+  -webkit-mask:url('../assets/images/golden-raceway-foreground-gold-edge-mask.png?images=7') center / 100% 100% no-repeat;
+  mask:url('../assets/images/golden-raceway-foreground-gold-edge-mask.png?images=7') center / 100% 100% no-repeat;
 }
 .race-arena-contour::before,
 .race-arena-contour::after,
@@ -622,21 +570,21 @@ body:has(#playingScreen:not([hidden])) .race-footer-contour { display:block; }
 }
 .race-arena-contour::before,
 .race-footer-contour::before {
-  background:linear-gradient(108deg,transparent 0 32%,#ffb42c88 36%,#ffe6a0f2 42%,#fff 48%,#ffd15c 54%,#ffad2580 60%,transparent 66%);
+  background:linear-gradient(108deg,transparent 0 43%,#ffb42c66 45%,#ffe6a0c8 47%,#fff 49%,#ffd15c 51%,#ffad2555 53%,transparent 55%);
   background-size:260% 100%;
   background-position:220% 0;
-  filter:blur(.7px) brightness(1.35) drop-shadow(0 0 4px #ffe19a);
-  opacity:1;
-  animation:race-art-glint-forward 4.8s linear infinite;
+  filter:brightness(1.16) drop-shadow(0 0 1.5px #ffe19a99);
+  opacity:.78;
+  animation:race-art-glint-forward 9.6s linear infinite;
 }
 .race-arena-contour::after,
 .race-footer-contour::after {
-  background:linear-gradient(72deg,transparent 0 35%,#ffbe4977 39%,#fff4c5 45%,#fff 50%,#ffd66f 56%,#ffbf4a66 61%,transparent 67%);
+  background:linear-gradient(72deg,transparent 0 46%,#ffbe4960 48%,#fff4c5c8 50%,#fff 52%,#ffd66f 54%,#ffbf4a50 56%,transparent 58%);
   background-size:310% 100%;
   background-position:-230% 0;
-  opacity:1;
-  filter:drop-shadow(0 0 5px #ffe19a);
-  animation:race-art-glint-reverse 6.2s linear -2.4s infinite;
+  opacity:.72;
+  filter:drop-shadow(0 0 1.5px #ffe19a99);
+  animation:race-art-glint-reverse 12.4s linear -4.8s infinite;
 }
 @keyframes race-art-glint-forward {
   from { background-position:220% 0; }
@@ -647,10 +595,15 @@ body:has(#playingScreen:not([hidden])) .race-footer-contour { display:block; }
   to { background-position:230% 0; }
 }
 
-/* Winner rays are irregular and independently animated. Every ray grows from
-   the trophy center while other rays are already brightening or fading. */
+/* Pass 11: no starburst behind the trophy. Gold confetti falls behind all text and controls. */
+#finishedScreen.finished-screen::before {
+  background:linear-gradient(180deg,#ffd7650b,transparent 30%,transparent 72%,#69c7ff10 100%);
+  opacity:1;
+}
+#finishedScreen > :not(.winner-confetti) { position:relative; z-index:1; }
 #finishedScreen .winner-mark {
   position:relative;
+  z-index:1;
   isolation:isolate;
   overflow:visible;
   width:124px;
@@ -665,32 +618,38 @@ body:has(#playingScreen:not([hidden])) .race-footer-contour { display:block; }
   opacity:1;
   animation:none;
 }
-#finishedScreen .winner-starburst {
+#finishedScreen .winner-confetti {
   position:absolute;
-  z-index:-1;
-  left:50%;
-  top:50%;
-  width:min(112vw,480px);
-  height:min(112vw,480px);
-  overflow:visible;
-  transform:translate(-50%,-50%);
+  z-index:0;
+  inset:0;
+  overflow:hidden;
   pointer-events:none;
-  filter:drop-shadow(0 0 5px #ffcf68aa);
+  contain:paint;
 }
-#finishedScreen .winner-ray {
-  transform-box:view-box;
-  transform-origin:50% 50%;
-  opacity:.1;
-  animation:race-winner-ray-flow var(--ray-duration,4.5s) cubic-bezier(.22,.6,.28,1) var(--ray-delay,0s) infinite;
+#finishedScreen .winner-confetti-piece {
+  position:absolute;
+  top:-12%;
+  left:var(--x);
+  display:block;
+  width:var(--w);
+  height:var(--h);
+  background:linear-gradient(145deg,#fff4bb 0%,var(--tone) 38%,#a96812 100%);
+  border-radius:1px;
+  opacity:0;
+  filter:drop-shadow(0 0 2px #ffce5c88);
+  transform-origin:center;
+  animation:winner-confetti-fall var(--fall-duration,12s) linear var(--fall-delay,0s) infinite;
   will-change:transform,opacity;
 }
-#finishedScreen .winner-ray--fine { filter:drop-shadow(0 0 4px #fff0b2); }
-@keyframes race-winner-ray-flow {
-  0% { opacity:.05; transform:scale(.58); }
-  24% { opacity:.42; transform:scale(.82); }
-  52% { opacity:var(--ray-peak,.9); transform:scale(1.16); }
-  73% { opacity:.34; transform:scale(1.02); }
-  100% { opacity:.07; transform:scale(.68); }
+#finishedScreen .confetti-diamond { clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%); }
+#finishedScreen .confetti-dot { border-radius:50%; }
+#finishedScreen .confetti-square { border-radius:1px; }
+#finishedScreen .confetti-ribbon { border-radius:2px; }
+@keyframes winner-confetti-fall {
+  0% { opacity:0; transform:translate3d(0,-12vh,0) rotate(0deg); }
+  9% { opacity:.78; }
+  70% { opacity:.66; }
+  100% { opacity:0; transform:translate3d(var(--drift),112vh,0) rotate(var(--spin)); }
 }
 #finishedScreen .winner-trophy {
   position:relative;
@@ -707,12 +666,10 @@ body:has(#playingScreen:not([hidden])) .race-footer-contour { display:block; }
   52% { transform:scale(1.025); filter:drop-shadow(0 3px 2px #000b) drop-shadow(0 0 18px #ffe28a) brightness(1.24); }
 }
 
+
 /* Pause decorative CSS lighting while navigating overlays; the countdown is
    deliberately excluded and always remains the foremost gameplay element. */
 body:has(#appMenu.open,dialog[open],.modal-overlay:not([hidden]),.qr-overlay:not([hidden]),.rulebook-overlay:not([hidden])) .topbar::after,
-body:has(#appMenu.open,dialog[open],.modal-overlay:not([hidden]),.qr-overlay:not([hidden]),.rulebook-overlay:not([hidden])) #playingScreen .screen-heading > div::after,
-body:has(#appMenu.open,dialog[open],.modal-overlay:not([hidden]),.qr-overlay:not([hidden]),.rulebook-overlay:not([hidden])) #playingScreen .leaderboard::before,
-body:has(#appMenu.open,dialog[open],.modal-overlay:not([hidden]),.qr-overlay:not([hidden]),.rulebook-overlay:not([hidden])) #playingScreen .game-action-row > .done-button::after,
 body:has(#appMenu.open,dialog[open],.modal-overlay:not([hidden]),.qr-overlay:not([hidden]),.rulebook-overlay:not([hidden])) .race-arena-contour::before,
 body:has(#appMenu.open,dialog[open],.modal-overlay:not([hidden]),.qr-overlay:not([hidden]),.rulebook-overlay:not([hidden])) .race-arena-contour::after,
 body:has(#appMenu.open,dialog[open],.modal-overlay:not([hidden]),.qr-overlay:not([hidden]),.rulebook-overlay:not([hidden])) .race-footer-contour::before,
@@ -722,17 +679,13 @@ body:has(#appMenu.open,dialog[open],.modal-overlay:not([hidden]),.qr-overlay:not
 
 @media (prefers-reduced-motion:reduce) {
   .topbar::after,
-  #playingScreen .screen-heading > div::after,
-  #playingScreen .leaderboard::before,
-  #playingScreen .game-action-row > .done-button::after,
   .race-arena-contour::before,.race-arena-contour::after,
   .race-footer-contour::before,.race-footer-contour::after,
-  #finishedScreen .winner-ray,
   #finishedScreen .winner-trophy,
   #countdownOverlay .countdown-number.is-entering {
     animation:none !important;
   }
-  #finishedScreen .winner-ray { opacity:.55 !important; transform:none !important; }
+  #finishedScreen .winner-confetti-piece { animation:none !important; opacity:0 !important; }
   #finishedScreen .winner-trophy { opacity:1 !important; transform:none !important; }
 }
 

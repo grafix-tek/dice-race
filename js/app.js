@@ -1033,7 +1033,7 @@
   });
   mp.setSessionEndedHandler(message => {
     localNotice = "";
-    if (/left the game|destroyed|chose not to continue|game session has ended|previous game has ended/i.test(message)) {
+    if (!message || /left the game|destroyed|chose not to continue|game session has ended|previous game has ended/i.test(message)) {
       view = "home";
     } else {
       view = "ended";

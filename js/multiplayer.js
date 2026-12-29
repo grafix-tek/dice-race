@@ -149,7 +149,7 @@
       Array.isArray(state.pendingReplay?.ticket?.candidateSessionIds);
   }
 
-  function endLocalSession(message) {
+  function endLocalSession(message, silent = false) {
     clearTimers();
     mutationGeneration++;
     recoveryMode = false;
@@ -164,8 +164,9 @@
     state.replayTicket = null;
     state.pendingReplay = null;
     storage.clearManaged();
-    setMessage(message || "This game session has ended.");
-    if (typeof onSessionEnded === "function") onSessionEnded(message || "This game session has ended.");
+    const endingMessage = silent ? "" : (message || "This game session has ended.");
+    setMessage(endingMessage);
+    if (typeof onSessionEnded === "function") onSessionEnded(endingMessage);
   }
 
   function updateSessionCredentials(sessionId, token, data) {
@@ -512,7 +513,7 @@
     setBusy(true);
     try {
       await api.post(state.sessionId, "play-again", state.token, { choice: "leave" });
-      endLocalSession("You chose not to continue into the next game.");
+      endLocalSession("", true);
       return true;
     } catch (error) {
       if (error.status === 404 || error.status === 401) {

@@ -54,7 +54,8 @@ dice-race/
 │       ├── icon-maskable-512.png
 │       └── countdown/
 │           ├── countdown-1.png through countdown-5.png
-│           └── countdown-orbit.png
+│           ├── countdown-orbit.png
+│           └── countdown-sparkle.png
 ├── manifest.webmanifest
 │
 └── standalone/
@@ -94,7 +95,7 @@ dice-race/
 | `assets/images/golden-raceway-arena-gold-edge-mask.png` | Gold-edge mask derived from the approved arena artwork for traveling contour highlights |
 | `assets/images/golden-raceway-foreground-gold-edge-mask.png` | Gold-edge mask derived from the approved foreground ribbons for traveling contour highlights |
 | `assets/images/golden-raceway-platform.svg` | Existing dice-platform artwork, including animated marquee bulbs and traveling rim glints |
-| `assets/images/countdown/` | Gold countdown numerals and the approved blue orbital energy texture |
+| `assets/images/countdown/` | Gold countdown numerals, approved blue orbital energy texture, and restored sparkle/glint artwork |
 | `manifest.webmanifest` | Web app identity, launch behavior, and install icons |
 | `standalone/index.html` | Original standalone scorecard page |
 | `standalone/css/style.css` | Standalone scorecard styling |
@@ -119,7 +120,7 @@ dice-race/
 | `manifest` | `manifest.webmanifest` | The web app manifest changes |
 | `other` | Any unclassified resource path | A resource type not covered above changes |
 
-**Current revisions:** `css: "14"`, `js: "11"`, `images: "6"`, `countdown: "2"`, `audio: "1"`, `manifest: "1"`, `other: "1"`.
+**Current revisions:** `css: "15"`, `js: "12"`, `images: "7"`, `countdown: "3"`, `audio: "1"`, `manifest: "1"`, `other: "1"`.
 
 **Update procedure:** In `index.html`, increment only the relevant value in `cacheRevisions` (for example, change `css: "4"` to `css: "5"` after the next stylesheet edit). Leave every other category unchanged. Each category has its own counter; never alternate between old values or reuse a previous value. If a new asset type is introduced, add its extension/path detection and its own revision key. Load frontend files through `DRVersion.asset(path)` so the correct category is applied automatically.
 
@@ -129,11 +130,11 @@ A revision change takes effect when a device loads the updated `index.html`. Alr
 
 The approved Dec 25, 2026 visual reference is a glossy gold number with a steep electric-blue ellipse wrapping around its lower portion. Keep the orbit fixed across all five numerals, with its left side lower and its right side higher. The foreground crosses the gold where it naturally intersects; part of each wider numeral should extend below the arc. A narrow 1 may have little overlap; do not reposition the orbit for individual digits.
 
-The countdown stage in `index.html` contains two copies of the existing blue energy texture in separate rear and front layers. `css/Casino-polish.css` projects the shared plane into an ellipse at −34 degrees and clips each copy in its own orbital coordinate space, with the number sandwiched between the two halves. Only the energy texture rotates; the plane stays fixed. The decorative star-sparkle layers have been removed. During the countdown, `js/app.js` promotes the overlay to a direct child of `body` and positions it over the live dice-stage center. Its maximum stacking order keeps the number and orbit above the Readiness panel, dice and other application UI on phones and desktops. The server still owns the countdown deadline; only its visual placement is changed.
+The countdown stage in `index.html` contains two copies of the existing blue energy texture in separate rear and front layers. `css/Casino-polish.css` projects the shared plane into an ellipse at −34 degrees and clips each copy in its own orbital coordinate space, with the number sandwiched between the two halves. Only the energy texture rotates; the plane stays fixed. Pass 11 restores the six animated sparkle particles and three orbit glints around the blue ellipse. During the countdown, `js/app.js` promotes the overlay to a direct child of `body` and positions it over the live dice-stage center. Its maximum stacking order keeps the number, orbit and sparkles above the Readiness panel, dice and other application UI on phones and desktops. The server still owns the countdown deadline; only its visual presentation and placement are changed.
 
-### Pass 10 animation architecture
+### Golden Raceway animation architecture (current after Pass 11)
 
-Random interaction sparkles, floating level-up sparkle particles, and countdown star-glint layers are removed. The existing countdown orbit, number arrival, clean level-up rays, and functional round transitions remain. Golden Raceway lighting is rebuilt around the actual artwork: the platform SVG animates its original eleven bulbs in alternating on/off phases and carries three traveling rim glints; two artwork-derived gold-edge masks drive simultaneous moving highlights across the arena architecture and lower foreground ribbons; and the UI gold outlines use independent traveling contour highlights. The winner screen uses an inline starburst with irregular rays, each with its own duration and phase, expanding and fading independently behind a continuously visible trophy.
+Random interaction sparkles and floating level-up particles remain removed. The countdown has its own restored orbit sparkles and glints. The platform SVG animates its original eleven bulbs in alternating on/off phases and carries three traveling rim glints. Two narrowed artwork-derived gold-edge masks drive thin, slower highlights across the arena architecture and lower foreground ribbons. The Level, Round, Readiness and Ready controls have no animated contour overlays. The winner screen uses falling gold confetti behind its text and controls; the trophy remains continuously visible. No broad radial starburst or winner-ray layer remains.
 
 
 Do not add `node_modules`, a Node/package-manager manifest (`package.json`), a build system, test harnesses, Wrangler configuration, Cloudflare credentials, or local-development scaffolding to this frontend repository. The static `manifest.webmanifest` is required for browser installation icons and is not a package-manager manifest.
@@ -627,4 +628,8 @@ Based on the full deployed Pass 08 development archive. Countdown and Round Over
 
 ## Golden Raceway Pass 10
 
-Pass 10 preserves the Pass 09 stability baseline and changes only visual animation and asset organization. The countdown is moved to a body-level fixed overlay with the highest application stacking priority and is centered over the dice-stage rectangle. Random interaction sparkles, floating level-up sparkle particles, and countdown star-glint layers are removed; the clean level-up ray/core feedback and functional round/countdown transitions remain. Marquee lighting animates the platform's original bulbs in alternating hard on/off phases; the original gold platform rim carries three moving highlights. Gold-edge masks derived from the actual arena and foreground artwork power simultaneous contour sweeps. The winner screen uses independently animated irregular rays behind a trophy that remains visible. No game rules, backend behavior, player progress, sound behavior, or standalone gameplay changes. CSS revision 14, JS revision 11, images revision 6, countdown revision 2. See `PASS-10-ASSET-AUDIT.md` for the image inventory and confirmed removals.
+Pass 10 preserves the Pass 09 stability baseline and changes only visual animation and asset organization. The countdown is moved to a body-level fixed overlay with the highest application stacking priority and is centered over the dice-stage rectangle. Random interaction sparkles and floating level-up sparkle particles are removed. Marquee lighting animates the platform's original bulbs in alternating hard on/off phases; the original gold platform rim carries three moving highlights. Gold-edge masks derived from the actual arena and foreground artwork power simultaneous contour sweeps. The winner screen uses independently animated irregular rays behind a trophy that remains visible. No game rules, backend behavior, player progress, sound behavior, or standalone gameplay changes. CSS revision 14, JS revision 11, images revision 6, countdown revision 2. See the separate Pass 10 asset audit for its image inventory and confirmed removals.
+
+### Golden Raceway Pass 11
+
+Pass 11 refines the Pass 10 lighting without changing the approved artwork or game rules. Arena and foreground gold-edge masks are narrowed to fine centerline traces; contour sweeps run at half speed with reduced glow and narrower highlight bands. Animated contours are removed from the Level, Round, Readiness and Ready controls. The original dice-platform marquee bulbs and rim glints remain unchanged. The countdown restores its rotating blue orbit, six traveling sparkles and three orbit glints while retaining the body-level, highest-priority overlay and dice-stage centering. The winner starburst is removed and replaced with independently falling gold confetti behind all winner text and controls. The unwanted Development start notice and Play Again decline notices are suppressed; no replacement messages are added. No backend API, gameplay rules, player progress, sound behavior, or standalone gameplay changes. CSS revision 15, JS revision 12, images revision 7, countdown revision 3.

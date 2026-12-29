@@ -24,10 +24,10 @@
      * and is deliberately NOT part of asset URLs.
      */
     const cacheRevisions = Object.freeze({
-      css: "14",
-      js: "11",
-      images: "6",
-      countdown: "2",
+      css: "15",
+      js: "12",
+      images: "7",
+      countdown: "3",
       audio: "1",
       manifest: "1",
       other: "1"
@@ -226,12 +226,25 @@
         <img class="countdown-orbit-energy countdown-orbit-energy--inner" data-version-src="assets/images/countdown/countdown-orbit.png" alt="" draggable="false">
       </div>
     </div>
+    <div class="countdown-sparkle-field" aria-hidden="true">
+      <img class="countdown-sparkle countdown-sparkle--a" data-version-src="assets/images/countdown/countdown-sparkle.png" alt="" draggable="false">
+      <img class="countdown-sparkle countdown-sparkle--b" data-version-src="assets/images/countdown/countdown-sparkle.png" alt="" draggable="false">
+      <img class="countdown-sparkle countdown-sparkle--c" data-version-src="assets/images/countdown/countdown-sparkle.png" alt="" draggable="false">
+      <img class="countdown-sparkle countdown-sparkle--d" data-version-src="assets/images/countdown/countdown-sparkle.png" alt="" draggable="false">
+      <img class="countdown-sparkle countdown-sparkle--e" data-version-src="assets/images/countdown/countdown-sparkle.png" alt="" draggable="false">
+      <img class="countdown-sparkle countdown-sparkle--f" data-version-src="assets/images/countdown/countdown-sparkle.png" alt="" draggable="false">
+    </div>
     <img id="countdownNumber" class="countdown-number" alt="" draggable="false">
     <div class="countdown-orbit countdown-orbit--front" aria-hidden="true">
       <div class="countdown-orbit-plane">
         <img class="countdown-orbit-energy countdown-orbit-energy--outer" data-version-src="assets/images/countdown/countdown-orbit.png" alt="" draggable="false">
         <img class="countdown-orbit-energy countdown-orbit-energy--inner" data-version-src="assets/images/countdown/countdown-orbit.png" alt="" draggable="false">
       </div>
+    </div>
+    <div class="countdown-orbit-glints" aria-hidden="true">
+      <img class="countdown-orbit-glint countdown-orbit-glint--left" data-version-src="assets/images/countdown/countdown-sparkle.png" alt="" draggable="false">
+      <img class="countdown-orbit-glint countdown-orbit-glint--middle" data-version-src="assets/images/countdown/countdown-sparkle.png" alt="" draggable="false">
+      <img class="countdown-orbit-glint countdown-orbit-glint--right" data-version-src="assets/images/countdown/countdown-sparkle.png" alt="" draggable="false">
     </div>
   </div>
 </div>
@@ -250,41 +263,34 @@
   <section id="finishedScreen" class="screen centered-screen finished-screen" hidden>
     <p class="eyebrow" id="finishedEyebrow">GAME COMPLETE</p>
     <h1 id="finishedHeading">We have a winner!</h1>
-    <div class="winner-mark">
-      <svg class="winner-starburst" viewBox="0 0 480 480" aria-hidden="true" focusable="false">
-        <defs>
-          <linearGradient id="winnerRayGold" x1="0" y1="1" x2="0" y2="0">
-            <stop offset="0" stop-color="#fff5bd" stop-opacity="0"/>
-            <stop offset=".13" stop-color="#fff0ad" stop-opacity=".9"/>
-            <stop offset=".48" stop-color="#ffd15d" stop-opacity=".58"/>
-            <stop offset="1" stop-color="#ffb52d" stop-opacity="0"/>
-          </linearGradient>
-          <linearGradient id="winnerRayBright" x1="0" y1="1" x2="0" y2="0">
-            <stop offset="0" stop-color="#fffbdc" stop-opacity="0"/>
-            <stop offset=".2" stop-color="#fff8d5" stop-opacity="1"/>
-            <stop offset=".58" stop-color="#ffdf86" stop-opacity=".72"/>
-            <stop offset="1" stop-color="#ffb52d" stop-opacity="0"/>
-          </linearGradient>
-        </defs>
-        <!-- Five long, deliberately uneven rays. -->
-        <g class="winner-ray" style="--ray-duration:4.1s;--ray-delay:-1.7s;--ray-peak:.98"><path d="M232 228 C220 167 214 93 229 18 C247 94 255 162 247 230 C242 234 237 233 232 228Z" fill="url(#winnerRayBright)"/></g>
-        <g class="winner-ray" style="--ray-duration:5.4s;--ray-delay:-3.1s;--ray-peak:.82"><path d="M248 228 C287 171 338 118 424 65 C365 154 309 202 253 241 C250 237 248 233 248 228Z" fill="url(#winnerRayGold)"/></g>
-        <g class="winner-ray" style="--ray-duration:5.9s;--ray-delay:-4.4s;--ray-peak:.76"><path d="M251 248 C286 265 316 293 346 343 C300 311 270 280 247 255Z" fill="url(#winnerRayGold)"/></g>
-        <g class="winner-ray" style="--ray-duration:3.9s;--ray-delay:-2.9s;--ray-peak:.84"><path d="M229 252 C174 300 121 354 65 423 C151 370 206 311 236 249Z" fill="url(#winnerRayBright)"/></g>
-        <g class="winner-ray" style="--ray-duration:4.5s;--ray-delay:-3.7s;--ray-peak:.96"><path d="M230 229 C194 188 160 149 124 112 C169 162 203 204 236 241Z" fill="url(#winnerRayGold)"/></g>
-        <!-- Shorter beams fill selected gaps; their lengths and widths vary. -->
-        <g class="winner-ray winner-ray--fine" style="--ray-duration:3.6s;--ray-delay:-.8s;--ray-peak:.9"><path d="M244 228 C263 184 281 149 329 110 C307 167 279 207 249 237Z" fill="url(#winnerRayBright)"/></g>
-        <g class="winner-ray" style="--ray-duration:6.2s;--ray-delay:-1.1s;--ray-peak:.8"><path d="M255 240 C289 244 316 253 350 278 C312 267 283 255 254 246Z" fill="url(#winnerRayGold)"/></g>
-        <g class="winner-ray winner-ray--fine" style="--ray-duration:4.8s;--ray-delay:-4.1s;--ray-peak:.78"><path d="M251 249 C278 270 301 292 320 328 C288 305 265 280 247 253Z" fill="url(#winnerRayBright)"/></g>
-        <g class="winner-ray" style="--ray-duration:5.7s;--ray-delay:-.2s;--ray-peak:.7"><path d="M236 258 C220 291 205 314 178 340 C196 305 216 279 239 255Z" fill="url(#winnerRayGold)"/></g>
-        <g class="winner-ray winner-ray--fine" style="--ray-duration:3.4s;--ray-delay:-.5s;--ray-peak:.82"><path d="M226 246 C194 257 169 275 142 300 C173 264 198 248 226 240Z" fill="url(#winnerRayBright)"/></g>
-        <g class="winner-ray" style="--ray-duration:5.1s;--ray-delay:-2.5s;--ray-peak:.74"><path d="M225 234 C192 218 166 198 141 168 C177 190 204 214 229 233Z" fill="url(#winnerRayGold)"/></g>
-        <g class="winner-ray winner-ray--fine" style="--ray-duration:6.4s;--ray-delay:-3.3s;--ray-peak:.72"><path d="M232 226 C214 196 198 166 194 129 C220 165 234 195 241 228Z" fill="url(#winnerRayBright)"/></g>
-        <g class="winner-ray" style="--ray-duration:4.3s;--ray-delay:-1.3s;--ray-peak:.92"><path d="M248 232 C276 202 305 180 344 167 C314 202 281 225 251 240Z" fill="url(#winnerRayGold)"/></g>
-        <g class="winner-ray winner-ray--fine" style="--ray-duration:3.2s;--ray-delay:-2.2s;--ray-peak:.86"><path d="M237 222 C235 189 236 165 245 138 C248 172 246 198 244 225Z" fill="url(#winnerRayBright)"/></g>
-      </svg>
-      <span class="winner-trophy" aria-hidden="true">🏆</span>
+    <div class="winner-confetti" aria-hidden="true">
+      <span class="winner-confetti-piece confetti-ribbon" style="--x:3%;--drift:24px;--fall-duration:10.8s;--fall-delay:-7.1s;--spin:510deg;--w:5px;--h:17px;--tone:#ffcf4f"></span>
+      <span class="winner-confetti-piece confetti-diamond" style="--x:8%;--drift:-18px;--fall-duration:12.4s;--fall-delay:-2.8s;--spin:690deg;--w:8px;--h:8px;--tone:#fff0a3"></span>
+      <span class="winner-confetti-piece confetti-square" style="--x:13%;--drift:31px;--fall-duration:9.6s;--fall-delay:-5.6s;--spin:430deg;--w:7px;--h:9px;--tone:#e9a52d"></span>
+      <span class="winner-confetti-piece confetti-ribbon" style="--x:18%;--drift:-26px;--fall-duration:13.2s;--fall-delay:-10.2s;--spin:760deg;--w:4px;--h:19px;--tone:#ffe38a"></span>
+      <span class="winner-confetti-piece confetti-dot" style="--x:23%;--drift:19px;--fall-duration:11.6s;--fall-delay:-1.4s;--spin:360deg;--w:6px;--h:6px;--tone:#ffbd37"></span>
+      <span class="winner-confetti-piece confetti-diamond" style="--x:28%;--drift:-34px;--fall-duration:14.1s;--fall-delay:-8.9s;--spin:820deg;--w:9px;--h:9px;--tone:#fff2b4"></span>
+      <span class="winner-confetti-piece confetti-ribbon" style="--x:33%;--drift:28px;--fall-duration:10.2s;--fall-delay:-4.2s;--spin:580deg;--w:5px;--h:16px;--tone:#d9921d"></span>
+      <span class="winner-confetti-piece confetti-square" style="--x:38%;--drift:-22px;--fall-duration:12.8s;--fall-delay:-11.5s;--spin:720deg;--w:8px;--h:6px;--tone:#ffdc68"></span>
+      <span class="winner-confetti-piece confetti-ribbon" style="--x:43%;--drift:17px;--fall-duration:9.9s;--fall-delay:-6.4s;--spin:490deg;--w:4px;--h:20px;--tone:#fff0a0"></span>
+      <span class="winner-confetti-piece confetti-dot" style="--x:48%;--drift:-29px;--fall-duration:13.7s;--fall-delay:-3.5s;--spin:440deg;--w:5px;--h:5px;--tone:#f2ad2d"></span>
+      <span class="winner-confetti-piece confetti-diamond" style="--x:53%;--drift:25px;--fall-duration:11.1s;--fall-delay:-9.4s;--spin:760deg;--w:8px;--h:8px;--tone:#ffe9a0"></span>
+      <span class="winner-confetti-piece confetti-ribbon" style="--x:58%;--drift:-16px;--fall-duration:14.4s;--fall-delay:-.8s;--spin:830deg;--w:4px;--h:18px;--tone:#c98219"></span>
+      <span class="winner-confetti-piece confetti-square" style="--x:63%;--drift:33px;--fall-duration:10.5s;--fall-delay:-7.8s;--spin:540deg;--w:7px;--h:8px;--tone:#ffda62"></span>
+      <span class="winner-confetti-piece confetti-dot" style="--x:68%;--drift:-24px;--fall-duration:12.1s;--fall-delay:-4.9s;--spin:390deg;--w:6px;--h:6px;--tone:#fff1ae"></span>
+      <span class="winner-confetti-piece confetti-ribbon" style="--x:73%;--drift:21px;--fall-duration:9.4s;--fall-delay:-10.9s;--spin:620deg;--w:5px;--h:17px;--tone:#e9a52d"></span>
+      <span class="winner-confetti-piece confetti-diamond" style="--x:78%;--drift:-31px;--fall-duration:13.5s;--fall-delay:-2.1s;--spin:790deg;--w:9px;--h:9px;--tone:#ffe58a"></span>
+      <span class="winner-confetti-piece confetti-square" style="--x:83%;--drift:27px;--fall-duration:10.7s;--fall-delay:-6.9s;--spin:470deg;--w:7px;--h:8px;--tone:#f0b02f"></span>
+      <span class="winner-confetti-piece confetti-ribbon" style="--x:88%;--drift:-19px;--fall-duration:12.9s;--fall-delay:-1.1s;--spin:710deg;--w:4px;--h:19px;--tone:#fff0a3"></span>
+      <span class="winner-confetti-piece confetti-dot" style="--x:94%;--drift:23px;--fall-duration:11.3s;--fall-delay:-8.1s;--spin:400deg;--w:5px;--h:5px;--tone:#d9911d"></span>
+      <span class="winner-confetti-piece confetti-diamond" style="--x:6%;--drift:35px;--fall-duration:14.8s;--fall-delay:-12.7s;--spin:860deg;--w:7px;--h:7px;--tone:#fff3bb"></span>
+      <span class="winner-confetti-piece confetti-ribbon" style="--x:31%;--drift:-28px;--fall-duration:10.1s;--fall-delay:-.3s;--spin:570deg;--w:4px;--h:16px;--tone:#ffca4b"></span>
+      <span class="winner-confetti-piece confetti-square" style="--x:46%;--drift:20px;--fall-duration:13.9s;--fall-delay:-5.1s;--spin:740deg;--w:8px;--h:6px;--tone:#e9a52d"></span>
+      <span class="winner-confetti-piece confetti-ribbon" style="--x:61%;--drift:-33px;--fall-duration:9.8s;--fall-delay:-9.8s;--spin:520deg;--w:5px;--h:18px;--tone:#fff0a3"></span>
+      <span class="winner-confetti-piece confetti-diamond" style="--x:76%;--drift:29px;--fall-duration:12.6s;--fall-delay:-3.2s;--spin:810deg;--w:8px;--h:8px;--tone:#f4b12f"></span>
+      <span class="winner-confetti-piece confetti-square" style="--x:91%;--drift:-25px;--fall-duration:10.9s;--fall-delay:-7.6s;--spin:650deg;--w:7px;--h:9px;--tone:#ffe28a"></span>
     </div>
+    <div class="winner-mark"><span class="winner-trophy" aria-hidden="true">🏆</span></div>
     <h2 id="winnerName">Winner</h2>
     <p id="winnerDetail" class="muted"></p>
     <div id="historyStatus" class="history-status"></div>
