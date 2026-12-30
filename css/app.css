@@ -244,12 +244,11 @@ input::placeholder{color:#7889a2}
 .about-story{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
 .about-story summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:18px;font-weight:750;color:var(--text)}
 .about-story summary::-webkit-details-marker{display:none}
-.about-story summary::after{content:"+";font-size:20px;line-height:1;color:var(--muted)}
-.about-story[open] summary::after{content:"−"}
-.about-story[open]{max-height:min(46dvh,380px);overflow:auto;overscroll-behavior:contain}
+.about-story summary::after{content:"+";font-size:22px;font-weight:800;line-height:1;color:var(--muted);width:22px;height:22px;flex:0 0 22px;display:grid;place-items:center}
+.about-story[open] summary::after{content:"−";font-size:28px;font-weight:900;line-height:1}
+.about-story[open]{max-height:min(46dvh,380px);overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable;padding-right:16px}
 .about-story-content{display:grid;gap:11px;padding:12px 2px 2px}
 .about-story-content p{font-size:16px;line-height:1.6;margin:0}
-.about-dialog p{font-size:13px;line-height:1.5;margin-bottom:0}
 /* Independent, non-interactive effects. Never replace or resize game content. */
 .game-effects,.game-effect{position:fixed;inset:0;pointer-events:none;overflow:hidden}
 .game-effects{z-index:25}
@@ -348,3 +347,6 @@ body.fit-gameplay #appNotice:empty{padding-top:4px}
 .round-over-overlay{position:fixed;inset:0;z-index:27;display:grid;place-items:center;pointer-events:none;padding:12px}
 .round-over-overlay[hidden]{display:none!important}
 .round-over-overlay span{font-size:clamp(26px,9vw,76px);font-weight:950;line-height:1.1;letter-spacing:.025em;white-space:nowrap;color:#fff;background:linear-gradient(145deg,#b73540,#8d2732);border:3px solid #ffb1b1;border-radius:12px;padding:.32em .45em;box-shadow:0 0 28px #e8757b88,0 6px 24px #000b;text-align:center;transform:rotate(-9deg)}
+
+/* About dialog heading: keep it visually continuous with the dialog. */
+.about-dialog .section-title{background:transparent!important}
