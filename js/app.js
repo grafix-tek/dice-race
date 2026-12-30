@@ -1000,7 +1000,7 @@
     const dialog = $("aboutDialog");
     const currentYear = new Date().getFullYear();
     const copyrightYears = currentYear > 2026 ? `2026–${currentYear}` : "2026";
-    $("copyrightNotice").textContent = `© ${copyrightYears} Chris & Amy Hjelmeir. All rights reserved.`;
+    $("copyrightNotice").innerHTML = `© ${copyrightYears} Chris &amp; Amy Hjelmeir.<br>All rights reserved.`;
     const request = ++aboutRequest;
     $("backendVersion").closest("div").hidden = false;
     $("backendVersion").textContent = "Checking…";
