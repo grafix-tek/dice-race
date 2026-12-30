@@ -240,6 +240,15 @@ input::placeholder{color:#7889a2}
 .about-versions>div{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
 .about-versions dt{color:var(--muted)}
 .about-versions dd{margin:0;font-weight:750;overflow-wrap:anywhere;text-align:right}
+.about-copyright{margin:10px 0 0;color:var(--muted);font-size:12px;line-height:1.4;text-align:center}
+.about-story{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
+.about-story summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;font-weight:750;color:var(--text)}
+.about-story summary::-webkit-details-marker{display:none}
+.about-story summary::after{content:"+";font-size:20px;line-height:1;color:var(--muted)}
+.about-story[open] summary::after{content:"−"}
+.about-story[open]{max-height:min(46dvh,380px);overflow:auto;overscroll-behavior:contain}
+.about-story-content{display:grid;gap:11px;padding:12px 2px 2px}
+.about-story-content p{font-size:13px;line-height:1.55;margin:0}
 .about-dialog p{font-size:13px;line-height:1.5;margin-bottom:0}
 /* Independent, non-interactive effects. Never replace or resize game content. */
 .game-effects,.game-effect{position:fixed;inset:0;pointer-events:none;overflow:hidden}

@@ -998,6 +998,9 @@
   async function openAbout() {
     showMenu(false);
     const dialog = $("aboutDialog");
+    const currentYear = new Date().getFullYear();
+    const copyrightYears = currentYear > 2026 ? `2026–${currentYear}` : "2026";
+    $("copyrightNotice").textContent = `© ${copyrightYears} Chris & Amy. All rights reserved.`;
     const request = ++aboutRequest;
     $("backendVersion").closest("div").hidden = false;
     $("backendVersion").textContent = "Checking…";
